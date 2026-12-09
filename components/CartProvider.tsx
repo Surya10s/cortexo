@@ -1,0 +1,61 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { MAX_QTY_PER_ITEM } from "@/lib/constants";
+
+export type CartLine = { productId: string; quantity: number };
+type Ctx = {
+  items: CartLine[];
+  ready: boolean;
+  count: number;
+  add: (productId: string, quantity?: number) => void;
+  setQty: (productId: string, quantity: number) => void;
+  remove: (productId: string) => void;
+  clear: () => void;
+};
+const KEY = "cart:v1";
+const CartCtx = createContext<Ctx | null>(null);
+const clamp = (n: number) => Math.max(1, Math.min(MAX_QTY_PER_ITEM, Math.floor(n) || 1));
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartLine[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (Array.isArray(raw)) {
+        setItems(raw.filter((l) => typeof l?.productId === "string").map((l) => ({ productId: l.productId, quantity: clamp(l.quantity) })));
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  }, [items, ready]);
+
+  const add = useCallback((productId: string, quantity = 1) =>
+    setItems((cur) => {
+      const found = cur.find((l) => l.productId === productId);
+      return found
+        ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(l.quantity + quantity) } : l))
+        : [...cur, { productId, quantity: clamp(quantity) }];
+    }), []);
+  const setQty = useCallback((productId: string, quantity: number) =>
+    setItems((cur) => cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))), []);
+  const remove = useCallback((productId: string) => setItems((cur) => cur.filter((l) => l.productId !== productId)), []);
+  const clear = useCallback(() => setItems([]), []);
+
+  const value = useMemo(
+    () => ({ items, ready, count: items.reduce((s, l) => s + l.quantity, 0), add, setQty, remove, clear }),
+    [items, ready, add, setQty, remove, clear]
+  );
+  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartCtx);
+  if (!ctx) throw new Error("useCart must be used inside CartProvider");
+  return ctx;
+}

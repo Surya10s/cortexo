@@ -1,0 +1,126 @@
+import { formatINR } from "./constants";
+import { orderRef } from "./orderLinks";
+import type { EmailMessage, NotificationKind } from "./email";
+
+export type OrderForEmail = {
+  id: string; accessToken: string; orderNumber: number; customerName: string;
+  subtotal: number; discount: number; prepaidDiscount: number; shippingFee: number; total: number;
+  addressLine1: string; addressLine2: string | null; city: string; state: string; pincode: string;
+  trackingCarrier: string | null; trackingNumber: string | null;
+  items: { name: string; price: number; quantity: number }[];
+};
+
+type Env = Record<string, string | undefined>;
+
+export const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Header-safe single line (subjects must not contain line breaks). */
+const oneLine = (s: string) => s.replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim();
+
+const firstName = (name: string) => oneLine(name.trim().split(/\s+/)[0] ?? "") || "there";
+
+export function siteUrl(env: Env = process.env) {
+  return (env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+}
+
+const storeName = (env: Env) => oneLine(env.NEXT_PUBLIC_STORE_NAME || "Shop");
+
+const reviewTarget = (names: string[]) =>
+  names.length === 0 ? "your order" : names.length === 1 ? names[0] : `${names[0]} and ${names.length - 1} more`;
+
+type Block = { html: string; text: string };
+
+function layout(env: Env, o: { heading: string; intro: string; blocks: Block[]; button?: { label: string; url: string } }): { html: string; text: string } {
+  const store = escapeHtml(storeName(env));
+  const support = env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  const btn = o.button
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(o.button.url)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">${escapeHtml(o.button.label)}</a></p>`
+    : "";
+  const html = `<!doctype html><html><body style="margin:0;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden">
+<tr><td style="background:#111;color:#fff;padding:18px 24px;font-size:18px;font-weight:700">${store}</td></tr>
+<tr><td style="padding:28px 24px;font-size:15px;line-height:1.6">
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escapeHtml(o.heading)}</h1>
+<p style="margin:0 0 16px">${escapeHtml(o.intro)}</p>
+${o.blocks.map((b) => b.html).join("\n")}${btn}
+<p style="margin:24px 0 0;font-size:13px;color:#78716c">${support ? `Questions? Reply to this email or write to <a href="mailto:${escapeHtml(support)}" style="color:#78716c">${escapeHtml(support)}</a>.` : "Questions? Just reply to this email."}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = [o.heading, "", o.intro, "", ...o.blocks.map((b) => b.text), ...(o.button ? ["", `${o.button.label}: ${o.button.url}`] : []), "", support ? `Questions? Write to ${support}.` : "Questions? Just reply to this email."].join("\n");
+  return { html, text };
+}
+
+function itemsBlock(o: OrderForEmail, withTotals: boolean): Block {
+  const rows = o.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #e7e5e4">${escapeHtml(i.name)} <span style="color:#78716c">x ${i.quantity}</span></td><td align="right" style="padding:6px 0;border-bottom:1px solid #e7e5e4;white-space:nowrap">${escapeHtml(formatINR(i.price * i.quantity))}</td></tr>`).join("");
+  const line = (label: string, value: string, bold = false) =>
+    `<tr><td style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : "color:#57534e"}">${escapeHtml(label)}</td><td align="right" style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : ""}">${escapeHtml(value)}</td></tr>`;
+  const totals = withTotals
+    ? [
+        line("Subtotal", formatINR(o.subtotal)),
+        ...(o.discount > 0 ? [line("Discount", `-${formatINR(o.discount)}`)] : []),
+        line("Shipping", o.shippingFee === 0 ? "Free" : formatINR(o.shippingFee)),
+        ...(o.prepaidDiscount > 0 ? [line("Prepaid discount", `-${formatINR(o.prepaidDiscount)}`)] : []),
+        line("Total paid", formatINR(o.total), true),
+      ]
+    : [];
+  const textLines = [
+    ...o.items.map((i) => `- ${oneLine(i.name)} x ${i.quantity}: ${formatINR(i.price * i.quantity)}`),
+    ...(withTotals ? [`Total paid: ${formatINR(o.total)}`] : []),
+  ];
+  return {
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 16px">${rows}${totals.join("")}</table>`,
+    text: textLines.join("\n"),
+  };
+}
+
+function addressBlock(o: OrderForEmail): Block {
+  const lines = [o.customerName, o.addressLine1, o.addressLine2, `${o.city}, ${o.state} ${o.pincode}`].filter((x): x is string => !!x && !!x.trim());
+  return {
+    html: `<p style="margin:0 0 4px;font-weight:700">Delivering to</p><p style="margin:0 0 16px;color:#44403c">${lines.map(escapeHtml).join("<br>")}</p>`,
+    text: `Delivering to:\n${lines.join("\n")}`,
+  };
+}
+
+export function buildEmail(kind: NotificationKind, o: OrderForEmail, env: Env = process.env): EmailMessage {
+  const base = siteUrl(env);
+  const name = firstName(o.customerName);
+  const ref = orderRef(o);
+  const store = storeName(env);
+  switch (kind) {
+    case "ORDER_CONFIRMED": {
+      const l = layout(env, {
+        heading: `Thanks, ${name}! Your order is confirmed`,
+        intro: `We have received your payment for order #${o.orderNumber} and we are getting it ready.`,
+        blocks: [itemsBlock(o, true), addressBlock(o)],
+        button: { label: "View your order", url: `${base}/o/${encodeURIComponent(ref)}` },
+      });
+      return { subject: `Order #${o.orderNumber} confirmed | ${store}`, ...l };
+    }
+    case "ORDER_SHIPPED": {
+      const carrier = oneLine(o.trackingCarrier ?? "") || "our courier partner";
+      const number = oneLine(o.trackingNumber ?? "");
+      const tracking: Block = {
+        html: `<p style="margin:0 0 4px;font-weight:700">Tracking</p><p style="margin:0 0 16px;color:#44403c">${escapeHtml(carrier)}${number ? `<br>Tracking number: <strong>${escapeHtml(number)}</strong>` : "<br>Tracking details will be shared soon."}</p>`,
+        text: `Tracking: ${carrier}${number ? `, number ${number}` : " (details will be shared soon)"}`,
+      };
+      const l = layout(env, {
+        heading: `Good news, ${name}! Your order is on its way`,
+        intro: `Order #${o.orderNumber} has been shipped.`,
+        blocks: [tracking, itemsBlock(o, false), addressBlock(o)],
+        button: { label: "Track your order", url: `${base}/o/${encodeURIComponent(ref)}` },
+      });
+      return { subject: `Order #${o.orderNumber} has shipped | ${store}`, ...l };
+    }
+    case "REVIEW_REQUEST": {
+      const what = reviewTarget(o.items.map((i) => oneLine(i.name)));
+      const l = layout(env, {
+        heading: `How did you like it, ${name}?`,
+        intro: `Your order #${o.orderNumber} should have reached you. We would love to hear what you think of ${what}. A short review helps other shoppers and takes under a minute.`,
+        blocks: [],
+        button: { label: "Write a review", url: `${base}/r/${encodeURIComponent(ref)}` },
+      });
+      return { subject: `How was your order #${o.orderNumber}? | ${store}`, ...l };
+    }
+  }
+}

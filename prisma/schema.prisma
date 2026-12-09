@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum NotificationType {
+  ORDER_CONFIRMED // payment received
+  ORDER_SHIPPED // tracking details
+  REVIEW_REQUEST // asks the buyer to review what they bought
+}
+
+enum NotificationStatus {
+  PENDING // waiting to be sent (or to be retried)
+  SENT
+  FAILED // gave up (permanent error, too many attempts, or too old to be useful)
+}
+
+enum DiscountType {
+  PERCENT // value = 1..100
+  FLAT    // value = paise
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Product {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  shortDescription String?
+  description      String
+  // One "Label: value" per line, shown as a specifications table.
+  specs            String?
+  brand            String?
+  sku              String?        @unique
+  price            Int // paise (selling price)
+  mrp              Int? // paise (original price, shown struck through when > price)
+  image            String // main image
+  stock            Int            @default(0)
+  isActive         Boolean        @default(true)
+  isFeatured       Boolean        @default(false)
+  categoryId       String?
+  category         Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images           ProductImage[]
+  reviews          Review[]
+  // Denormalised from PUBLISHED reviews (see lib/reviews.ts)
+  avgRating        Float          @default(0)
+  reviewCount      Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  items            OrderItem[]
+
+  @@index([isActive])
+  @@index([categoryId])
+  @@index([isFeatured])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  productId  String
+  orderId    String // proves a real purchase; one review per product per order
+  authorName String
+  rating     Int // 1..5
+  title      String?
+  body       String
+  status     ReviewStatus @default(PUBLISHED)
+  createdAt  DateTime     @default(now())
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, orderId])
+  @@index([productId, status, createdAt])
+  @@index([orderId])
+}
+
+model Coupon {
+  id          String       @id @default(cuid())
+  code        String       @unique // stored UPPERCASE
+  description String?
+  type        DiscountType
+  value       Int
+  minSubtotal Int          @default(0) // paise
+  // Welcome-style offer: only customers (matched by email OR phone) with no earlier paid order may use it.
+  firstOrderOnly Boolean   @default(false)
+  // Max paid uses per customer (matched by email OR phone). null = unlimited.
+  perCustomerLimit Int?
+  maxDiscount Int? // paise, cap for PERCENT coupons
+  expiresAt   DateTime?
+  usageLimit  Int?
+  usedCount   Int          @default(0)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  orders      Order[]
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       Int         @unique @default(autoincrement()) // human-friendly "#1001"
+  customerName      String
+  email             String
+  phone             String
+  addressLine1      String
+  addressLine2      String?
+  city              String
+  state             String
+  pincode           String
+  subtotal          Int
+  discount          Int         @default(0) // coupon discount
+  prepaidDiscount   Int         @default(0) // prepaid (online payment) discount
+  shippingFee       Int
+  total             Int
+  couponId          String?
+  couponCode        String?
+  coupon            Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  status            OrderStatus @default(PENDING)
+  razorpayOrderId   String      @unique
+  razorpayPaymentId String?
+  // Random secret shown only in the buyer's own redirect/email link; required to view the order page.
+  accessToken       String      @unique @default(uuid())
+  // True when payment succeeded but stock was insufficient at that moment -> admin must refund/restock.
+  stockShort        Boolean     @default(false)
+  // True when a payment arrived for an order that was already cancelled -> admin must refund it.
+  refundDue         Boolean     @default(false)
+  trackingCarrier   String?
+  trackingNumber    String?
+  shippedAt         DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  items             OrderItem[]
+  reviews           Review[]
+  notifications     Notification[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([couponId])
+  @@index([email])
+  @@index([phone])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  name      String
+  price     Int
+  quantity  Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// Email outbox. A row is created once per (order, type) and then sent with retries, so a
+// slow or failing email API can never block or break a payment, and nothing is sent twice.
+model Notification {
+  id                String             @id @default(cuid())
+  orderId           String
+  type              NotificationType
+  status            NotificationStatus @default(PENDING)
+  toEmail           String // the order's email, lower-cased
+  attempts          Int                @default(0)
+  nextAttemptAt     DateTime           @default(now())
+  lastError         String?
+  providerMessageId String?
+  createdAt         DateTime           @default(now())
+  sentAt            DateTime?
+  order             Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, type])
+  @@index([status, nextAttemptAt])
+}
