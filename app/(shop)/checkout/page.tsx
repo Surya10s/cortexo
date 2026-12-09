@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { ChevronRight, CreditCard, Landmark, Wallet } from "lucide-react";
 import { brand, themeColor } from "@/theme/theme.config";
 const UPI_LOGOS = [
-  { name: "PhonePe", src: "/payment/phonepe.png" },
+  { name: "PhonePe", src: "/payment/PhonePe.png" },
   { name: "G Pay", src: "/payment/gpay.png" },
   { name: "Paytm", src: "/payment/paytm.png" },
 ];
