@@ -36,3 +36,7 @@
   .card { @apply rounded-xl border border-line bg-surface shadow-sm; }
   .eyebrow { @apply font-body text-[11px] font-semibold uppercase tracking-[0.2em] text-primary; }
 }
+
+/* Top navigation progress bar (components/NavProgress.tsx) */
+@keyframes nav-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.nav-progress-bar { animation: nav-slide 1s ease-in-out infinite; }

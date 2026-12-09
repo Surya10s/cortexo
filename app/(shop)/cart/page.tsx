@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
+import PageLoader from "@/components/PageLoader";
 import CartItem, { CartProduct } from "@/components/CartItem";
 import {
   FREE_SHIPPING_ABOVE_PAISE,
@@ -65,11 +66,7 @@ export default function CartPage() {
   }, [ready, idsKey]);
 
   if (!ready || loading) {
-    return (
-      <p className="py-12 text-center text-sm text-muted" role="status">
-        Loading your cart...
-      </p>
-    );
+    return <PageLoader label="Loading your cart..." />;
   }
 
   if (error) {

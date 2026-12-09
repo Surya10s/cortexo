@@ -7,7 +7,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/components/CartProvider";
 import { customerSchema, type CustomerInput } from "@/lib/validators";
-import { formatINR, priceOrder, PREPAID_PCT, UPI_APPS, BUY_NOW_AUTO_PAY, type UpiAppId } from "@/lib/constants";
+import { formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
+import PageLoader from "@/components/PageLoader";
 import type { Offer } from "@/lib/coupons";
 import type { ReactNode } from "react";
 import { ChevronRight, CreditCard, Landmark, Wallet } from "lucide-react";
@@ -79,12 +80,12 @@ function UpiButton({
           </span>
 
           <span className="text-lg font-bold tracking-tight">
-            {busy ? "Opening payment..." : "Other UPI options"}
+            {busy ? "Opening payment..." : "UPI"}
           </span>
         </span>
 
         <span className="text-xs font-medium text-subtle">
-          Any other UPI app, UPI ID or QR code
+          GPay, PhonePe, Paytm and other UPI apps
         </span>
       </span>
 
@@ -137,16 +138,7 @@ const input =
   "w-full rounded-xl border border-line-strong bg-surface px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary";
 
 const STORAGE_KEY = "checkout:customer";
-const UPI_APP_KEY = "checkout:upiApp";
-function loadLastUpiApp(): UpiAppId | null {
-  try {
-    const v = localStorage.getItem(UPI_APP_KEY);
-    return UPI_APPS.some((a) => a.id === v) ? (v as UpiAppId) : null;
-  } catch { return null; }
-}
-function saveLastUpiApp(id: UpiAppId) {
-  try { localStorage.setItem(UPI_APP_KEY, id); } catch { /* blocked storage is fine */ }
-}
+
 
 // Details are kept only in this browser, so a returning customer sees a compact summary.
 function loadSavedCustomer(): CustomerInput | null {
@@ -227,11 +219,10 @@ export default function CheckoutPage() {
   const [couponMsg, setCouponMsg] = useState("");
   const [couponBusy, setCouponBusy] = useState(false);
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [notice, setNotice] = useState("");
-  const [lastApp, setLastApp] = useState<UpiAppId | null>(null);
+  const [confirmFor, setConfirmFor] = useState<{ method: Method; customer: CustomerInput } | null>(null);
+  const [finishing, setFinishing] = useState("");
   const [canPickContact, setCanPickContact] = useState(false);
   const autoFill = useRef<{ pin?: string; city?: string; state?: string }>({});
-  const autoPay = useRef(false);
 
   const { register, handleSubmit, reset, getValues, setValue, watch, formState: { errors } } = useForm<CustomerInput>({
     resolver: zodResolver(customerSchema),
@@ -241,7 +232,6 @@ export default function CheckoutPage() {
   useEffect(() => {
     const s = loadSavedCustomer();
     if (s) { reset(s); setSaved(s); setEditing(false); }
-    setLastApp(loadLastUpiApp());
     setCanPickContact(typeof navigator !== "undefined" && "contacts" in navigator && "ContactsManager" in window);
   }, [reset]);
 
@@ -365,11 +355,10 @@ export default function CheckoutPage() {
     setCouponBusy(false);
   }
 
-  async function onSubmit(customer: CustomerInput, method: Method, upiApp?: UpiAppId) {
+  async function onSubmit(customer: CustomerInput, method: Method) {
     setServerError("");
     saveCustomer(customer);
     setSaved(customer);
-    if (upiApp) { saveLastUpiApp(upiApp); setLastApp(upiApp); }
     setPaying(true);
     setPayingMethod(method);
     if (!(await loadRazorpay())) {
@@ -391,11 +380,7 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Could not start payment.");
       }
 
-      // Tapping a specific UPI app (GPay / PhonePe / Paytm) opens Razorpay showing only that app, so there is no second "choose your app" screen.
-      // Desktop browsers have no UPI apps, so they keep the normal UPI screen (QR / UPI ID).
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const app = upiApp ? UPI_APPS.find((a) => a.id === upiApp) : undefined;
-      const instrument = method === "upi" && app && isMobile ? { method: "upi", apps: [app.rzp] } : { method };
+      const instrument = { method };
 
       const rzp = new (window as any).Razorpay({
         key: data.key,
@@ -413,7 +398,7 @@ export default function CheckoutPage() {
         // Show only the chosen method so the popup feels like a continuation of this page.
         config: {
           display: {
-            blocks: { chosen: { name: app ? app.label : METHOD_LABEL[method], instruments: [instrument] } },
+            blocks: { chosen: { name: METHOD_LABEL[method], instruments: [instrument] } },
             sequence: ["block.chosen"],
             preferences: { show_default_blocks: false },
             // UPI "collect" (typing a UPI ID and approving a request) is deprecated by NPCI; hiding it lands the customer on the app / QR screen.
@@ -423,6 +408,7 @@ export default function CheckoutPage() {
         theme: { color: themeColor },
         modal: { confirm_close: true, ondismiss: () => { setPaying(false); setPayingMethod(null); } },
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          setFinishing("Confirming your payment...");
           try {
             const v = await fetch("/api/payment/verify", {
               method: "POST",
@@ -432,7 +418,7 @@ export default function CheckoutPage() {
             if (!v.ok && v.status === 400) {
               // Signature rejected: this is NOT a confirmed payment, keep the cart.
               setServerError("We could not verify that payment. If money was deducted it will be refunded; please try again.");
-              setPaying(false); setPayingMethod(null);
+              setPaying(false); setPayingMethod(null); setFinishing("");
               return;
             }
             if (!v.ok) throw new Error();
@@ -456,31 +442,21 @@ export default function CheckoutPage() {
     }
   }
 
-  const pay = (m: Method, app?: UpiAppId) =>
+  // Customers are not OTP-verified, so every payment first shows their address and phone to double-check.
+  const pay = (m: Method) =>
     handleSubmit(
-      (c) => onSubmit(c, m, app),
+      (c) => { saveCustomer(c); setSaved(c); setConfirmFor({ method: m, customer: c }); },
       () => {
         setEditing(true);
         setServerError("Please complete your delivery details above.");
       },
     )();
 
-  // "Buy with UPI" on a product page lands here with ?pay=upi. Returning customers (saved details) go straight to UPI;
-  // new customers are asked for their details first. Set BUY_NOW_AUTO_PAY = false in lib/constants.ts to always wait for a tap.
-  useEffect(() => {
-    if (autoPay.current || !ready || loading || lines.length === 0 || outOfStock) return;
-    if (new URLSearchParams(window.location.search).get("pay") !== "upi") { autoPay.current = true; return; }
-    autoPay.current = true;
-    window.history.replaceState(null, "", "/checkout"); // a refresh must not re-open the payment
-    if (BUY_NOW_AUTO_PAY && saved) pay("upi", loadLastUpiApp() ?? undefined);
-    else setNotice(saved ? "Check your details, then tap a UPI app to pay." : "Add your delivery details above, then tap a UPI app to pay.");
-  });
-
   const razorpayScript = (
     <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
   );
 
-  if (!ready || loading) return <>{razorpayScript}<p role="status">Loading checkout...</p></>;
+  if (!ready || loading) return <>{razorpayScript}<PageLoader label="Loading checkout..." /></>;
 
   const payDisabled = paying || lines.length === 0 || outOfStock;
 
@@ -694,9 +670,6 @@ export default function CheckoutPage() {
             {serverError && (
               <p role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{serverError}</p>
             )}
-            {notice && !serverError && (
-              <p role="status" className="rounded-xl bg-primary-soft p-3 text-sm text-primary">{notice}</p>
-            )}
 
             {outOfStock && (
               <p role="alert" className="rounded-xl bg-warning-soft p-3 text-sm text-amber-800">
@@ -705,25 +678,6 @@ export default function CheckoutPage() {
             )}
 
             <div className="space-y-5 pt-2">
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted">Pay instantly with your UPI app</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {[...UPI_APPS].sort((a, b) => Number(b.id === lastApp) - Number(a.id === lastApp)).map((a) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      onClick={() => pay("upi", a.id)}
-                      disabled={payDisabled}
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2 py-3 text-xs font-semibold transition hover:border-primary hover:bg-primary-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={a.logo} alt="" className="h-8 w-8 object-contain" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                      {payingMethod === "upi" && paying ? "Opening..." : a.label}
-                      {a.id === lastApp && !paying && <span className="text-[10px] font-medium text-success">Last used</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
               <UpiButton
                 amount={formatINR(payable)}
                 badge={`Get ${PREPAID_PCT}% off`}
@@ -764,6 +718,46 @@ export default function CheckoutPage() {
           </section>
         </div>
       </div>
+      {confirmFor && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div className="w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-xl sm:rounded-3xl">
+            <h2 id="confirm-title" className="text-lg font-semibold">Confirm your delivery details</h2>
+            <p className="mt-1 text-sm text-muted">Please check these carefully. We use them to deliver your order and call you if needed.</p>
+            <div className="mt-4 space-y-3 rounded-2xl border border-line bg-canvas p-4 text-sm">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">Deliver to</p>
+                <p className="font-semibold">{confirmFor.customer.customerName}</p>
+                <p className="text-ink-soft">{[confirmFor.customer.addressLine1, confirmFor.customer.addressLine2].filter(Boolean).join(", ")}</p>
+                <p className="text-ink-soft">{confirmFor.customer.city}, {confirmFor.customer.state} - {confirmFor.customer.pincode}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">Mobile number</p>
+                <p className="text-base font-semibold tabular-nums">+91 {confirmFor.customer.phone}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">Email</p>
+                <p className="break-all">{confirmFor.customer.email}</p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => { setConfirmFor(null); setEditing(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl border border-line-strong px-4 py-3 text-sm font-semibold hover:bg-surface-alt">
+                Edit details
+              </button>
+              <button type="button" onClick={() => { const c = confirmFor; setConfirmFor(null); onSubmit(c.customer, c.method); }} className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
+                Confirm &amp; pay {formatINR(payable)}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {finishing && (
+        <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-surface/95 p-6 text-center" role="status" aria-live="polite">
+          <span className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-primary" />
+          <p className="text-lg font-semibold">{finishing}</p>
+          <p className="text-sm text-muted">Please do not close or refresh this page.</p>
+        </div>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="animate-pulse space-y-6" aria-busy="true" aria-label="Loading">
+    <div className="min-h-[70vh] animate-pulse space-y-6 py-2" aria-busy="true" aria-label="Loading">
       <div className="h-8 w-1/3 rounded bg-line" />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (

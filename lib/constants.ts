@@ -6,15 +6,6 @@ export const MIN_PAYABLE_PAISE = 100; // Razorpay minimum is Rs.1
 export const PAGE_SIZE = 12;
 
 export const PREPAID_PCT = 2;
-/** "Buy with UPI" on a product page: when the customer already has saved delivery details, open the UPI payment straight away. */
-export const BUY_NOW_AUTO_PAY = true;
-/** UPI apps offered as one-tap shortcuts at checkout. `rzp` is Razorpay's app code (see Razorpay "supported UPI apps"). */
-export const UPI_APPS = [
-  { id: "gpay", rzp: "google_pay", label: "GPay", logo: "/payment/gpay.png" },
-  { id: "phonepe", rzp: "phonepe", label: "PhonePe", logo: "/payment/phonepe.png" },
-  { id: "paytm", rzp: "paytm", label: "Paytm", logo: "/payment/paytm.png" },
-] as const;
-export type UpiAppId = (typeof UPI_APPS)[number]["id"];
 /** Order statuses that mean "the customer really paid" (CANCELLED paid orders were refunded, so they do not count). */
 export const PAID_STATUSES = ["PAID", "SHIPPED", "DELIVERED"] as const;
 

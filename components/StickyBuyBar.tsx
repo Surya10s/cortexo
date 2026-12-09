@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
-import { PREPAID_PCT } from "@/lib/constants";
 
 // Mobile-only bar that appears once the main "Add to cart" box scrolls out of view.
 export default function StickyBuyBar({ targetId, productId, name, priceLabel, inStock }: { targetId: string; productId: string; name: string; priceLabel: string; inStock: boolean }) {
@@ -36,10 +35,10 @@ export default function StickyBuyBar({ targetId, productId, name, priceLabel, in
             </a>
             <button
               type="button"
-              onClick={() => { buyNow(productId, 1); router.push("/checkout?pay=upi"); }}
+              onClick={() => { buyNow(productId, 1); router.push("/checkout"); }}
               className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              Buy with UPI · {PREPAID_PCT}% off
+              Buy now
             </button>
           </>
         ) : (

@@ -1,8 +1,7 @@
 # Changes
 
 ## Faster checkout
-* **Buy with UPI** button next to Add to cart on every product page. It puts the item in the cart and opens checkout; returning customers (saved details) go straight to the UPI payment. Switch off the auto-open with `BUY_NOW_AUTO_PAY = false` in `lib/constants.ts`.
-* **UPI app shortcuts** (GPay / PhonePe / Paytm) at checkout. On mobile, Razorpay opens showing only the tapped app, so the second "choose your UPI app" screen is gone. Apps are listed in `UPI_APPS` (`lib/constants.ts`).
+* **Buy now** button next to Add to cart (and in the mobile sticky bar). It puts the item in the cart and opens checkout so the customer can confirm their address.
 * **Auto-fill:** typing a pincode fills City and State (`/api/pincode/[pin]`, India Post data, done server-side). Details are still remembered on the device for repeat orders.
 * **Coupons list:** public coupons appear under "Apply coupon" with the exact saving, a one-tap Apply, and an "Add Rs.X more to unlock" hint. New admin checkbox **Show at checkout**; coupons stay private unless ticked. Needs the new migration `20261210000000_coupon_public` (`npm run db:deploy`).
 

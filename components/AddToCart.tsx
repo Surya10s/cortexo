@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
-import { MAX_QTY_PER_ITEM, PREPAID_PCT, UPI_APPS } from "@/lib/constants";
+import { MAX_QTY_PER_ITEM } from "@/lib/constants";
 
 export default function AddToCart({
   productId,
@@ -63,25 +63,18 @@ export default function AddToCart({
         Add to cart
       </button>
 
-      {/* Express checkout: puts this item in the cart and jumps straight to UPI payment. */}
+      {/* Buy now: puts this item in the cart and opens checkout so the customer can confirm their address. */}
       <button
         type="button"
         disabled={going}
         onClick={() => {
           setGoing(true);
           buyNow(productId, qty);
-          router.push("/checkout?pay=upi");
+          router.push("/checkout");
         }}
         className="flex min-w-[10rem] flex-[1.4] items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
       >
-        <span className="flex -space-x-1.5" aria-hidden="true">
-          {UPI_APPS.map((a) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={a.id} src={a.logo} alt="" className="h-6 w-6 rounded-full bg-surface object-contain p-0.5" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-          ))}
-        </span>
-        {going ? "Opening checkout..." : "Buy Now"}
-        {/* <span className="rounded bg-surface/20 px-1.5 py-0.5 text-[11px] font-bold">{PREPAID_PCT}% off</span> */}
+        {going ? "Opening checkout..." : "Buy now"}
       </button>
 
       {added && (
