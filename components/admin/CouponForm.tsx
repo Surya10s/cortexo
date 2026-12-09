@@ -8,7 +8,7 @@ import { btnGhost, btnPrimary, inputCls } from "./styles";
 type C = {
   id: string; code: string; description: string | null; type: "PERCENT" | "FLAT"; value: number; minSubtotal: number;
   maxDiscount: number | null; expiresAt: Date | null; usageLimit: number | null; usedCount: number; isActive: boolean;
-  firstOrderOnly: boolean; perCustomerLimit: number | null;
+  firstOrderOnly: boolean; perCustomerLimit: number | null; isPublic: boolean;
 };
 
 const ymd = (d: Date | null) => (d ? new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10) : "");
@@ -36,9 +36,10 @@ export default function CouponForm({ coupon }: { coupon?: C }) {
           <Field label="Uses per customer" name="perCustomerLimit" hint="Paid uses allowed per email / phone. Optional.">
             <input name="perCustomerLimit" type="number" min="1" defaultValue={coupon?.perCustomerLimit ?? ""} className={inputCls} /></Field>
           <Field label="Expires on" name="expiresAt" hint="Optional. Valid until the end of that day (IST)."><input name="expiresAt" type="date" defaultValue={ymd(coupon?.expiresAt ?? null)} className={inputCls} /></Field>
-          <Field label="Description (internal)" name="description"><input name="description" maxLength={120} defaultValue={coupon?.description ?? ""} className={inputCls} /></Field>
+          <Field label="Description" name="description" hint="Shown under the code at checkout when the coupon is public."><input name="description" maxLength={120} defaultValue={coupon?.description ?? ""} className={inputCls} /></Field>
         </div>
         <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="firstOrderOnly" defaultChecked={coupon?.firstOrderOnly ?? false} /> First order only (customers with an earlier paid order cannot use it)</label>
+        <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="isPublic" defaultChecked={coupon?.isPublic ?? true} /> Show at checkout (customers see this code under "Apply coupon"; leave off for private codes)</label>
         <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={coupon?.isActive ?? true} /> Active</label>
       </Card>
       <div className="flex gap-2">

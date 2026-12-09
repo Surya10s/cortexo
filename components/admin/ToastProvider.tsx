@@ -8,9 +8,9 @@ export type ToastApi = { success: (m: string) => void; error: (m: string) => voi
 const Ctx = createContext<ToastApi | null>(null);
 const MAX = 4;
 const TONE: Record<Tone, string> = {
-  success: "border-green-200 bg-green-50 text-green-900",
-  error: "border-red-200 bg-red-50 text-red-800",
-  info: "border-stone-200 bg-white text-stone-800",
+  success: "border-success/30 bg-success-soft text-success",
+  error: "border-danger/30 bg-danger-soft text-danger",
+  info: "border-line bg-surface text-ink",
 };
 
 export function useToast(): ToastApi {
@@ -52,7 +52,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
           <div key={t.id} role={t.tone === "error" ? "alert" : "status"}
             className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg ${TONE[t.tone]}`}>
             <p className="min-w-0 flex-1 break-words">{t.message}</p>
-            <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss notification" className="-mr-1 rounded px-1 text-lg leading-none opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-black">&times;</button>
+            <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss notification" className="-mr-1 rounded px-1 text-lg leading-none opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">&times;</button>
           </div>
         ))}
       </div>

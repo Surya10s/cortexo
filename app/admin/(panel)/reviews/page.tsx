@@ -41,7 +41,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
         ))}
       </div>
       <ul className="space-y-3">
-        {reviews.length === 0 && <li><Card><p className="py-6 text-center text-sm text-stone-500">No reviews here yet.</p></Card></li>}
+        {reviews.length === 0 && <li><Card><p className="py-6 text-center text-sm text-muted">No reviews here yet.</p></Card></li>}
         {reviews.map((r) => (
           <li key={r.id}>
             <Card className={r.status === "HIDDEN" ? "opacity-70" : ""}>
@@ -51,17 +51,17 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
                   <Link href={`/products/${r.product.slug}`} target="_blank" className="text-sm font-medium underline">{r.product.name}</Link>
                   {r.status === "HIDDEN" && <Badge tone="gray">Hidden</Badge>}
                 </div>
-                <span className="text-xs text-stone-500">{r.authorName} · order #{r.order.orderNumber} · {r.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
+                <span className="text-xs text-muted">{r.authorName} · order #{r.order.orderNumber} · {r.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
               </div>
               {r.title && <p className="mt-2 text-sm font-semibold">{r.title}</p>}
-              <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-700">{r.body}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-soft">{r.body}</p>
               <div className="mt-3 flex gap-2">
                 <ActionForm action={setReviewStatus}>
                   <input type="hidden" name="id" value={r.id} />
                   <input type="hidden" name="status" value={r.status === "PUBLISHED" ? "HIDDEN" : "PUBLISHED"} />
                   <SubmitButton className={btnSmall}>{r.status === "PUBLISHED" ? "Hide" : "Publish"}</SubmitButton>
                 </ActionForm>
-                <ActionForm action={deleteReview}><input type="hidden" name="id" value={r.id} /><ConfirmButton title="Delete review?" message="Delete this review permanently? This cannot be undone." className={`${btnSmall} inline-flex items-center gap-1.5 text-red-600`}>Delete</ConfirmButton></ActionForm>
+                <ActionForm action={deleteReview}><input type="hidden" name="id" value={r.id} /><ConfirmButton title="Delete review?" message="Delete this review permanently? This cannot be undone." className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
               </div>
             </Card>
           </li>

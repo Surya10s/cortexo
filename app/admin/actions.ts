@@ -419,6 +419,7 @@ export async function saveCoupon(_p: ActionState, formData: FormData): R {
       usageLimit: d.usageLimit ?? null,
       perCustomerLimit: d.perCustomerLimit ?? null,
       firstOrderOnly: formData.get("firstOrderOnly") === "on",
+      isPublic: formData.get("isPublic") === "on",
       isActive: formData.get("isActive") === "on",
     };
     try {

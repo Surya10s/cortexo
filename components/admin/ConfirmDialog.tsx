@@ -26,14 +26,14 @@ export default function ConfirmDialog({ open, title = "Are you sure?", message, 
       aria-describedby={`${id}-d`}
       onCancel={(e) => { e.preventDefault(); if (!busy) onCancel(); }}
       onClick={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-stone-200 bg-white p-0 text-stone-900 shadow-2xl backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
     >
       <div className="p-6">
         <h2 id={`${id}-t`} className="text-lg font-semibold">{title}</h2>
-        <p id={`${id}-d`} className="mt-2 text-sm text-stone-600">{message}</p>
+        <p id={`${id}-d`} className="mt-2 text-sm text-ink-soft">{message}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" autoFocus onClick={onCancel} disabled={busy} className={btnGhost}>{cancelLabel}</button>
-          <button type="button" onClick={onConfirm} disabled={busy} className={tone === "danger" ? `${btnDanger} !bg-red-600 !text-white hover:!bg-red-700` : btnPrimary}>{confirmLabel}</button>
+          <button type="button" onClick={onConfirm} disabled={busy} className={tone === "danger" ? `${btnDanger} !bg-danger !text-white hover:!bg-danger/90` : btnPrimary}>{confirmLabel}</button>
         </div>
       </div>
     </dialog>

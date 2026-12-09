@@ -10,12 +10,12 @@ export default function ProductGallery({ images }: { images: { url: string; alt:
   const cur = images[i] ?? images[0];
 
   const arrow =
-    "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-lg ring-1 ring-black/10 transition hover:bg-black hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100";
+    "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ink shadow-lg ring-1 ring-ink/10 transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100";
 
   return (
     <div onKeyDown={(e) => { if (e.key === "ArrowLeft") go(i - 1); if (e.key === "ArrowRight") go(i + 1); }}>
       <div
-        className="group relative aspect-square overflow-hidden rounded-2xl bg-stone-100"
+        className="group relative aspect-square overflow-hidden rounded-2xl bg-surface-alt"
         style={{ touchAction: "pan-y" }}
         onPointerDown={(e) => { startX.current = e.clientX; }}
         onPointerUp={(e) => {
@@ -53,7 +53,7 @@ export default function ProductGallery({ images }: { images: { url: string; alt:
                 onClick={() => setI(idx)}
                 aria-label={`Show image ${idx + 1}`}
                 aria-current={idx === i}
-                className={`h-16 w-16 overflow-hidden rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-black ${idx === i ? "ring-2 ring-black ring-offset-2" : "opacity-60 hover:opacity-100"}`}
+                className={`h-16 w-16 overflow-hidden rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${idx === i ? "ring-2 ring-primary ring-offset-2" : "opacity-60 hover:opacity-100"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={optimizeImage(im.url, 160)} alt="" className="h-full w-full object-cover" />

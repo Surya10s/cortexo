@@ -29,7 +29,7 @@ export default function ProductCarousel({ children, label }: { children: React.R
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: smooth ? "smooth" : "auto" });
   };
 
-  const arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-lg ring-1 ring-black/10 transition hover:bg-black hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black md:flex";
+  const arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ink shadow-lg ring-1 ring-ink/10 transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex";
 
   return (
     <div className="group/car relative" role="region" aria-roledescription="carousel" aria-label={label}>

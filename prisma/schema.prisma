@@ -128,6 +128,8 @@ model Coupon {
   usageLimit  Int?
   usedCount   Int          @default(0)
   isActive    Boolean      @default(true)
+  // Listed under "Apply coupon" at checkout. Off by default so private / influencer codes stay private.
+  isPublic    Boolean      @default(false)
   createdAt   DateTime     @default(now())
   orders      Order[]
 }

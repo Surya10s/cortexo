@@ -11,7 +11,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-stone-500">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -25,11 +25,11 @@ export function Flash({ ok, error }: { ok?: string; error?: string }) {
 
 export function Card({ title, description, children, className = "" }: { title?: string; description?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-stone-200 bg-white p-5 shadow-sm ${className}`}>
+    <section className={`rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}>
       {title && (
         <header className="mb-4">
           <h2 className="font-semibold">{title}</h2>
-          {description && <p className="mt-0.5 text-xs text-stone-500">{description}</p>}
+          {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
         </header>
       )}
       {children}
@@ -39,24 +39,24 @@ export function Card({ title, description, children, className = "" }: { title?:
 
 export function Pagination({ page, pages, hrefFor }: { page: number; pages: number; hrefFor: (p: number) => string }) {
   if (pages <= 1) return null;
-  const link = "rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100";
-  const off = "rounded-lg border border-stone-200 px-3 py-1.5 text-sm text-stone-400";
+  const link = "rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-surface-alt";
+  const off = "rounded-lg border border-line px-3 py-1.5 text-sm text-subtle";
   return (
     <nav aria-label="Pagination" className="mt-4 flex items-center justify-between text-sm">
       {page > 1 ? <Link href={hrefFor(page - 1)} className={link}>&larr; Previous</Link> : <span className={off}>&larr; Previous</span>}
-      <span className="text-stone-600">Page {page} of {pages}</span>
+      <span className="text-ink-soft">Page {page} of {pages}</span>
       {page < pages ? <Link href={hrefFor(page + 1)} className={link}>Next &rarr;</Link> : <span className={off}>Next &rarr;</span>}
     </nav>
   );
 }
 
 export function Badge({ children, tone = "gray" }: { children: React.ReactNode; tone?: "gray" | "green" | "amber" | "red" | "black" }) {
-  const t = { gray: "bg-stone-100 text-stone-700", green: "bg-green-100 text-green-800", amber: "bg-amber-100 text-amber-800", red: "bg-red-100 text-red-700", black: "bg-black text-white" }[tone];
+  const t = { gray: "bg-surface-alt text-ink-soft", green: "bg-success-soft text-success", amber: "bg-warning-soft text-amber-800", red: "bg-danger-soft text-danger", black: "bg-primary text-on-primary" }[tone];
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
 }
 
-export const tableWrap = "overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm";
-export const thCls = "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500";
+export const tableWrap = "overflow-x-auto rounded-xl border border-line bg-surface shadow-sm";
+export const thCls = "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted";
 export const tdCls = "px-4 py-3 align-middle";
 
 const ORDER_TONE: Record<string, "gray" | "green" | "amber" | "red" | "black"> = {

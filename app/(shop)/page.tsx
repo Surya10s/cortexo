@@ -12,7 +12,7 @@ import { optimizeImage } from "@/lib/image";
 // or immediately when the catalog changes.
 export const revalidate = 60;
 
-const display = "font-[family-name:var(--font-dm)] font-medium tracking-wide";
+const display = "font-body font-medium tracking-wide";
 
 const grid = {
   backgroundImage:
@@ -78,12 +78,12 @@ function Heading({
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
           {eyebrow}
         </p>
         <h2
           id={id}
-          className={`${display} mt-1.5 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl`}
+          className={`${display} mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl`}
         >
           {title}
         </h2>
@@ -92,7 +92,7 @@ function Heading({
       {href && (
         <Link
           href={href}
-          className="shrink-0 text-sm font-medium text-stone-700 underline underline-offset-4 hover:text-black"
+          className="shrink-0 text-sm font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
         >
           {linkLabel} &rarr;
         </Link>
@@ -155,7 +155,7 @@ export default async function Home() {
               <Link
                 key={c.id}
                 href={`/category/${c.slug}`}
-                className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-stone-950 p-4 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 sm:p-5"
+                className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-ink p-4 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-5"
               >
                 {c.image ? (
                   <>
@@ -182,7 +182,7 @@ export default async function Home() {
                   </span>
 
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 transition group-hover:bg-white group-hover:text-black"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 transition group-hover:bg-surface group-hover:text-ink"
                     aria-hidden="true"
                   >
                     <svg
@@ -220,39 +220,42 @@ export default async function Home() {
       )}
 
       {/* Benefits */}
-      <section
-        aria-label="Why shop with us"
-        className="grid grid-cols-2 gap-x-4 gap-y-6 border-y border-stone-200 py-6 lg:grid-cols-4"
-      >
-        {BENEFITS.map((b) => (
-          <div key={b.title} className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-white">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {b.icon}
-              </svg>
-            </span>
+      
+<section
+  aria-label="Why shop with us"
+  className="grid grid-cols-2 gap-x-4 gap-y-6 border-y border-line py-6 lg:grid-cols-4"
+>
+  {BENEFITS.map((b) => (
+    <div key={b.title} className="flex items-start gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform duration-300 hover:scale-110">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {b.icon}
+        </svg>
+      </span>
 
-            <div>
-              <p className="text-sm font-semibold text-stone-900">
-                {b.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-5 text-stone-500">
-                {b.desc}
-              </p>
-            </div>
-          </div>
-        ))}
-      </section>
+      <div>
+        <p className="text-sm font-semibold text-ink">
+          {b.title}
+        </p>
+
+        <p className="mt-0.5 text-xs leading-5 text-muted">
+          {b.desc}
+        </p>
+      </div>
+    </div>
+  ))}
+</section>
+
 
       {/* Featured collection */}
       {featured.length > 0 && (
@@ -272,7 +275,7 @@ export default async function Home() {
       )}
 
       {/* Promotional banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-black px-6 py-14 text-center text-white sm:py-20">
+      <section className="relative overflow-hidden rounded-2xl bg-primary px-6 py-14 text-center text-white sm:py-20">
         <div className="absolute inset-0" style={grid} aria-hidden="true" />
 
         <div className="relative">
@@ -293,7 +296,7 @@ export default async function Home() {
 
           <Link
             href="/shop"
-            className="mt-7 inline-block rounded-full border border-white bg-white px-8 py-3.5 text-sm font-semibold text-black transition hover:bg-transparent hover:text-white"
+            className="mt-7 inline-block rounded-full border border-white bg-surface px-8 py-3.5 text-sm font-semibold text-ink transition hover:bg-transparent hover:text-white"
           >
             Explore toys
           </Link>
@@ -309,12 +312,12 @@ export default async function Home() {
         />
 
         {latest.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 py-16 text-center">
-            <p className="font-medium text-stone-800">
+          <div className="rounded-2xl border border-dashed border-line-strong bg-canvas py-16 text-center">
+            <p className="font-medium text-ink">
               New discoveries are on their way!
             </p>
 
-            <p className="mt-2 text-sm text-stone-500">
+            <p className="mt-2 text-sm text-muted">
               Add exciting educational toys from your admin dashboard, or run{" "}
               <code>npx prisma db seed</code>.
             </p>

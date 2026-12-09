@@ -11,7 +11,7 @@ export default async function NewCoupon({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <>
-      <Link href="/admin/coupons" className="text-sm text-stone-500 hover:underline">&larr; Coupons</Link>
+      <Link href="/admin/coupons" className="text-sm text-muted hover:underline">&larr; Coupons</Link>
       <div className="mt-2"><PageHeader title="Add coupon" /></div>
       <Flash error={error} />
       <CouponForm />

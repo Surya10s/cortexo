@@ -23,13 +23,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Link href="/admin/orders" className="text-sm text-stone-500 hover:underline">&larr; Orders</Link>
+      <Link href="/admin/orders" className="text-sm text-muted hover:underline">&larr; Orders</Link>
       <div className="mt-2">
         <PageHeader title={`Order #${o.orderNumber}`} subtitle={o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long", timeStyle: "short" })} action={<OrderStatusBadge status={o.status} />} />
       </div>
 
       {o.refundDue && (
-        <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mb-5 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
           A payment ({o.razorpayPaymentId ?? "no id"}) needs to be refunded for this order (cancelled, or the amount paid did not match).
           Issue the refund in the Razorpay dashboard; cancelling here does not move money.
           <ActionForm action={markOrderRefunded} className="mt-3"><input type="hidden" name="id" value={o.id} />
@@ -37,7 +37,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         </div>
       )}
       {o.stockShort && (
-        <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mb-5 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
           The customer paid, but stock ran out before this order was confirmed (stock was not deducted). Refund the payment in the
           Razorpay dashboard, or restock and ship, then cancel this order.
           <ActionForm action={recheckOrderStock} className="mt-3"><input type="hidden" name="id" value={o.id} /><SubmitButton className={`${btnGhost} text-sm`} pendingText="Checking stock...">Re-check stock and clear this flag</SubmitButton></ActionForm>
@@ -49,24 +49,24 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <Card title="Items">
             <ul className="divide-y text-sm">
               {o.items.map((i) => (
-                <li key={i.id} className="flex justify-between gap-3 py-2.5"><span>{i.name} <span className="text-stone-500">x {i.quantity}</span></span><span>{formatINR(i.price * i.quantity)}</span></li>
+                <li key={i.id} className="flex justify-between gap-3 py-2.5"><span>{i.name} <span className="text-muted">x {i.quantity}</span></span><span>{formatINR(i.price * i.quantity)}</span></li>
               ))}
             </ul>
             <dl className="mt-3 space-y-1.5 border-t pt-3 text-sm">
-              <div className="flex justify-between"><dt className="text-stone-600">Subtotal</dt><dd>{formatINR(o.subtotal)}</dd></div>
-              {o.discount > 0 && <div className="flex justify-between text-green-700"><dt>Discount{o.couponCode ? ` (${o.couponCode})` : ""}</dt><dd>-{formatINR(o.discount)}</dd></div>}
-              <div className="flex justify-between"><dt className="text-stone-600">Shipping</dt><dd>{o.shippingFee === 0 ? "Free" : formatINR(o.shippingFee)}</dd></div>
-              {o.prepaidDiscount > 0 && <div className="flex justify-between text-green-700"><dt>Prepaid discount</dt><dd>-{formatINR(o.prepaidDiscount)}</dd></div>}
+              <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd>{formatINR(o.subtotal)}</dd></div>
+              {o.discount > 0 && <div className="flex justify-between text-success"><dt>Discount{o.couponCode ? ` (${o.couponCode})` : ""}</dt><dd>-{formatINR(o.discount)}</dd></div>}
+              <div className="flex justify-between"><dt className="text-ink-soft">Shipping</dt><dd>{o.shippingFee === 0 ? "Free" : formatINR(o.shippingFee)}</dd></div>
+              {o.prepaidDiscount > 0 && <div className="flex justify-between text-success"><dt>Prepaid discount</dt><dd>-{formatINR(o.prepaidDiscount)}</dd></div>}
               <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatINR(o.total)}</dd></div>
             </dl>
           </Card>
 
           <Card title="Customer and delivery">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
-              <div><p className="font-medium">Customer</p><p className="mt-1 text-stone-700">{o.customerName}<br /><a href={`mailto:${o.email}`} className="underline">{o.email}</a><br /><a href={`tel:${o.phone}`} className="underline">{o.phone}</a></p></div>
-              <div><p className="font-medium">Ship to</p><p className="mt-1 text-stone-700">{o.addressLine1}{o.addressLine2 ? `, ${o.addressLine2}` : ""}<br />{o.city}, {o.state} {o.pincode}</p></div>
+              <div><p className="font-medium">Customer</p><p className="mt-1 text-ink-soft">{o.customerName}<br /><a href={`mailto:${o.email}`} className="underline">{o.email}</a><br /><a href={`tel:${o.phone}`} className="underline">{o.phone}</a></p></div>
+              <div><p className="font-medium">Ship to</p><p className="mt-1 text-ink-soft">{o.addressLine1}{o.addressLine2 ? `, ${o.addressLine2}` : ""}<br />{o.city}, {o.state} {o.pincode}</p></div>
             </div>
-            <p className="mt-4 break-all border-t pt-3 text-xs text-stone-500">Razorpay order: {o.razorpayOrderId}<br />Payment: {o.razorpayPaymentId ?? "-"}</p>
+            <p className="mt-4 break-all border-t pt-3 text-xs text-muted">Razorpay order: {o.razorpayOrderId}<br />Payment: {o.razorpayPaymentId ?? "-"}</p>
           </Card>
         </div>
 
@@ -101,13 +101,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 const applies = type === "ORDER_CONFIRMED" ? ["PAID", "SHIPPED", "DELIVERED"].includes(o.status) : ["SHIPPED", "DELIVERED"].includes(o.status);
                 if (!n && !applies) return null;
                 return (
-                  <li key={type} className="rounded-lg border border-stone-200 p-3">
+                  <li key={type} className="rounded-lg border border-line p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{label}</span>
                       <Badge tone={!n ? "gray" : n.status === "SENT" ? "green" : n.status === "FAILED" ? "red" : "amber"}>{!n ? "NOT QUEUED" : n.status}</Badge>
                     </div>
-                    {n?.sentAt && <p className="mt-1 text-xs text-stone-500">Sent to {o.email} on {n.sentAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</p>}
-                    {n?.lastError && n.status !== "SENT" && <p className="mt-1 break-words text-xs text-red-700">{n.lastError}</p>}
+                    {n?.sentAt && <p className="mt-1 text-xs text-muted">Sent to {o.email} on {n.sentAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</p>}
+                    {n?.lastError && n.status !== "SENT" && <p className="mt-1 break-words text-xs text-danger">{n.lastError}</p>}
                     {(!n || n.status !== "SENT") && applies && (
                       <ActionForm action={resendNotification} className="mt-2">
                         <input type="hidden" name="id" value={o.id} />
@@ -129,7 +129,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 {[o.status, ...manualNext].map((s) => <option key={s}>{s}</option>)}
               </select>
               <SubmitButton disabled={manualNext.length === 0} className={`${btnGhost} w-full`} pendingText="Updating...">Update status</SubmitButton>
-              <p className="text-xs text-stone-500">PAID is set automatically by a verified payment. Cancelling a paid, unshipped order restocks it and flags the payment for refund.</p>
+              <p className="text-xs text-muted">PAID is set automatically by a verified payment. Cancelling a paid, unshipped order restocks it and flags the payment for refund.</p>
             </ActionForm>
           </Card>
 
@@ -137,7 +137,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <Card title="Delete order">
               <ActionForm action={deleteOrder}>
                 <input type="hidden" name="id" value={o.id} />
-                <p className="mb-3 text-xs text-stone-500">Only unpaid or cancelled orders can be deleted. Paid orders are kept as records.</p>
+                <p className="mb-3 text-xs text-muted">Only unpaid or cancelled orders can be deleted. Paid orders are kept as records.</p>
                 <ConfirmButton title="Delete order?" message={`Delete order #${o.orderNumber}? This cannot be undone.`} confirmLabel="Delete order" className={`${btnDanger} w-full`}>Delete order</ConfirmButton>
               </ActionForm>
             </Card>

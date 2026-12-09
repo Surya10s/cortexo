@@ -57,10 +57,10 @@ async function main() {
 
   await prisma.coupon.upsert({
     where: { code: "WELCOME10" },
-    update: { firstOrderOnly: true },
+    update: { firstOrderOnly: true, isPublic: true },
     create: {
       code: "WELCOME10", description: "10% off your first order (max Rs.200)", type: "PERCENT", value: 10,
-      minSubtotal: 499 * 100, maxDiscount: 200 * 100, firstOrderOnly: true,
+      minSubtotal: 499 * 100, maxDiscount: 200 * 100, firstOrderOnly: true, isPublic: true,
     },
   });
   console.log("Seeded", categories.length, "categories,", products.length, "products and 1 coupon (WELCOME10)");

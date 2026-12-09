@@ -23,7 +23,7 @@ export default function ImageInput({ name, defaultValue = "", folder = "products
 
   return (
     <div className="flex gap-4">
-      <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-stone-100 text-xs text-stone-400">
+      <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-alt text-xs text-subtle">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={optimizeImage(value, 300)} alt="Preview" className="h-full w-full object-cover" />
@@ -38,8 +38,8 @@ export default function ImageInput({ name, defaultValue = "", folder = "products
         </div>
         <input ref={fileRef} type="file" accept={ACCEPT} onChange={onFile} className="sr-only" tabIndex={-1} aria-label="Choose an image file" />
         <input name={name} value={value} onChange={(e) => setValue(e.target.value)} required={required} placeholder="...or paste an image URL" className={inputCls} />
-        <p role="status" aria-live="polite" className="text-xs text-stone-500">{busy ? "Uploading, please wait..." : ""}</p>
-        {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+        <p role="status" aria-live="polite" className="text-xs text-muted">{busy ? "Uploading, please wait..." : ""}</p>
+        {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       </div>
     </div>
   );

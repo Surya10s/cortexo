@@ -11,10 +11,10 @@ export default function CartItem({ product, quantity, onQty, onRemove }: {
   return (
     <li className="flex gap-4 py-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={optimizeImage(product.image, 200)} alt={product.name} className="h-20 w-20 rounded-md bg-stone-100 object-cover" />
+      <img src={optimizeImage(product.image, 200)} alt={product.name} className="h-20 w-20 rounded-md bg-surface-alt object-cover" />
       <div className="flex-1">
         <p className="font-medium">{product.name}</p>
-        <p className="text-sm text-stone-600">{formatINR(product.price)}</p>
+        <p className="text-sm text-ink-soft">{formatINR(product.price)}</p>
         <div className="mt-2 flex items-center gap-3">
           <label className="text-sm">
             <span className="sr-only">Quantity for {product.name}</span>
@@ -22,7 +22,7 @@ export default function CartItem({ product, quantity, onQty, onRemove }: {
               {Array.from({ length: max }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
-          <button onClick={onRemove} className="text-sm text-red-600 hover:underline">Remove</button>
+          <button onClick={onRemove} className="text-sm text-danger hover:underline">Remove</button>
         </div>
       </div>
       <p className="font-medium">{formatINR(product.price * quantity)}</p>

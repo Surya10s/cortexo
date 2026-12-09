@@ -20,20 +20,20 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
       <Flash ok={ok} error={error} />
       <div className={tableWrap}>
         <table className="w-full text-sm">
-          <thead className="border-b bg-stone-50"><tr><th className={thCls}>Category</th><th className={thCls}>Products</th><th className={thCls}>Order</th><th className={thCls}>Status</th><th className={thCls}>Actions</th></tr></thead>
+          <thead className="border-b bg-canvas"><tr><th className={thCls}>Category</th><th className={thCls}>Products</th><th className={thCls}>Order</th><th className={thCls}>Status</th><th className={thCls}>Actions</th></tr></thead>
           <tbody className="divide-y">
-            {cats.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-stone-500">No categories yet. Add your first one.</td></tr>}
+            {cats.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No categories yet. Add your first one.</td></tr>}
             {cats.map((c) => (
               <tr key={c.id}>
                 <td className={tdCls}>
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
                       {c.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={optimizeImage(c.image, 100)} alt="" className="h-full w-full object-cover" />
                       ) : null}
                     </div>
-                    <div><Link href={`/admin/categories/${c.id}`} className="font-medium hover:underline">{c.name}</Link><p className="text-xs text-stone-500">/{c.slug}</p></div>
+                    <div><Link href={`/admin/categories/${c.id}`} className="font-medium hover:underline">{c.name}</Link><p className="text-xs text-muted">/{c.slug}</p></div>
                   </div>
                 </td>
                 <td className={tdCls}>{c._count.products}</td>
@@ -43,7 +43,7 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
                   <div className="flex gap-1.5">
                     <Link href={`/admin/categories/${c.id}`} className={btnSmall}>Edit</Link>
                     <ActionForm action={deleteCategory}><input type="hidden" name="id" value={c.id} />
-                      <ConfirmButton title="Delete category?" message={`Delete "${c.name}"? Its ${c._count.products} products will become uncategorised.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-red-600`}>Delete</ConfirmButton></ActionForm>
+                      <ConfirmButton title="Delete category?" message={`Delete "${c.name}"? Its ${c._count.products} products will become uncategorised.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
                   </div>
                 </td>
               </tr>

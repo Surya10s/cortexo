@@ -15,7 +15,7 @@ export default async function EditCoupon({ params, searchParams }: { params: Pro
   if (!coupon) notFound();
   return (
     <>
-      <Link href="/admin/coupons" className="text-sm text-stone-500 hover:underline">&larr; Coupons</Link>
+      <Link href="/admin/coupons" className="text-sm text-muted hover:underline">&larr; Coupons</Link>
       <div className="mt-2"><PageHeader title={coupon.code} subtitle={`Used ${coupon.usedCount} times`} /></div>
       <Flash ok={ok} error={error} />
       <CouponForm coupon={coupon} />

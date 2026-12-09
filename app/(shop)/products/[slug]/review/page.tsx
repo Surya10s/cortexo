@@ -7,7 +7,7 @@ import { REVIEWABLE } from "@/lib/reviews";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Write a review", robots: { index: false } };
 
-const field = "w-full rounded-md border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stone-900";
+const field = "input";
 
 export default async function ReviewPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ orderId?: string; t?: string; error?: string }> }) {
   const [{ slug }, { orderId, t, error }] = await Promise.all([params, searchParams]);
@@ -15,8 +15,8 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   const order = orderId ? await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } }) : null;
 
   const msg = (m: string) => (
-    <div className="mx-auto max-w-xl text-center"><h1 className="text-2xl font-semibold">Write a review</h1><p className="mt-3 text-stone-600">{m}</p>
-      <Link href="/" className="mt-4 inline-block rounded-md bg-stone-900 px-5 py-2 text-white">Back to shop</Link></div>
+    <div className="mx-auto max-w-xl text-center"><h1 className="text-2xl font-semibold">Write a review</h1><p className="mt-3 text-ink-soft">{m}</p>
+      <Link href="/" className="btn btn-primary mt-4">Back to shop</Link></div>
   );
   if (!product || !order || !t || !constEq(t, order.accessToken) || !order.items.some((i) => i.productId === product.id)) {
     return msg("Use the review link from your order page or shipping email.");
@@ -45,8 +45,8 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
         <input name="title" maxLength={100} className={field} /></label>
       <label className="block text-sm"><span className="mb-1 block font-medium">Your review</span>
         <textarea name="body" required minLength={10} maxLength={2000} rows={5} className={field} /></label>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <button className="rounded-md bg-stone-900 px-5 py-2 font-medium text-white hover:bg-stone-700">Post review</button>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <button className="btn btn-primary">Post review</button>
     </form>
   );
 }

@@ -100,16 +100,16 @@ export function Field({ label, hint, name, children }: { label: string; hint?: s
   const kids = Children.map(children, (c) =>
     isValidElement<{ className?: string }>(c) && typeof c.type === "string"
       ? cloneElement(c as React.ReactElement<Record<string, unknown>>, error
-          ? { "aria-invalid": true, "aria-describedby": `${id}-e`, className: `${c.props.className ?? ""} !border-red-500` }
+          ? { "aria-invalid": true, "aria-describedby": `${id}-e`, className: `${c.props.className ?? ""} !border-danger` }
           : {})
       : c
   );
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-stone-800">{label}</span>
+      <span className="mb-1 block font-medium text-ink">{label}</span>
       {kids}
-      {error && <span id={`${id}-e`} role="alert" className="mt-1 block text-xs font-medium text-red-600">{error}</span>}
-      {hint && !error && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+      {error && <span id={`${id}-e`} role="alert" className="mt-1 block text-xs font-medium text-danger">{error}</span>}
+      {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
     </label>
   );
 }
@@ -117,7 +117,7 @@ export function Field({ label, hint, name, children }: { label: string; hint?: s
 /** Error line for custom inputs that are not wrapped in <Field> (image pickers). */
 export function FieldError({ name }: { name: string }) {
   const { errors } = useActionForm();
-  return errors[name] ? <p role="alert" className="mt-1 text-xs font-medium text-red-600">{errors[name]}</p> : null;
+  return errors[name] ? <p role="alert" className="mt-1 text-xs font-medium text-danger">{errors[name]}</p> : null;
 }
 
 /** Shows ?ok= / ?error= (set by redirecting actions) as a toast once, then removes them from the URL. */

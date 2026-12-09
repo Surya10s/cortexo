@@ -8,6 +8,8 @@ type Ctx = {
   ready: boolean;
   count: number;
   add: (productId: string, quantity?: number) => void;
+  /** Sets (not adds to) the quantity of one product, keeping the rest of the cart. Used by "Buy now". */
+  buyNow: (productId: string, quantity: number) => void;
   setQty: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -42,14 +44,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(l.quantity + quantity) } : l))
         : [...cur, { productId, quantity: clamp(quantity) }];
     }), []);
+  const buyNow = useCallback((productId: string, quantity: number) =>
+    setItems((cur) =>
+      cur.some((l) => l.productId === productId)
+        ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))
+        : [...cur, { productId, quantity: clamp(quantity) }]
+    ), []);
   const setQty = useCallback((productId: string, quantity: number) =>
     setItems((cur) => cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))), []);
   const remove = useCallback((productId: string) => setItems((cur) => cur.filter((l) => l.productId !== productId)), []);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo(
-    () => ({ items, ready, count: items.reduce((s, l) => s + l.quantity, 0), add, setQty, remove, clear }),
-    [items, ready, add, setQty, remove, clear]
+    () => ({ items, ready, count: items.reduce((s, l) => s + l.quantity, 0), add, buyNow, setQty, remove, clear }),
+    [items, ready, add, buyNow, setQty, remove, clear]
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

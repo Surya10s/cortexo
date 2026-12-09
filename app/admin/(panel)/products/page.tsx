@@ -66,32 +66,32 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
 
       <div className={tableWrap}>
         <table className="w-full text-sm">
-          <thead className="border-b bg-stone-50">
+          <thead className="border-b bg-canvas">
             <tr><th className={thCls}>Product</th><th className={thCls}>Price</th><th className={thCls}>Stock</th><th className={thCls}>Status</th><th className={thCls}>Actions</th></tr>
           </thead>
           <tbody className="divide-y">
-            {products.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-stone-500">No products found.</td></tr>}
+            {products.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No products found.</td></tr>}
             {products.map((p) => (
               <tr key={p.id}>
                 <td className={tdCls}>
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={optimizeImage(p.image, 120)} alt="" className="h-full w-full object-cover" />
                     </div>
                     <div className="min-w-0">
                       <Link href={`/admin/products/${p.id}`} className="block max-w-[16rem] truncate font-medium hover:underline">{p.name}</Link>
-                      <p className="text-xs text-stone-500">{p.category?.name ?? "No category"}{p.sku ? ` · ${p.sku}` : ""}</p>
+                      <p className="text-xs text-muted">{p.category?.name ?? "No category"}{p.sku ? ` · ${p.sku}` : ""}</p>
                     </div>
                   </div>
                 </td>
-                <td className={`${tdCls} whitespace-nowrap`}>{formatINR(p.price)}{p.mrp ? <span className="block text-xs text-stone-400 line-through">{formatINR(p.mrp)}</span> : null}</td>
+                <td className={`${tdCls} whitespace-nowrap`}>{formatINR(p.price)}{p.mrp ? <span className="block text-xs text-subtle line-through">{formatINR(p.mrp)}</span> : null}</td>
                 <td className={tdCls}>
                   <ActionForm action={updateStock} className="flex items-center gap-1.5">
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="stockLoaded" value={p.stock} />
                     <input name="stock" type="number" min="0" defaultValue={p.stock} aria-label={`Stock for ${p.name}`}
-                      className={`w-20 rounded-md border px-2 py-1 text-sm ${p.stock === 0 ? "border-red-300 text-red-600" : p.stock <= 5 ? "border-amber-300" : "border-stone-300"}`} />
+                      className={`w-20 rounded-md border px-2 py-1 text-sm ${p.stock === 0 ? "border-danger/30 text-danger" : p.stock <= 5 ? "border-amber-300" : "border-line-strong"}`} />
                     <SubmitButton className={btnSmall} pendingText="Saving">Save</SubmitButton>
                   </ActionForm>
                 </td>
@@ -107,7 +107,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                     <ActionForm action={setProductFlag}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="field" value="isActive" /><input type="hidden" name="value" value={String(!p.isActive)} /><SubmitButton className={btnSmall}>{p.isActive ? "Hide" : "Show"}</SubmitButton></ActionForm>
                     <ActionForm action={setProductFlag}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="field" value="isFeatured" /><input type="hidden" name="value" value={String(!p.isFeatured)} /><SubmitButton className={btnSmall}>{p.isFeatured ? "Unfeature" : "Feature"}</SubmitButton></ActionForm>
                     <ActionForm action={duplicateProduct}><input type="hidden" name="id" value={p.id} /><SubmitButton className={btnSmall} pendingText="Copying">Duplicate</SubmitButton></ActionForm>
-                    <ActionForm action={deleteProduct}><input type="hidden" name="id" value={p.id} /><ConfirmButton title="Delete product?" message={`Delete "${p.name}" and its images? This cannot be undone.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-red-600`}>Delete</ConfirmButton></ActionForm>
+                    <ActionForm action={deleteProduct}><input type="hidden" name="id" value={p.id} /><ConfirmButton title="Delete product?" message={`Delete "${p.name}" and its images? This cannot be undone.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
                   </div>
                 </td>
               </tr>

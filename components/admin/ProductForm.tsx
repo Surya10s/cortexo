@@ -62,9 +62,9 @@ export default function ProductForm({ product, categories }: { product?: P; cate
         <Card title="Visibility">
           <div className="space-y-3 text-sm">
             <label className="flex items-start gap-2"><input type="checkbox" name="isActive" defaultChecked={product?.isActive ?? true} className="mt-0.5" />
-              <span><b className="font-medium">Active</b><span className="block text-xs text-stone-500">Visible in the shop. Untick to hide.</span></span></label>
+              <span><b className="font-medium">Active</b><span className="block text-xs text-muted">Visible in the shop. Untick to hide.</span></span></label>
             <label className="flex items-start gap-2"><input type="checkbox" name="isFeatured" defaultChecked={product?.isFeatured ?? false} className="mt-0.5" />
-              <span><b className="font-medium">Featured</b><span className="block text-xs text-stone-500">Shown on the homepage.</span></span></label>
+              <span><b className="font-medium">Featured</b><span className="block text-xs text-muted">Shown on the homepage.</span></span></label>
           </div>
         </Card>
 

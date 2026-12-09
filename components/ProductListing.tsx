@@ -35,12 +35,23 @@ export default async function ProductListing({
 }) {
   const q = (sp.q ?? "").trim().slice(0, 80);
   const slug = categorySlug ?? (sp.category || undefined);
-  const sort = (Object.keys(SORTS) as SortKey[]).find((k) => k === sp.sort) ?? "new";
-  const page = Math.max(1, Math.min(500, parseInt(sp.page ?? "1", 10) || 1));
+  const sort =
+    (Object.keys(SORTS) as SortKey[]).find((k) => k === sp.sort) ?? "new";
+  const page = Math.max(
+    1,
+    Math.min(500, parseInt(sp.page ?? "1", 10) || 1)
+  );
 
-  // Cached for browsing; search and price filters are always fresh (see lib/data.ts).
   const [{ products, total }, categories] = await Promise.all([
-    getListing({ q, slug, sort, page, inStock: sp.inStock === "1", min: toPaise(sp.min), max: toPaise(sp.max) }),
+    getListing({
+      q,
+      slug,
+      sort,
+      page,
+      inStock: sp.inStock === "1",
+      min: toPaise(sp.min),
+      max: toPaise(sp.max),
+    }),
     getCategories(),
   ]);
 
@@ -65,18 +76,20 @@ export default async function ProductListing({
     <section className="pl">
       <style>{`
         .pl {
-          --bg: #ffffff;
-          --ink: #242424;
-          --muted: #858585;
-          --line: #eeeeeb;
-          --accent: #a58a68;
+          --bg: rgb(var(--color-surface));
+          --ink: rgb(var(--color-ink));
+          --muted: rgb(var(--color-muted));
+          --line: rgb(var(--color-line));
+          --accent: rgb(var(--color-primary));
+          --accent-dark: rgb(var(--color-primary-dark));
+          --accent-soft: rgb(var(--color-primary-soft));
 
           position: relative;
           isolation: isolate;
           color: var(--ink);
           background: var(--bg);
           padding: clamp(28px, 5vw, 64px) 0 80px;
-          font-family: var(--font-dm), sans-serif;
+          font-family: var(--font-body), sans-serif;
         }
 
         .pl * {
@@ -106,18 +119,18 @@ export default async function ProductListing({
 
         .pl-title {
           margin: 0;
-          font-family: var(--font-syne), sans-serif;
+          font-family: var(--font-heading), sans-serif;
           font-size: clamp(32px, 5vw, 54px);
           font-weight: 700;
           line-height: 1.12;
           letter-spacing: -.045em;
-          color: #242424;
+          color: var(--ink);
         }
 
         .pl-desc {
           max-width: 570px;
           margin: 13px 0 0;
-          color: #777;
+          color: var(--muted);
           font-size: 15px;
           line-height: 1.8;
         }
@@ -149,21 +162,27 @@ export default async function ProductListing({
           border: 1px solid transparent;
           border-radius: 30px;
           text-decoration: none;
-          color: #686868;
+          color: rgb(var(--color-ink-soft));
           font-size: 13px;
           font-weight: 500;
           transition: all .2s ease;
         }
 
         .pl-pill:hover {
-          background: #f6f5f2;
-          color: #222;
+          background: var(--accent-soft);
+          color: var(--accent);
         }
 
         .pl-pill[aria-current="page"] {
-          color: #fff;
-          background: #292929;
-          border-color: #292929;
+          color: rgb(var(--color-on-primary));
+          background: var(--accent);
+          border-color: var(--accent);
+        }
+
+        .pl-pill[aria-current="page"]:hover {
+          background: var(--accent-dark);
+          border-color: var(--accent-dark);
+          color: rgb(var(--color-on-primary));
         }
 
         /* Results */
@@ -178,12 +197,12 @@ export default async function ProductListing({
 
         .pl-count {
           margin: 0;
-          color: #777;
+          color: var(--muted);
           font-size: 13px;
         }
 
         .pl-count strong {
-          color: #242424;
+          color: var(--ink);
           font-weight: 600;
         }
 
@@ -216,7 +235,7 @@ export default async function ProductListing({
           text-align: center;
           border: 1px solid var(--line);
           border-radius: 8px;
-          background: #fafaf8;
+          background: var(--accent-soft);
         }
 
         .pl-empty-icon {
@@ -226,22 +245,22 @@ export default async function ProductListing({
           place-items: center;
           margin: 0 auto 20px;
           border-radius: 50%;
-          background: #f0eee9;
-          color: #777;
+          background: var(--accent-soft);
+          color: var(--accent);
           font-size: 22px;
         }
 
         .pl-empty h2 {
           margin: 0 0 10px;
-          font-family: var(--font-syne), sans-serif;
+          font-family: var(--font-heading), sans-serif;
           font-size: 25px;
           font-weight: 700;
-          color: #252525;
+          color: var(--ink);
         }
 
         .pl-empty p {
           margin: 0 0 25px;
-          color: #858585;
+          color: var(--muted);
           font-size: 14px;
         }
 
@@ -251,8 +270,8 @@ export default async function ProductListing({
           justify-content: center;
           padding: 13px 25px;
           border-radius: 3px;
-          background: #292929;
-          color: #fff;
+          background: var(--accent);
+          color: rgb(var(--color-on-primary));
           text-decoration: none;
           font-size: 13px;
           font-weight: 600;
@@ -260,7 +279,7 @@ export default async function ProductListing({
         }
 
         .pl-cta:hover {
-          background: #a58a68;
+          background: var(--accent-dark);
         }
 
         /* Pagination */
@@ -276,7 +295,7 @@ export default async function ProductListing({
         }
 
         .pl-pager-mid {
-          color: #888;
+          color: var(--muted);
           font-size: 13px;
         }
 
@@ -286,10 +305,10 @@ export default async function ProductListing({
           justify-content: center;
           min-width: 105px;
           padding: 11px 18px;
-          border: 1px solid #e8e8e5;
+          border: 1px solid rgb(var(--color-line-strong));
           border-radius: 3px;
-          color: #333;
-          background: #fff;
+          color: rgb(var(--color-ink-soft));
+          background: var(--bg);
           text-decoration: none;
           font-size: 13px;
           font-weight: 600;
@@ -297,15 +316,15 @@ export default async function ProductListing({
         }
 
         a.pl-step:hover {
-          color: #fff;
-          background: #292929;
-          border-color: #292929;
+          color: rgb(var(--color-on-primary));
+          background: var(--accent);
+          border-color: var(--accent);
         }
 
         .pl-step.off {
-          color: #c5c5c5;
+          color: rgb(var(--color-subtle));
           cursor: not-allowed;
-          background: #fafafa;
+          background: rgb(var(--color-surface-alt));
         }
 
         @media (max-width: 480px) {
@@ -342,9 +361,7 @@ export default async function ProductListing({
         <header className="pl-head">
           <span className="pl-eyebrow">Curated collection</span>
           <h1 className="pl-title">{title}</h1>
-          {description && (
-            <p className="pl-desc">{description}</p>
-          )}
+          {description && <p className="pl-desc">{description}</p>}
         </header>
       )}
 
@@ -404,11 +421,7 @@ export default async function ProductListing({
       {pages > 1 && (
         <nav aria-label="Pagination" className="pl-pager">
           {page > 1 ? (
-            <Link
-              href={href(page - 1)}
-              className="pl-step"
-              rel="prev"
-            >
+            <Link href={href(page - 1)} className="pl-step" rel="prev">
               ← Previous
             </Link>
           ) : (
@@ -422,11 +435,7 @@ export default async function ProductListing({
           </span>
 
           {page < pages ? (
-            <Link
-              href={href(page + 1)}
-              className="pl-step"
-              rel="next"
-            >
+            <Link href={href(page + 1)} className="pl-step" rel="next">
               Next →
             </Link>
           ) : (

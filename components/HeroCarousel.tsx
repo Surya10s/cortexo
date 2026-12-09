@@ -16,7 +16,7 @@ export type HeroSlide = {
 };
 
 const INTERVAL = 6000; // ms per slide
-const display = "font-[family-name:var(--font-syne)]";
+const display = "font-heading";
 const pill = "rounded-full border px-7 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
@@ -50,7 +50,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Featured"
-      className="relative overflow-hidden rounded-2xl bg-[#043812] text-white"
+      className="relative overflow-hidden rounded-2xl bg-secondary text-white"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
@@ -95,7 +95,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 {s.text && <p className="mt-4 max-w-md text-sm leading-7 text-white/65 sm:text-base">{s.text}</p>}
                 {s.price && <p className="mt-4 text-lg font-semibold">{s.price}</p>}
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Link href={s.cta.href} className={`${pill} border-white bg-white text-black hover:bg-transparent hover:text-white`}>{s.cta.label}</Link>
+                  <Link href={s.cta.href} className={`${pill} border-white bg-surface text-ink hover:bg-transparent hover:text-white`}>{s.cta.label}</Link>
                   {s.cta2 && <Link href={s.cta2.href} className={`${pill} border-white/35 text-white hover:border-white`}>{s.cta2.label}</Link>}
                 </div>
               </div>
@@ -129,11 +129,11 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   {idx === i && (canPlay ? (
                     <span
                       key={i}
-                      className="hc-fill absolute inset-0 bg-white"
+                      className="hc-fill absolute inset-0 bg-surface"
                       style={{ animationDuration: `${INTERVAL}ms`, animationPlayState: playing ? "running" : "paused" }}
                       onAnimationEnd={() => go(i + 1)}
                     />
-                  ) : <span className="absolute inset-0 bg-white" />)}
+                  ) : <span className="absolute inset-0 bg-surface" />)}
                 </span>
               </button>
             ))}
@@ -150,7 +150,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             )}
             {[-1, 1].map((d) => (
               <button key={d} type="button" onClick={() => go(i + d)} aria-label={d < 0 ? "Previous slide" : "Next slide"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 transition hover:bg-surface hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
                 </svg>

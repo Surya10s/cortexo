@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s | A
 
 export default function AdminRoot({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-900">
+    <div className="min-h-screen bg-surface-alt text-ink">
       <ToastProvider>{children}</ToastProvider>
     </div>
   );

@@ -12,16 +12,22 @@ npx prisma db seed          # optional sample data
 npm run dev
 ```
 
+## Theme
+Colors live in `theme/theme.config.ts`, fonts in `lib/fonts.tsx`. See `THEME.md`. `npm run check:theme` blocks hard-coded colors.
+
 ## Folder layout
 ```
 app/
-  layout.tsx            root: <html>/<body> only
+  layout.tsx            root: <html>/<body> + theme variables
+  global-error.tsx      last-resort error page (themed)
   (shop)/               the storefront (announcement bar, navbar, footer, cart)
   admin/                the admin area, with its own sidebar layout
     login/              sign-in page
     (panel)/            dashboard, orders, products, categories, reviews, coupons
     actions.ts          every admin server action (create / update / delete)
   api/                  checkout, payment verify, webhook, coupon check, image upload, cron
+theme/theme.config.ts   THE place to change colors / brand
+lib/fonts.tsx           THE place to change fonts
 lib/cloudinary.ts       server-only: signed upload + delete (holds the API secret)
 lib/image.ts            safe for the browser: optimizeImage() and image URL validation
 ```

@@ -1,7 +1,9 @@
 {
   "name": "shop",
   "private": true,
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev",
@@ -11,7 +13,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "check:theme": "node scripts/check-theme.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -25,7 +28,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.53.0",
-    "resend": "^4.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

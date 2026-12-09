@@ -11,7 +11,7 @@ export default async function NewCategory({ searchParams }: { searchParams: Prom
   const { error } = await searchParams;
   return (
     <>
-      <Link href="/admin/categories" className="text-sm text-stone-500 hover:underline">&larr; Categories</Link>
+      <Link href="/admin/categories" className="text-sm text-muted hover:underline">&larr; Categories</Link>
       <div className="mt-2"><PageHeader title="Add category" /></div>
       <Flash error={error} />
       <CategoryForm />

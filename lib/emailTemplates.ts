@@ -1,4 +1,5 @@
 import { formatINR } from "./constants";
+import { colors } from "../theme/theme.config"; // email brand colors follow the site theme
 import { orderRef } from "./orderLinks";
 import type { EmailMessage, NotificationKind } from "./email";
 
@@ -35,12 +36,12 @@ function layout(env: Env, o: { heading: string; intro: string; blocks: Block[]; 
   const store = escapeHtml(storeName(env));
   const support = env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
   const btn = o.button
-    ? `<p style="margin:24px 0"><a href="${escapeHtml(o.button.url)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">${escapeHtml(o.button.label)}</a></p>`
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(o.button.url)}" style="display:inline-block;background:${colors.primary};color:${colors.onPrimary};text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">${escapeHtml(o.button.label)}</a></p>`
     : "";
   const html = `<!doctype html><html><body style="margin:0;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#111;color:#fff;padding:18px 24px;font-size:18px;font-weight:700">${store}</td></tr>
+<tr><td style="background:${colors.primary};color:${colors.onPrimary};padding:18px 24px;font-size:18px;font-weight:700">${store}</td></tr>
 <tr><td style="padding:28px 24px;font-size:15px;line-height:1.6">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escapeHtml(o.heading)}</h1>
 <p style="margin:0 0 16px">${escapeHtml(o.intro)}</p>

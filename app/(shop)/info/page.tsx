@@ -86,27 +86,27 @@ const sections = [
 
 export default function InfoPage() {
   return (
-    <div className="-mx-4 -my-8 bg-[#faf9f6] text-stone-900">
+    <div className="-mx-4 -my-8 bg-canvas text-ink">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[#171714] px-5 py-20 text-white sm:py-28">
+      <section className="relative overflow-hidden bg-ink px-5 py-20 text-white sm:py-28">
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-white/[0.05] blur-3xl" />
         <div className="relative mx-auto max-w-6xl">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-stone-400">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-subtle">
             WE ARE HERE TO HELP
           </p>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
             Everything you need
             <br />
-            <span className="text-stone-400">to know.</span>
+            <span className="text-subtle">to know.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-sm leading-7 text-stone-400 sm:text-base">
+          <p className="mt-6 max-w-xl text-sm leading-7 text-subtle sm:text-base">
             From getting to know us to understanding your order,
             shipping and policies. Find all the important information
             in one place.
           </p>
           <a
             href="#information"
-            className="mt-9 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-stone-900 transition hover:bg-stone-200"
+            className="mt-9 inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:bg-line"
           >
             Explore information <span>↓</span>
           </a>
@@ -120,14 +120,14 @@ export default function InfoPage() {
       >
         <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-stone-500">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted">
               CUSTOMER INFORMATION
             </p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Good to know.
             </h2>
           </div>
-          <p className="max-w-sm text-sm leading-6 text-stone-500">
+          <p className="max-w-sm text-sm leading-6 text-muted">
             Clear answers and helpful details to make your shopping
             experience simple and stress-free.
           </p>
@@ -142,7 +142,7 @@ export default function InfoPage() {
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="shrink-0 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm transition hover:border-stone-900 hover:bg-stone-900 hover:text-white"
+              className="shrink-0 rounded-full border border-line bg-surface px-5 py-3 text-sm transition hover:border-primary hover:bg-primary hover:text-white"
             >
               {item.title}
             </a>
@@ -155,18 +155,18 @@ export default function InfoPage() {
             <article
               key={item.id}
               id={item.id}
-              className="group scroll-mt-8 rounded-2xl border border-stone-200/80 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-stone-300 hover:shadow-xl hover:shadow-stone-900/[0.04] sm:p-9"
+              className="group scroll-mt-8 rounded-2xl border border-line/80 bg-surface p-7 transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-xl hover:shadow-stone-900/[0.04] sm:p-9"
             >
               <div className="mb-8 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f5f3ef] text-2xl text-stone-800">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-alt text-2xl text-ink">
                   {item.icon}
                 </span>
-                <span className="text-sm font-medium tracking-widest text-stone-300">
+                <span className="text-sm font-medium tracking-widest text-subtle">
                   {item.number}
                 </span>
               </div>
 
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-400">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
                 {item.subtitle}
               </p>
 
@@ -174,18 +174,18 @@ export default function InfoPage() {
                 {item.title}
               </h3>
 
-              <p className="text-sm leading-7 text-stone-600">
+              <p className="text-sm leading-7 text-ink-soft">
                 {item.description}
               </p>
 
               {item.details && (
-                <ul className="mt-6 space-y-3 border-t border-stone-100 pt-6">
+                <ul className="mt-6 space-y-3 border-t border-line pt-6">
                   {item.details.map((detail) => (
                     <li
                       key={detail}
-                      className="flex gap-3 text-sm leading-6 text-stone-600"
+                      className="flex gap-3 text-sm leading-6 text-ink-soft"
                     >
-                      <span className="mt-0.5 text-stone-400">✓</span>
+                      <span className="mt-0.5 text-subtle">✓</span>
                       {detail}
                     </li>
                   ))}
@@ -196,16 +196,16 @@ export default function InfoPage() {
         </div>
 
         {/* Support banner */}
-        <div id="contact" className="mt-8 scroll-mt-8 overflow-hidden rounded-2xl bg-[#eae7df] p-8 sm:p-12">
+        <div id="contact" className="mt-8 scroll-mt-8 overflow-hidden rounded-2xl bg-surface-alt p-8 sm:p-12">
           <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                 STILL HAVE QUESTIONS?
               </p>
               <h2 className="text-3xl font-semibold tracking-tight">
                 We're happy to help.
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-6 text-stone-600">
+              <p className="mt-3 max-w-md text-sm leading-6 text-ink-soft">
                 Have a question about your order or need assistance?
                 Our support team is just an email away.
               </p>
@@ -213,7 +213,7 @@ export default function InfoPage() {
 
             <a
               href={`mailto:${email}`}
-              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-stone-900 px-7 py-4 text-sm font-semibold text-white transition hover:bg-stone-700"
+              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-white transition hover:bg-primary-dark"
             >
               Contact support <span>↗</span>
             </a>
@@ -221,9 +221,9 @@ export default function InfoPage() {
         </div>
       </section>
 
-      <div className="border-t border-stone-200 py-7 text-center text-xs text-stone-400">
+      <div className="border-t border-line py-7 text-center text-xs text-subtle">
         Need help? Reach us at{" "}
-        <a href={`mailto:${email}`} className="text-stone-700 underline">
+        <a href={`mailto:${email}`} className="text-ink-soft underline">
           {email}
         </a>
       </div>

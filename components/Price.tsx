@@ -8,8 +8,8 @@ export default function Price({ price, mrp, large = false }: { price?: number | 
       <span className={large ? "text-2xl font-semibold" : "font-medium"}>{formatINR(price)}</span>
       {off > 0 && mrp && (
         <>
-          <span className="text-sm text-stone-500 line-through">{formatINR(mrp)}</span>
-          <span className="text-sm font-medium text-green-700">{off}% off</span>
+          <span className="text-sm text-muted line-through">{formatINR(mrp)}</span>
+          <span className="text-sm font-medium text-success">{off}% off</span>
         </>
       )}
     </span>

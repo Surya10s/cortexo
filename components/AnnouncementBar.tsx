@@ -23,11 +23,11 @@ export default function AnnouncementBar() {
   height: 37px;
   min-height: 37px;
   box-sizing: border-box;
-  background: #fff;
-  color: #000;
+  background: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
   overflow: hidden;
-  border-bottom: 1px solid rgba(0,0,0,.12);
-  font-family: var(--font-dm), system-ui, sans-serif;
+  border-bottom: 1px solid rgb(var(--color-ink) / .12);
+  font-family: var(--font-body), system-ui, sans-serif;
   contain: layout;
 }
 
@@ -67,7 +67,7 @@ export default function AnnouncementBar() {
   font-weight: 500;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: rgba(0,0,0,.85);
+  color: rgb(var(--color-ink) / .85);
 }
 
 .ann-row li::after {
@@ -77,7 +77,7 @@ export default function AnnouncementBar() {
   height: 4px;
   margin-left: 28px;
   border-radius: 50%;
-  background: rgba(0,0,0,.4);
+  background: rgb(var(--color-ink) / .4);
 }
 
 @keyframes ann-scroll {
@@ -95,15 +95,15 @@ export default function AnnouncementBar() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000;
-  background: linear-gradient(to right, transparent, #fff 40%);
+  color: rgb(var(--color-ink));
+  background: linear-gradient(to right, transparent, rgb(var(--color-surface)) 40%);
   border: 0;
   cursor: pointer;
   z-index: 2;
 }
 
 .ann-btn:focus-visible {
-  outline: 2px solid #000;
+  outline: 2px solid rgb(var(--color-primary));
   outline-offset: -2px;
 }
 

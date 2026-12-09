@@ -13,7 +13,7 @@ export default async function NewProduct({ searchParams }: { searchParams: Promi
   const categories = await prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } });
   return (
     <>
-      <Link href="/admin/products" className="text-sm text-stone-500 hover:underline">&larr; Products</Link>
+      <Link href="/admin/products" className="text-sm text-muted hover:underline">&larr; Products</Link>
       <div className="mt-2"><PageHeader title="Add product" /></div>
       <Flash error={error} />
       <ProductForm categories={categories} />

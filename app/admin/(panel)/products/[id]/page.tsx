@@ -23,7 +23,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <Link href="/admin/products" className="text-sm text-stone-500 hover:underline">&larr; Products</Link>
+      <Link href="/admin/products" className="text-sm text-muted hover:underline">&larr; Products</Link>
       <div className="mt-2">
         <PageHeader title={product.name} subtitle={product.isActive ? "Visible in the shop" : "Hidden from the shop"}
           action={product.isActive ? <Link href={`/products/${product.slug}`} target="_blank" className="text-sm underline">View in store &#8599;</Link> : undefined} />
@@ -33,11 +33,11 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
 
       <Card title="Delete product" className="mt-8 max-w-xl">
         {orderCount > 0 ? (
-          <p className="text-sm text-stone-600">This product appears in {orderCount} order{orderCount > 1 ? "s" : ""}, so it can&apos;t be deleted. Untick <b>Active</b> to hide it from the shop instead.</p>
+          <p className="text-sm text-ink-soft">This product appears in {orderCount} order{orderCount > 1 ? "s" : ""}, so it can&apos;t be deleted. Untick <b>Active</b> to hide it from the shop instead.</p>
         ) : (
           <ActionForm action={deleteProduct} className="flex items-center justify-between gap-4">
             <input type="hidden" name="navigate" value="list" />
-            <p className="text-sm text-stone-600">Permanently removes the product and its images.</p>
+            <p className="text-sm text-ink-soft">Permanently removes the product and its images.</p>
             <input type="hidden" name="id" value={product.id} />
             <ConfirmButton title="Delete product?" message={`Delete "${product.name}" and its images? This cannot be undone.`} className={btnDanger}>Delete</ConfirmButton>
           </ActionForm>

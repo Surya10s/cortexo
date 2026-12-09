@@ -62,14 +62,14 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
 
       <div className={tableWrap}>
         <table className="w-full text-sm">
-          <thead className="border-b bg-stone-50"><tr><th className={thCls}>Order</th><th className={thCls}>Date</th><th className={thCls}>Customer</th><th className={thCls}>Total</th><th className={thCls}>Status</th></tr></thead>
+          <thead className="border-b bg-canvas"><tr><th className={thCls}>Order</th><th className={thCls}>Date</th><th className={thCls}>Customer</th><th className={thCls}>Total</th><th className={thCls}>Status</th></tr></thead>
           <tbody className="divide-y">
-            {orders.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-stone-500">No orders found.</td></tr>}
+            {orders.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No orders found.</td></tr>}
             {orders.map((o) => (
-              <tr key={o.id} className="hover:bg-stone-50">
+              <tr key={o.id} className="hover:bg-canvas">
                 <td className={`${tdCls} font-semibold`}><Link href={`/admin/orders/${o.id}`} className="underline">#{o.orderNumber}</Link></td>
-                <td className={`${tdCls} whitespace-nowrap text-stone-600`}>{o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
-                <td className={tdCls}>{o.customerName}<span className="block text-xs text-stone-500">{o.email}</span></td>
+                <td className={`${tdCls} whitespace-nowrap text-ink-soft`}>{o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
+                <td className={tdCls}>{o.customerName}<span className="block text-xs text-muted">{o.email}</span></td>
                 <td className={`${tdCls} whitespace-nowrap`}>{formatINR(o.total)}</td>
                 <td className={tdCls}><div className="flex flex-wrap gap-1"><OrderStatusBadge status={o.status} />{o.stockShort && <Badge tone="red">stock short</Badge>}{o.refundDue && <Badge tone="red">refund due</Badge>}</div></td>
               </tr>

@@ -18,14 +18,14 @@ export default async function EditCategory({ params, searchParams }: { params: P
   if (!c) notFound();
   return (
     <>
-      <Link href="/admin/categories" className="text-sm text-stone-500 hover:underline">&larr; Categories</Link>
+      <Link href="/admin/categories" className="text-sm text-muted hover:underline">&larr; Categories</Link>
       <div className="mt-2"><PageHeader title={c.name} subtitle={`${c._count.products} products`} /></div>
       <Flash ok={ok} error={error} />
       <CategoryForm category={c} />
       <Card title="Delete category" className="mt-8 max-w-2xl">
         <ActionForm action={deleteCategory} className="flex items-center justify-between gap-4">
           <input type="hidden" name="navigate" value="list" />
-          <p className="text-sm text-stone-600">Its products are kept and become uncategorised.</p>
+          <p className="text-sm text-ink-soft">Its products are kept and become uncategorised.</p>
           <input type="hidden" name="id" value={c.id} />
           <ConfirmButton title="Delete category?" message={`Delete "${c.name}"? Its products will become uncategorised.`} className={btnDanger}>Delete</ConfirmButton>
         </ActionForm>

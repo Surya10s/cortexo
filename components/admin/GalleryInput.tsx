@@ -44,22 +44,22 @@ export default function GalleryInput({ name, defaultValue = [], folder = "produc
       <textarea name={name} value={urls.join("\n")} readOnly hidden />
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
         {urls.map((u, i) => (
-          <li key={u + i} className="overflow-hidden rounded-lg border border-stone-200 bg-white">
-            <div className="aspect-square bg-stone-100">
+          <li key={u + i} className="overflow-hidden rounded-lg border border-line bg-surface">
+            <div className="aspect-square bg-surface-alt">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={optimizeImage(u, 300)} alt={`Gallery image ${i + 1}`} className="h-full w-full object-cover" />
             </div>
             <div className="flex justify-between gap-1 p-1.5">
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move image ${i + 1} earlier`} className={`${btnSmall} disabled:opacity-40`}>&larr;</button>
               <button type="button" onClick={() => move(i, 1)} disabled={i === urls.length - 1} aria-label={`Move image ${i + 1} later`} className={`${btnSmall} disabled:opacity-40`}>&rarr;</button>
-              <button type="button" onClick={() => setUrls((x) => x.filter((_, k) => k !== i))} aria-label={`Remove image ${i + 1}`} className={`${btnSmall} text-red-600`}>&times;</button>
+              <button type="button" onClick={() => setUrls((x) => x.filter((_, k) => k !== i))} aria-label={`Remove image ${i + 1}`} className={`${btnSmall} text-danger`}>&times;</button>
             </div>
           </li>
         ))}
         {urls.length < max && (
           <li>
             <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}
-              className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-stone-300 text-xs text-stone-500 transition hover:border-black hover:text-black disabled:opacity-50">
+              className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong text-xs text-muted transition hover:border-primary hover:text-ink disabled:opacity-50">
               <span className="text-xl leading-none">+</span>
               {busy ? "Uploading..." : "Add images"}
             </button>
@@ -73,9 +73,9 @@ export default function GalleryInput({ name, defaultValue = [], folder = "produc
           placeholder="...or paste an image URL" aria-label="Image URL to add" className={inputCls} />
         <button type="button" onClick={addUrl} className={btnSmall}>Add</button>
       </div>
-      <p className="mt-2 text-xs text-stone-500">{urls.length} / {max} images. The first image here appears after the main image.</p>
+      <p className="mt-2 text-xs text-muted">{urls.length} / {max} images. The first image here appears after the main image.</p>
       <p role="status" aria-live="polite" className="sr-only">{busy ? "Uploading" : ""}</p>
-      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );
 }
