@@ -16,7 +16,7 @@ import { brand, themeColor } from "@/theme/theme.config";
 const UPI_LOGOS = [
   { name: "PhonePe", src: "/payment/PhonePe.png" },
   { name: "G Pay", src: "/payment/gpay.png" },
-  { name: "Paytm", src: "/payment/Paytm.png" },
+  { name: "Paytm", src: "/payment/paytm.png" },
 ];
 
 
