@@ -68,6 +68,68 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <h2 className="px-1 text-sm font-medium uppercase tracking-wide text-muted">{children}</h2>;
 }
 
+function MethodChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex h-7 min-w-[2.75rem] items-center justify-center rounded-md border border-line-strong bg-surface px-2 text-[11px] font-extrabold italic tracking-tight text-ink">
+      {children}
+    </span>
+  );
+}
+
+/** "Payment methods" info box: what the customer can pay with on the next screen. */
+
+function PaymentMethodsBox() {
+  return (
+    <div className="rounded-2xl border border-primary/70 bg-[#F8F8FD] p-4">
+      {/* Heading and payment logos */}
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[15px] font-semibold leading-6 text-ink">
+          Razorpay Secure (UPI, Card, Int'l Card, Apple Pay)
+        </p>
+
+        <div
+          className="flex shrink-0 items-center gap-1.5 pt-0.5"
+          aria-label="Accepted payment methods: UPI, Visa, Mastercard and more"
+        >
+          {/* UPI */}
+          <span className="flex h-7 items-center rounded border border-line bg-white px-1.5">
+            <span className="text-[13px] font-extrabold italic tracking-tight text-[#555]">
+              UPI
+            </span>
+          </span>
+
+          {/* Visa */}
+          <span className="flex h-7 items-center rounded bg-[#143FAD] px-2">
+            <span className="text-[13px] font-black italic text-white">
+              VISA
+            </span>
+          </span>
+
+          {/* Mastercard */}
+          <span className="flex h-7 items-center justify-center rounded border border-line bg-white px-2">
+            <span className="flex items-center">
+              <span className="h-4 w-4 rounded-full bg-[#EB001B]" />
+              <span className="-ml-1.5 h-4 w-4 rounded-full bg-[#F79E1B] opacity-90" />
+            </span>
+          </span>
+
+          {/* More payment methods */}
+          <span className="flex h-7 min-w-9 items-center justify-center rounded border border-line bg-white px-1.5 text-[11px] font-semibold text-muted">
+            +18
+          </span>
+        </div>
+      </div>
+
+      {/* Description */}
+      <p className="mt-4 text-[14px] leading-6 text-ink">
+        You'll be redirected to Razorpay Secure (UPI, Card,
+        Int'l Card, Apple Pay) to complete your purchase.
+      </p>
+    </div>
+  );
+}
+
+
 function PayNowButton({
   amount, onClick, disabled, busy,
 }: { amount: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
@@ -530,8 +592,10 @@ export default function CheckoutPage() {
           {/* Payment */}
           <section className="space-y-3">
             <SectionLabel>Payment</SectionLabel>
+            <p className="px-1 text-sm text-muted">All transactions are secure and encrypted.</p>
+            <PaymentMethodsBox />
             <p className="rounded-xl bg-line p-3 text-sm">
-              Get {PREPAID_PCT}% extra discount on prepaid / UPI orders. Choose UPI, card, netbanking or wallet on the next screen.
+              Get {PREPAID_PCT}% extra discount on prepaid / UPI orders.
             </p>
 
             {serverError && (
