@@ -24,14 +24,14 @@ export const brand = {
 
 /** Core palette (edit these). */
 const palette = {
-  primary: "#A3003F", // Burgundy - buttons, nav, footer, links, highlights
-  secondary: "#043812", // Deep green - hero banner / secondary sections
-  ink: "#1C1917", // Main text and dark surfaces
-  canvas: "#FAFAF9", // Page background
+  primary: "#C65D45", // Warm terracotta - buttons, links, highlights
+  secondary: "#6B8F71", // Muted sage green - hero, secondary sections
+  ink: "#292D32", // Soft charcoal - main text
+  canvas: "#FAF8F3", // Warm cream - page background
   surface: "#FFFFFF", // Cards, inputs, menus
-  success: "#047857",
-  danger: "#DC2626",
-  warning: "#F59E0B",
+  success: "#548568",
+  danger: "#D45B55",
+  warning: "#E5AC4B",
 } as const;
 
 /** Optional: pin any derived shade instead of letting it be calculated. */

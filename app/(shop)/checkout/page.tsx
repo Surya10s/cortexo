@@ -10,120 +10,11 @@ import { customerSchema, type CustomerInput } from "@/lib/validators";
 import { formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
 import PageLoader from "@/components/PageLoader";
 import type { Offer } from "@/lib/coupons";
-import type { ReactNode } from "react";
-import { ChevronRight, CreditCard, Landmark, Wallet } from "lucide-react";
-import { brand, themeColor } from "@/theme/theme.config";
-const UPI_LOGOS = [
-  { name: "PhonePe", src: "/payment/PhonePe.png" },
-  { name: "G Pay", src: "/payment/gpay.png" },
-  { name: "Paytm", src: "/payment/Paytm.png" },
-];
-
-
-function UpiButton({
-  amount,
-  badge,
-  onClick,
-  disabled,
-  busy,
-}: {
-  amount: string;
-  badge: string;
-  onClick: () => void;
-  disabled?: boolean;
-  busy?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled || busy}
-      className="
-        group relative flex w-full items-center justify-between
-        overflow-hidden rounded-2xl border border-white/15
-        bg-ink px-4 py-5 text-left text-white
-        transition-all duration-200
-        hover:border-white/15 hover:bg-ink/90
-        active:scale-[0.99]
-        focus-visible:outline-none focus-visible:ring-2
-        focus-visible:ring-success focus-visible:ring-offset-2
-        disabled:cursor-not-allowed disabled:opacity-50
-      "
-    >
-      {/* Discount badge */}
-      <span className="absolute right-3 top-0 rounded-b-lg bg-success px-3 py-1 text-[11px] font-bold tracking-wide text-white">
-        {badge}
-      </span>
-
-      {/* Left section */}
-      <span className="flex min-w-0 flex-col gap-3">
-        <span className="flex items-center gap-3">
-          {/* UPI provider logos */}
-          <span className="flex items-center -space-x-2">
-            {UPI_LOGOS.map((l) => (
-              <span
-                key={l.name}
-                title={l.name}
-                className="
-                  relative flex h-10 w-10 shrink-0
-                  items-center justify-center
-                  rounded-xl bg-transparent
-                "
-              >
-                <img
-                  src={l.src}
-                  alt={l.name}
-                  className="h-9 w-9 object-contain"
-                />
-              </span>
-            ))}
-          </span>
-
-          <span className="text-lg font-bold tracking-tight">
-            {busy ? "Opening payment..." : "UPI"}
-          </span>
-        </span>
-
-        <span className="text-xs font-medium text-subtle">
-          GPay, PhonePe, Paytm and other UPI apps
-        </span>
-      </span>
-
-      {/* Right section */}
-      <span className="ml-3 flex shrink-0 flex-col items-end gap-1">
-        <span className="text-xl font-bold tracking-tight tabular-nums">
-          {amount}
-        </span>
-
-        <span className="flex items-center gap-1 text-xs font-semibold text-white/90 transition-transform group-hover:translate-x-1">
-          {busy ? "Please wait" : "Pay now"}
-          <ChevronRight className="h-4 w-4" />
-        </span>
-      </span>
-    </button>
-  );
-}
-
+import { ChevronRight } from "lucide-react";
+import { brand, colors } from "@/theme/theme.config";
 const STORE_NAME = brand.name; // set NEXT_PUBLIC_STORE_NAME (see theme/theme.config.ts)
 
 type P = { id: string; name: string; price: number; stock: number };
-type Method = "upi" | "card" | "netbanking" | "wallet";
-type PayButtonProps = {
-  label: string;
-  amount: string;
-  onClick: () => void;
-  disabled?: boolean;
-  busy?: boolean;
-  badge?: string;
-  leadingIcon?: ReactNode; // for things like a lucide icon
-};
-const METHOD_LABEL: Record<Method, string> = {
-  upi: "UPI",
-  card: "Cards",
-  netbanking: "Net Banking",
-  wallet: "Wallets",
-};
-
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block text-sm">
@@ -177,26 +68,18 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <h2 className="px-1 text-sm font-medium uppercase tracking-wide text-muted">{children}</h2>;
 }
 
-function PayButton({
-  label, amount, onClick, disabled, busy, badge, leadingIcon,
-}: PayButtonProps) {
+function PayNowButton({
+  amount, onClick, disabled, busy,
+}: { amount: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="relative flex w-full items-center justify-between rounded-2xl bg-primary px-4 py-5 text-left text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex w-full items-center justify-between rounded-2xl bg-ink px-5 py-4 text-left text-white transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {badge && (
-        <span className="absolute -top-2.5 right-3 rounded bg-success px-2.5 py-0.5 text-xs font-semibold text-white">
-          {badge}
-        </span>
-      )}
-      <span className="flex items-center gap-3 text-lg font-semibold">
-        {leadingIcon}
-        {busy ? "Opening payment..." : label}
-      </span>
-      <span className="flex items-center gap-1 text-lg font-semibold">
+      <span className="text-lg font-semibold">{busy ? "Opening payment..." : "Pay now"}</span>
+      <span className="flex items-center gap-1 text-lg font-semibold tabular-nums">
         {amount}
         <ChevronRight className="h-5 w-5" />
       </span>
@@ -212,14 +95,13 @@ export default function CheckoutPage() {
   const [saved, setSaved] = useState<CustomerInput | null>(null);
   const [editing, setEditing] = useState(true);
   const [paying, setPaying] = useState(false);
-  const [payingMethod, setPayingMethod] = useState<Method | null>(null);
   const [serverError, setServerError] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState("");
   const [couponBusy, setCouponBusy] = useState(false);
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [confirmFor, setConfirmFor] = useState<{ method: Method; customer: CustomerInput } | null>(null);
+  const [confirmFor, setConfirmFor] = useState<{ customer: CustomerInput } | null>(null);
   const [finishing, setFinishing] = useState("");
   const [canPickContact, setCanPickContact] = useState(false);
   const autoFill = useRef<{ pin?: string; city?: string; state?: string }>({});
@@ -355,16 +237,14 @@ export default function CheckoutPage() {
     setCouponBusy(false);
   }
 
-  async function onSubmit(customer: CustomerInput, method: Method) {
+  async function onSubmit(customer: CustomerInput) {
     setServerError("");
     saveCustomer(customer);
     setSaved(customer);
     setPaying(true);
-    setPayingMethod(method);
     if (!(await loadRazorpay())) {
       setServerError("Could not load the payment window. Check your connection and try again.");
       setPaying(false);
-      setPayingMethod(null);
       return;
     }
     try {
@@ -380,8 +260,6 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Could not start payment.");
       }
 
-      const instrument = { method };
-
       const rzp = new (window as any).Razorpay({
         key: data.key,
         amount: data.amount,
@@ -393,20 +271,10 @@ export default function CheckoutPage() {
           name: customer.customerName,
           email: customer.email,
           contact: customer.phone,
-          method, // opens straight on the method the customer tapped
         },
-        // Show only the chosen method so the popup feels like a continuation of this page.
-        config: {
-          display: {
-            blocks: { chosen: { name: METHOD_LABEL[method], instruments: [instrument] } },
-            sequence: ["block.chosen"],
-            preferences: { show_default_blocks: false },
-            // UPI "collect" (typing a UPI ID and approving a request) is deprecated by NPCI; hiding it lands the customer on the app / QR screen.
-            hide: [{ method: "upi", flows: ["collect"] }],
-          },
-        },
-        theme: { color: themeColor },
-        modal: { confirm_close: true, ondismiss: () => { setPaying(false); setPayingMethod(null); } },
+        // Plain white/neutral look: no coloured header, and no top bar on mobile.
+        theme: { color: colors.ink, hide_topbar: true },
+        modal: { confirm_close: true, ondismiss: () => { setPaying(false); } },
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           setFinishing("Confirming your payment...");
           try {
@@ -418,7 +286,7 @@ export default function CheckoutPage() {
             if (!v.ok && v.status === 400) {
               // Signature rejected: this is NOT a confirmed payment, keep the cart.
               setServerError("We could not verify that payment. If money was deducted it will be refunded; please try again.");
-              setPaying(false); setPayingMethod(null); setFinishing("");
+              setPaying(false); setFinishing("");
               return;
             }
             if (!v.ok) throw new Error();
@@ -438,14 +306,13 @@ export default function CheckoutPage() {
     } catch (e) {
       setServerError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
       setPaying(false);
-      setPayingMethod(null);
     }
   }
 
   // Customers are not OTP-verified, so every payment first shows their address and phone to double-check.
-  const pay = (m: Method) =>
+  const pay = () =>
     handleSubmit(
-      (c) => { saveCustomer(c); setSaved(c); setConfirmFor({ method: m, customer: c }); },
+      (c) => { saveCustomer(c); setSaved(c); setConfirmFor({ customer: c }); },
       () => {
         setEditing(true);
         setServerError("Please complete your delivery details above.");
@@ -662,9 +529,9 @@ export default function CheckoutPage() {
 
           {/* Payment */}
           <section className="space-y-3">
-            <SectionLabel>Payment options</SectionLabel>
+            <SectionLabel>Payment</SectionLabel>
             <p className="rounded-xl bg-line p-3 text-sm">
-              Get {PREPAID_PCT}% extra discount on prepaid / UPI orders. Extra offers may apply on UPI, cards and wallets.
+              Get {PREPAID_PCT}% extra discount on prepaid / UPI orders. Choose UPI, card, netbanking or wallet on the next screen.
             </p>
 
             {serverError && (
@@ -677,40 +544,12 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            <div className="space-y-5 pt-2">
-              <UpiButton
+            <div className="pt-2">
+              <PayNowButton
                 amount={formatINR(payable)}
-                badge={`Get ${PREPAID_PCT}% off`}
-                onClick={() => pay("upi")}
+                onClick={pay}
                 disabled={payDisabled}
-                busy={payingMethod === "upi"}
-              />
-              <PayButton
-                label="Debit/Credit Cards"
-                leadingIcon={<CreditCard className="h-6 w-6" />}
-                amount={formatINR(payable)}
-                badge={`Get ${PREPAID_PCT}% off`}
-                onClick={() => pay("card")}
-                disabled={payDisabled}
-                busy={payingMethod === "card"}
-              />
-              <PayButton
-                label="Netbanking"
-                leadingIcon={<Landmark className="h-6 w-6" />}
-                amount={formatINR(payable)}
-                badge={`Get ${PREPAID_PCT}% off`}
-                onClick={() => pay("netbanking")}
-                disabled={payDisabled}
-                busy={payingMethod === "netbanking"}
-              />
-              <PayButton
-                label="Wallets"
-                leadingIcon={<Wallet className="h-6 w-6" />}
-                amount={formatINR(payable)}
-                badge={`Get ${PREPAID_PCT}% off`}
-                onClick={() => pay("wallet")}
-                disabled={payDisabled}
-                busy={payingMethod === "wallet"}
+                busy={paying}
               />
             </div>
 
@@ -743,7 +582,7 @@ export default function CheckoutPage() {
               <button type="button" onClick={() => { setConfirmFor(null); setEditing(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl border border-line-strong px-4 py-3 text-sm font-semibold hover:bg-surface-alt">
                 Edit details
               </button>
-              <button type="button" onClick={() => { const c = confirmFor; setConfirmFor(null); onSubmit(c.customer, c.method); }} className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
+              <button type="button" onClick={() => { const c = confirmFor; setConfirmFor(null); onSubmit(c.customer); }} className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
                 Confirm &amp; pay {formatINR(payable)}
               </button>
             </div>

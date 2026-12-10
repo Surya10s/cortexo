@@ -412,23 +412,7 @@ export default function Navbar() {
         </button>
 
         <Link href="/" className="sbrand" aria-label={`${SHOP_NAME} home`} onClick={() => setOpen(false)}>
-          <span className="sbrand-badge" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Teddy bear: ears, head, snout, face */}
-              <circle cx="8" cy="9" r="5" fill="rgb(var(--color-primary))" />
-              <circle cx="24" cy="9" r="5" fill="rgb(var(--color-primary))" />
-              <circle cx="8" cy="9" r="2.4" fill="rgb(var(--color-surface))" />
-              <circle cx="24" cy="9" r="2.4" fill="rgb(var(--color-surface))" />
-              <circle cx="16" cy="18" r="11" fill="rgb(var(--color-primary))" />
-              <ellipse cx="16" cy="21.5" rx="5.2" ry="4" fill="rgb(var(--color-surface))" />
-              <circle cx="11.5" cy="16" r="1.7" fill="rgb(var(--color-ink))" />
-              <circle cx="20.5" cy="16" r="1.7" fill="rgb(var(--color-ink))" />
-              <ellipse cx="16" cy="19.8" rx="2" ry="1.4" fill="rgb(var(--color-ink))" />
-              <path d="M13.6 22.6c.8 1.1 1.7 1.6 2.4 1.6s1.6-.5 2.4-1.6" stroke="rgb(var(--color-ink))" strokeWidth="1.2" strokeLinecap="round" />
-              <circle cx="8.6" cy="20" r="1.6" fill="rgb(var(--color-warning))" opacity=".7" />
-              <circle cx="23.4" cy="20" r="1.6" fill="rgb(var(--color-warning))" opacity=".7" />
-            </svg>
-          </span>
+          {/*  */}
           <span className="sbrand-word" aria-hidden="true">
             {SHOP_NAME.split("").map((ch, i) => (
               <span key={i} style={{ ["--i" as string]: i }}>
