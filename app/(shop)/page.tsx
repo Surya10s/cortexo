@@ -13,6 +13,10 @@ import { optimizeImage } from "@/lib/image";
 export const revalidate = 60;
 
 const display = "font-body font-medium tracking-wide";
+const dots = {
+  backgroundImage: "radial-gradient(rgb(255 255 255 / .14) 2px, transparent 2.5px)",
+  backgroundSize: "26px 26px",
+} as const;
 
 const grid = {
   backgroundImage:
@@ -275,33 +279,57 @@ export default async function Home() {
       )}
 
       {/* Promotional banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-primary px-6 py-14 text-center text-white sm:py-20">
-        <div className="absolute inset-0" style={grid} aria-hidden="true" />
+<section className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-14 text-center text-on-primary sm:py-20">
+      <style>{`
+        @keyframes pc-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+        @keyframes pc-wiggle { 0%,100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+        .pc-float { animation: pc-float 5s ease-in-out infinite; }
+        .pc-wiggle { animation: pc-wiggle 3.5s ease-in-out infinite; }
+        .pc-btn { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .2s; }
+        .pc-btn:hover { transform: translateY(-3px) rotate(-1.5deg) scale(1.04); }
+        .pc-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+        @media (prefers-reduced-motion: reduce) {
+          .pc-float, .pc-wiggle { animation: none; }
+          .pc-btn { transition: none; }
+        }
+      `}</style>
 
-        <div className="relative">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">
-            Small toys. Big ideas.
-          </p>
+      <div className="absolute inset-0" style={dots} aria-hidden="true" />
 
-          <h2
-            className={`${display} mx-auto mt-4 max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl`}
-          >
-            Let little minds discover big things.
-          </h2>
+      {/* Floating toys and shapes */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <span className="pc-float absolute left-[6%] top-[12%] text-3xl sm:text-5xl">🧩</span>
+        <span className="pc-float absolute right-[7%] top-[16%] text-3xl [animation-delay:-2s] sm:text-5xl">🚂</span>
+        <span className="pc-float absolute bottom-[12%] left-[10%] text-2xl [animation-delay:-1s] sm:text-4xl">🪁</span>
+        <span className="pc-float absolute bottom-[14%] right-[9%] text-2xl [animation-delay:-3s] sm:text-4xl">🧸</span>
+        <span className="pc-float absolute left-[24%] top-[8%] h-4 w-4 rounded-full bg-warning/80 [animation-delay:-4s]" />
+        <span className="pc-float absolute bottom-[8%] right-[26%] h-5 w-5 rounded-md bg-success/70 [animation-delay:-2s]" />
+      </div>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/65">
-            Discover thoughtfully selected toys that inspire creativity,
-            build essential skills and make every moment of play meaningful.
-          </p>
+      <div className="relative">
+        <p className="pc-wiggle inline-block rounded-full bg-warning px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ink shadow-[0_3px_0_rgb(0_0_0/.2)]">
+          ✨ Small toys. Big ideas!
+        </p>
 
-          <Link
-            href="/shop"
-            className="mt-7 inline-block rounded-full border border-white bg-surface px-8 py-3.5 text-sm font-semibold text-ink transition hover:bg-transparent hover:text-white"
-          >
-            Explore toys
-          </Link>
-        </div>
-      </section>
+        <h2 className="font-heading mx-auto mt-5 max-w-xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+          Let little minds discover{" "}
+          <span className="relative inline-block -rotate-2 rounded-2xl bg-warning px-3 py-0.5 text-ink shadow-[0_4px_0_rgb(0_0_0/.2)]">
+            big things!
+          </span>
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-md text-base leading-7 text-on-primary/85">
+          Toys picked to spark ideas, teach new tricks and make every giggle count.
+        </p>
+
+        <Link
+          href="/shop"
+          className="pc-btn mt-8 inline-flex items-center gap-2 rounded-full bg-surface px-9 py-4 text-base font-extrabold text-ink shadow-[0_5px_0_rgb(0_0_0/.25)] focus:outline-none focus-visible:ring-4 focus-visible:ring-warning"
+        >
+          Let&rsquo;s play! <span aria-hidden="true">🎉</span>
+        </Link>
+      </div>
+    </section>
 
       {/* New arrivals */}
       <section aria-labelledby="new-arrivals">
