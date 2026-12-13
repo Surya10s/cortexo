@@ -1,3 +1,13 @@
+## 2026-12-14: P2024 connection-pool timeouts (build + homepage)
+
+- `lib/dbUrl.ts` + `lib/prisma.ts`: pool normalised at startup: `connection_limit` raised to ≥5 (was 1 from the env URL),
+  default `pool_timeout=20`, `connect_timeout=15`, `pgbouncer=true` on Supabase's 6543 pooler. `DB_CONNECTION_LIMIT` overrides.
+- `lib/data.ts`: cached reads are wrapped in React `cache()`, so Navbar, Footer and the page share one result per render
+  instead of each querying on a cold cache.
+- `getTaxonomyCounts`: 1 query instead of 13 sequential COUNTs (`inAgeGroupSql` in `lib/taxonomy.ts` mirrors `ageGroupWhere`).
+- Favicon moved to `app/favicon.ico` (was at the project root, so `/favicon.ico` returned 404).
+- Tests: `tests/db-pool.test.ts`.
+
 # Changes
 
 ## Educational-toy storefront (this release)

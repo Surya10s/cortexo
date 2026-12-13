@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { PAGE_SIZE, PAID_STATUSES } from "./constants";
 import { CATALOG_TAG } from "./cache";
-import { AGE_GROUPS, SKILLS, ageGroupWhere, matchesAgeGroup } from "./taxonomy";
+import { AGE_GROUPS, SKILLS, ageGroupWhere, inAgeGroupSql, matchesAgeGroup } from "./taxonomy";
 import { buildOrderBy, buildWhere, matchTaxonomy, type ListingFilters } from "./search";
 
 /**
@@ -14,8 +15,12 @@ import { buildOrderBy, buildWhere, matchTaxonomy, type ListingFilters } from "./
  * dates are converted to ISO strings explicitly.
  */
 const SECONDS = 60;
+/**
+ * React cache() on top: Navbar, Footer and the page all ask for categories / counts / articles in the same render.
+ * unstable_cache alone does not share an in-flight miss, so a cold cache ran each query 2-3 times at once.
+ */
 const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string) =>
-  unstable_cache(fn, [key], { tags: [CATALOG_TAG], revalidate: SECONDS });
+  cache(unstable_cache(fn, [key], { tags: [CATALOG_TAG], revalidate: SECONDS }));
 
 const PAID = PAID_STATUSES;
 
@@ -44,35 +49,18 @@ export const getCategory = cached(async (slug: string) => {
 /** How many active products each age band / skill has. Hub pages with none are not linked or put in the sitemap. */
 
 export const getTaxonomyCounts = cached(async () => {
-  const ages: number[] = [];
-  const skills: number[] = [];
-
-  // Keep database concurrency low.
-  for (const group of AGE_GROUPS) {
-    ages.push(
-      await prisma.product.count({
-        where: { ...active, ...ageGroupWhere(group) },
-      })
-    );
-  }
-
-  for (const skill of SKILLS) {
-    skills.push(
-      await prisma.product.count({
-        where: { ...active, skills: { has: skill.slug } },
-      })
-    );
-  }
-
-  return {
-    ages: Object.fromEntries(
-      AGE_GROUPS.map((g, i) => [g.slug, ages[i]])
-    ) as Record<string, number>,
-
-    skills: Object.fromEntries(
-      SKILLS.map((s, i) => [s.slug, skills[i]])
-    ) as Record<string, number>,
-  };
+  // One small query instead of one COUNT per age band and skill (13 round trips). Same rules as ageGroupWhere().
+  const rows = await prisma.product.findMany({
+    where: active,
+    select: { ageMinMonths: true, ageMaxMonths: true, skills: true },
+  });
+  const ages = Object.fromEntries(
+    AGE_GROUPS.map((g) => [g.slug, rows.filter((r) => inAgeGroupSql(r.ageMinMonths, r.ageMaxMonths, g)).length]),
+  ) as Record<string, number>;
+  const skills = Object.fromEntries(
+    SKILLS.map((s) => [s.slug, rows.filter((r) => r.skills.includes(s.slug)).length]),
+  ) as Record<string, number>;
+  return { ages, skills };
 }, "taxonomy-counts");
 
 

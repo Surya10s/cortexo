@@ -117,3 +117,10 @@ export function ageGroupWhere(g: AgeGroup) {
   and.push({ OR: [{ ageMinMonths: { not: null } }, { ageMaxMonths: { not: null } }] });
   return { AND: and };
 }
+
+/** Exactly what ageGroupWhere() selects in SQL (a NULL min never satisfies `ageMinMonths < x`), so counts match listings. */
+export function inAgeGroupSql(min: number | null, max: number | null, g: AgeGroup): boolean {
+  if (min == null && max == null) return false;
+  if (g.maxMonths !== null && !(min != null && min < g.maxMonths)) return false;
+  return max == null || max >= g.minMonths;
+}
