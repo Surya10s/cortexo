@@ -42,16 +42,39 @@ export const getCategory = cached(async (slug: string) => {
 }, "category");
 
 /** How many active products each age band / skill has. Hub pages with none are not linked or put in the sitemap. */
+
 export const getTaxonomyCounts = cached(async () => {
-  const [ages, skills] = await Promise.all([
-    Promise.all(AGE_GROUPS.map((g) => prisma.product.count({ where: { ...active, ...ageGroupWhere(g) } }))),
-    Promise.all(SKILLS.map((s) => prisma.product.count({ where: { ...active, skills: { has: s.slug } } }))),
-  ]);
+  const ages: number[] = [];
+  const skills: number[] = [];
+
+  // Keep database concurrency low.
+  for (const group of AGE_GROUPS) {
+    ages.push(
+      await prisma.product.count({
+        where: { ...active, ...ageGroupWhere(group) },
+      })
+    );
+  }
+
+  for (const skill of SKILLS) {
+    skills.push(
+      await prisma.product.count({
+        where: { ...active, skills: { has: skill.slug } },
+      })
+    );
+  }
+
   return {
-    ages: Object.fromEntries(AGE_GROUPS.map((g, i) => [g.slug, ages[i]])) as Record<string, number>,
-    skills: Object.fromEntries(SKILLS.map((s, i) => [s.slug, skills[i]])) as Record<string, number>,
+    ages: Object.fromEntries(
+      AGE_GROUPS.map((g, i) => [g.slug, ages[i]])
+    ) as Record<string, number>,
+
+    skills: Object.fromEntries(
+      SKILLS.map((s, i) => [s.slug, skills[i]])
+    ) as Record<string, number>,
   };
 }, "taxonomy-counts");
+
 
 // ---------------------------------------------------------------- collections
 const COLLECTION = { id: true, slug: true, name: true, tagline: true, description: true, image: true, imageAlt: true, seoTitle: true, seoDescription: true } satisfies Prisma.CollectionSelect;
