@@ -25,7 +25,7 @@ export default function AddToCart({
     return (
       <button
         disabled
-        className="w-full cursor-not-allowed rounded-lg bg-line px-6 py-3 font-semibold text-muted"
+        className="w-full cursor-not-allowed rounded-full bg-line px-6 py-3.5 font-medium text-muted"
       >
         Out of stock
       </button>
@@ -43,7 +43,7 @@ export default function AddToCart({
             setQty(Number(e.target.value));
             setAdded(false);
           }}
-          className="rounded-lg border border-line-strong bg-surface px-3 py-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="rounded-full border border-line-strong bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
@@ -58,7 +58,7 @@ export default function AddToCart({
           add(productId, qty);
           setAdded(true);
         }}
-        className="min-w-[8rem] flex-1 rounded-lg border-2 border-primary bg-surface px-6 py-3 font-semibold text-primary transition-all duration-200 hover:bg-primary-soft active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        className="min-w-[8rem] flex-1 rounded-full border-2 border-primary bg-surface px-6 py-3.5 text-[15px] font-semibold text-primary transition-colors duration-200 hover:bg-primary hover:text-on-primary active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
       >
         Add to cart
       </button>
@@ -72,7 +72,7 @@ export default function AddToCart({
           buyNow(productId, qty);
           router.push("/checkout");
         }}
-        className="flex min-w-[10rem] flex-[1.4] items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+        className="flex min-w-[10rem] flex-[1.4] items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-[15px] font-semibold text-on-primary shadow-candy transition-colors duration-200 hover:bg-primary-dark active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
       >
         {going ? "Opening checkout..." : "Buy now"}
       </button>
@@ -80,7 +80,7 @@ export default function AddToCart({
       {added && (
         <Link
           href="/cart"
-          className="w-full text-center text-sm font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary-dark sm:w-auto"
+          className="w-full text-center text-sm font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary sm:w-auto"
           role="status"
         >
           Added successfully – View cart

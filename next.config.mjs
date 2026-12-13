@@ -10,7 +10,9 @@ const csp = [
   "img-src 'self' data: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com",
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  // youtube-nocookie: product videos are embedded only after the shopper clicks play (components/ProductVideo.tsx).
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com",
+  "media-src 'self' https:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",

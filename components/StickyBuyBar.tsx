@@ -30,13 +30,13 @@ export default function StickyBuyBar({ targetId, productId, name, priceLabel, in
         </div>
         {inStock ? (
           <>
-            <a href={`#${targetId}`} className="rounded-full border-2 border-primary px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <a href={`#${targetId}`} className="rounded-full border-2 border-primary px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-surface-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               Add to cart
             </a>
             <button
               type="button"
               onClick={() => { buyNow(productId, 1); router.push("/checkout"); }}
-              className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Buy now
             </button>

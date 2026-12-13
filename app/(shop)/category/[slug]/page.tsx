@@ -1,66 +1,31 @@
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import HubPage from "@/components/HubPage";
 import { getCategory } from "@/lib/data";
-import ProductListing, {
-  type ListingParams,
-} from "@/components/ProductListing";
+import { clip, listingSeo, ogImage, type ListingQuery } from "@/lib/seo";
 
-const SHOP_NAME = "Littel Leap";
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<ListingQuery> };
+export const revalidate = 60;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const c = await getCategory(slug);
-
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const c = await getCategory((await params).slug);
   if (!c) return {};
-
+  const desc = c.description || `Shop ${c.name.toLowerCase()}: educational toys chosen for how children learn, with age and skill guidance on every product.`;
   return {
-    title: `${c.name} | ${SHOP_NAME}`,
-    description:
-      c.description ??
-      `Explore ${c.name} at ${SHOP_NAME}. Discover thoughtfully selected educational and brain-development toys for children.`,
-
-    openGraph: {
-      title: `${c.name} | ${SHOP_NAME}`,
-      description:
-        c.description ??
-        `Discover educational toys and learning products at ${SHOP_NAME}.`,
-      type: "website",
-    },
-
-    alternates: {
-      canonical: `/category/${c.slug}`,
-    },
+    title: c.name, description: clip(desc), ...listingSeo(`/category/${c.slug}`, await searchParams),
+    openGraph: { title: c.name, description: clip(desc), images: ogImage(c.image) },
   };
 }
 
-export default async function CategoryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<ListingParams>;
-}) {
-  const [{ slug }, sp] = await Promise.all([
-    params,
-    searchParams,
-  ]);
-
-  const c = await getCategory(slug);
-
+export default async function CategoryPage({ params, searchParams }: Props) {
+  const c = await getCategory((await params).slug);
   if (!c) notFound();
-
   return (
-    <ProductListing
-      sp={sp}
-      categorySlug={c.slug}
-      basePath={`/category/${c.slug}`}
-      title={c.name}
-      description={c.description}
+    <HubPage
+      crumbs={[{ name: "Shop", path: "/shop" }, { name: c.name, path: `/category/${c.slug}` }]}
+      eyebrow="Category" tone="butter" title={c.name}
+      intro={c.description || `Explore our ${c.name.toLowerCase()} collection: every toy lists the ages it suits and the skills it supports.`}
+      basePath={`/category/${c.slug}`} fixed={{ category: c.slug }} sp={await searchParams} current={{ category: c.slug }}
     />
   );
 }

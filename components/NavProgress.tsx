@@ -34,7 +34,7 @@ function Bar() {
 
   if (!busy) return null;
   return (
-    <div className="fixed inset-x-0 top-0 z-[70] h-1 overflow-hidden bg-primary/20" role="progressbar" aria-label="Loading page">
+    <div className="fixed inset-x-0 top-0 z-[90] h-1 overflow-hidden bg-primary/20" role="progressbar" aria-label="Loading page">
       <div className="nav-progress-bar h-full w-1/3 bg-primary" />
     </div>
   );

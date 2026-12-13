@@ -57,6 +57,8 @@ export async function applyPayment(tx: Tx, razorpayOrderId: string, paymentId: s
   if (!(await deductAll(tx, o.items))) {
     o = await tx.order.update({ where: { id: o.id }, data: { stockShort: true }, include: { items: true } });
   }
+  // Popularity signal for "Most popular / Best selling" sorting. Counted once, here, where the order is confirmed paid.
+  for (const i of o.items) await tx.product.updateMany({ where: { id: i.productId }, data: { soldCount: { increment: i.quantity } } });
   if (o.couponId) await tx.coupon.update({ where: { id: o.couponId }, data: { usedCount: { increment: 1 } } });
   return { outcome: "paid" as PaymentOutcome, order: o };
 }
@@ -78,6 +80,7 @@ export async function applyStatusChange(tx: Tx, id: string, to: OrderStatus, ext
     if (!o.stockShort) {
       for (const i of o.items) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });
     }
+    for (const i of o.items) await tx.product.updateMany({ where: { id: i.productId, soldCount: { gte: i.quantity } }, data: { soldCount: { decrement: i.quantity } } });
     if (o.couponId) await tx.coupon.updateMany({ where: { id: o.couponId, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
     await tx.order.update({ where: { id }, data: { refundDue: true } });
   }

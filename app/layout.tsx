@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: brand.name, template: `%s | ${brand.name}` },
   description: brand.description,
+  applicationName: brand.name,
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", images: [{ url: "/logo.png", width: 1024, height: 1024 }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor };

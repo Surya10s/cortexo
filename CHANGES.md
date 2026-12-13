@@ -1,5 +1,17 @@
 # Changes
 
+## Educational-toy storefront (this release)
+**Design system**: new teal / sunshine / coral palette with pastel tiles (`theme/theme.config.ts`), self-hosted Fredoka + Nunito (no Google request, no layout shift), rounded cards, new header with mega-menus + autocomplete search, mobile drawer, new footer, 404 page.
+**Discovery**: homepage rebuilt (hero, shop by age / skill / category, best sellers, trending (last 30 days of real orders), Pinterest-style masonry board, curated collections, gifts by age & budget, learning hub, real reviews only). New pages: `/age/[slug]`, `/skills/[slug]`, `/collections`, `/collections/[slug]`, `/learn`, `/learn/[slug]`, `/wishlist`.
+**Search & filters**: multi-word search across name/brand/description/materials/category/skill, "toys for 3 year old" age parsing, autocomplete (`/api/search/suggest`), filters for category / age / skill / price / rating / stock, 6 sort orders, mobile filter drawer, crawlable pagination.
+**Product pages**: age badge, skill chips, benefits, step-by-step how to play, ways to play (beginner / advanced / with a parent / challenge), in the box, materials & size, safety, video (click-to-load), product FAQs, "frequently bought together" from real order history (otherwise honestly labelled "Pairs well with"), similar toys, recently viewed, wishlist, share.
+**SEO**: canonical + unique metadata everywhere; filtered/sorted/search URLs are `noindex`; real 404 status codes; sitemap with products, categories, collections, articles and non-empty age/skill hubs; Product + Offer + shipping, BreadcrumbList, FAQPage, Article, Organization, WebSite+SearchAction JSON-LD (AggregateRating/Review **only** when real reviews exist).
+**Admin**: product form (age, skills, benefits, how-to-play, safety, FAQs, video, SEO, alt text), Collections, Learning hub, Customers (derived from orders), content-completeness badge.
+**Data**: migration `20261211000000_learning_catalog`; `Product.soldCount` is maintained inside the payment transaction (and reversed on cancel).
+**Safety**: the seed no longer overwrites existing rows and no longer adds unrelated demo products.
+**Fixes**: category page title no longer duplicated the brand; storefront `loading.tsx` removed so missing pages return a real 404.
+**Untouched on purpose**: the Razorpay flow, order logic, coupons, emails and admin auth (audited, see tests).
+
 ## Faster checkout
 * **Buy now** button next to Add to cart (and in the mobile sticky bar). It puts the item in the cart and opens checkout so the customer can confirm their address.
 * **Auto-fill:** typing a pincode fills City and State (`/api/pincode/[pin]`, India Post data, done server-side). Details are still remembered on the device for repeat orders.

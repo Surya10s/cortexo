@@ -18,13 +18,16 @@
  */
 
 export const brand = {
-  name: process.env.NEXT_PUBLIC_STORE_NAME?.trim() || "Shop",
-  description: "A small online shop",
+  name: process.env.NEXT_PUBLIC_STORE_NAME?.trim() || "Littel Leap",
+  description: "Thoughtfully chosen educational toys, Montessori and STEM learning toys that help children learn through play.",
 } as const;
 
-/** Core palette (edit these). */
+/**
+ * Core palette (edit these).
+ * Emerald + sage on warm cream, with a sunny yellow for little pops (badges, stripes, brand letters).
+ */
 const palette = {
-  primary: "#C65D45", // Warm terracotta - buttons, links, highlights
+   primary: "#C65D45", // Warm terracotta - buttons, links, highlights
   secondary: "#6B8F71", // Muted sage green - hero, secondary sections
   ink: "#292D32", // Soft charcoal - main text
   canvas: "#FAF8F3", // Warm cream - page background
@@ -32,12 +35,18 @@ const palette = {
   success: "#548568",
   danger: "#D45B55",
   warning: "#E5AC4B",
+  accent: "#D45B55", // Coral - sale tags and wishlist hearts only
+  // Soft tints for category / age / skill backgrounds (decoration only, always paired with ink text)
+  mint: "#DDEFE6",
+  sky: "#DCEBF0",
+  butter: "#c0ffe2",
+  blush: "#F9E2DD",
+  lilac: "#E9E4F4",
 } as const;
 
 /** Optional: pin any derived shade instead of letting it be calculated. */
 const overrides: Partial<Record<DerivedKey, string>> = {
-  // primaryDark: "#800032",
-  // primarySoft: "#FFF3F7",
+  // primaryDark: "#044633",
 };
 
 /* ------------------------------------------------------------------------- */
@@ -45,7 +54,7 @@ const overrides: Partial<Record<DerivedKey, string>> = {
 /* ------------------------------------------------------------------------- */
 
 type DerivedKey =
-  | "primaryDark" | "primarySoft" | "primaryTint"
+  | "primaryDark" | "primarySoft" | "primaryTint" | "accentSoft" | "accentDark"
   | "secondaryDark" | "secondarySoft"
   | "inkSoft" | "muted" | "subtle" | "line" | "lineStrong" | "surfaceAlt"
   | "onPrimary" | "onSecondary"
@@ -87,10 +96,12 @@ const derived: Record<DerivedKey, string> = {
   primaryDark: mix(palette.primary, BLACK, 0.22),
   primarySoft: mix(palette.primary, WHITE, 0.95),
   primaryTint: mix(palette.primary, WHITE, 0.88),
+  accentSoft: mix(palette.accent, WHITE, 0.9),
+  accentDark: mix(palette.accent, BLACK, 0.2),
   secondaryDark: mix(palette.secondary, BLACK, 0.25),
   secondarySoft: mix(palette.secondary, WHITE, 0.92),
   inkSoft: mix(palette.ink, WHITE, 0.22), // secondary body text
-  muted: mix(palette.ink, WHITE, 0.38), // captions, helper text
+  muted: mix(palette.ink, WHITE, 0.28), // captions, helper text
   subtle: mix(palette.ink, WHITE, 0.62), // placeholders, disabled
   line: mix(palette.ink, WHITE, 0.9), // borders / dividers
   lineStrong: mix(palette.ink, WHITE, 0.8), // input borders

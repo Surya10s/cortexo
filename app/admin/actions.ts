@@ -15,6 +15,8 @@ import { revalidateCatalog } from "@/lib/cache";
 import { deleteUnusedImages } from "@/lib/cloudinary";
 import { isImageRef } from "@/lib/image";
 import { slugify } from "@/lib/utils";
+import { parseVideo, parseFaqs } from "@/lib/productContent";
+import { AGE_GROUPS, isSkillSlug } from "@/lib/taxonomy";
 
 const enc = encodeURIComponent;
 const okTo = (path: string, msg: string): never => redirect(`${path}?ok=${enc(msg)}`);
@@ -148,13 +150,17 @@ export async function deleteOrder(_p: ActionState, formData: FormData): R {
 }
 
 // ============================================================ shared
-type SlugModel = "product" | "category";
+type SlugModel = "product" | "category" | "collection" | "article";
 async function uniqueSlug(model: SlugModel, base: string, ignoreId?: string) {
   const root = base || "item";
   for (let n = 1; n < 100; n++) {
     const candidate = n === 1 ? root : `${root}-${n}`;
     const where = { slug: candidate, ...(ignoreId ? { id: { not: ignoreId } } : {}) };
-    const hit = model === "product" ? await prisma.product.findFirst({ where, select: { id: true } }) : await prisma.category.findFirst({ where, select: { id: true } });
+    const hit =
+      model === "product" ? await prisma.product.findFirst({ where, select: { id: true } })
+      : model === "category" ? await prisma.category.findFirst({ where, select: { id: true } })
+      : model === "collection" ? await prisma.collection.findFirst({ where, select: { id: true } })
+      : await prisma.article.findFirst({ where, select: { id: true } });
     if (!hit) return candidate;
   }
   return `${root}-${Date.now()}`;
@@ -187,6 +193,13 @@ const productSchema = z.object({
   price: z.coerce.number({ invalid_type_error: "Enter a price" }).min(1, "Price must be at least 1").max(1_000_000, "Price is too high").refine(twoDecimals, "Use at most 2 decimal places"),
   mrp: z.coerce.number().max(10_000_000, "MRP is too high").refine(twoDecimals, "Use at most 2 decimal places").optional(),
   image: z.string().trim().min(1, "Add a main image").refine(isImageRef, imgMsg),
+  // ---- learning content ----
+  ageFrom: z.coerce.number().min(0, "Age cannot be negative").max(18, "Use a value up to 18").optional(),
+  ageTo: z.coerce.number().min(0, "Age cannot be negative").max(18, "Use a value up to 18").optional(),
+  benefits: optText(3000), howToPlay: optText(3000), playIdeas: optText(3000), inTheBox: optText(1500), safetyInfo: optText(1500),
+  materials: optText(200), dimensions: optText(200), faqs: optText(4000), imageAlt: optText(160),
+  seoTitle: optText(70), seoDescription: optText(170),
+  videoUrl: optText(300).refine((v) => v === null || parseVideo(v) !== null, "Use a YouTube link or an https .mp4/.webm file URL"),
   stock: z.coerce.number({ invalid_type_error: "Enter the stock" }).int("Stock must be a whole number").min(0, "Stock cannot be negative").max(100000, "Stock is too high"),
 });
 
@@ -194,15 +207,24 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
   return adminAction("saveProduct", async () => {
     const raw = Object.fromEntries(formData) as Record<string, string>;
     const typedSlug = (raw.slug ?? "").trim();
-    const p = productSchema.safeParse({ ...raw, id: raw.id || undefined, slug: typedSlug || slugify(raw.name ?? "") || "product", mrp: raw.mrp ? raw.mrp : undefined });
+    const p = productSchema.safeParse({
+      ...raw, id: raw.id || undefined, slug: typedSlug || slugify(raw.name ?? "") || "product", mrp: raw.mrp ? raw.mrp : undefined,
+      ageFrom: raw.ageFrom ? raw.ageFrom : undefined, ageTo: raw.ageTo ? raw.ageTo : undefined,
+    });
     if (!p.success) return fail("Please fix the highlighted fields.", zodFieldErrors(p.error.issues));
+
+    const { ageFrom, ageTo, ...content } = p.data;
+    if (ageFrom !== undefined && ageTo !== undefined && ageTo < ageFrom) return fail("Please fix the highlighted fields.", { ageTo: "“Age to” must be the same as or higher than “Age from”" });
+    const faqLines = (content.faqs ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (faqLines.length !== parseFaqs(content.faqs).length) return fail("Please fix the highlighted fields.", { faqs: "Each FAQ goes on its own line as: Question | Answer" });
+    const skills = [...new Set(formData.getAll("skills").map(String).filter(isSkillSlug))];
 
     const image = p.data.image;
     const gallery = [...new Set((raw.gallery ?? "").split("\n").map((l) => l.trim()).filter(Boolean))].filter((g) => g !== image);
     if (gallery.length > 8) return fail("Please fix the highlighted fields.", { gallery: "At most 8 gallery images" });
     if (gallery.some((g) => !isImageRef(g))) return fail("Please fix the highlighted fields.", { gallery: `Gallery: ${imgMsg}` });
 
-    const { id, price, mrp, slug: slugIn, stock, ...rest } = p.data;
+    const { id, price, mrp, slug: slugIn, stock, ...rest } = content;
     const pricePaise = Math.round(price * 100);
     const mrpPaise = mrp ? Math.round(mrp * 100) : null;
     if (mrpPaise !== null && mrpPaise <= pricePaise) return fail("Please fix the highlighted fields.", { mrp: "MRP must be higher than the selling price (or leave it empty)" });
@@ -215,7 +237,9 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
     // since this form was opened would be overwritten with the old number (=> overselling).
     const stockChanged = !id || String(raw.stockLoaded ?? "") !== String(stock);
     const data = {
-      ...rest, slug, price: pricePaise, mrp: mrpPaise,
+      ...rest, slug, price: pricePaise, mrp: mrpPaise, skills,
+      ageMinMonths: ageFrom !== undefined ? Math.round(ageFrom * 12) : null,
+      ageMaxMonths: ageTo !== undefined ? Math.round(ageTo * 12) : null,
       ...(stockChanged ? { stock } : {}),
       isActive: formData.get("isActive") === "on", isFeatured: formData.get("isFeatured") === "on",
     };
@@ -224,7 +248,7 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
       await prisma.$transaction(async (tx) => {
         const saved = id ? await tx.product.update({ where: { id }, data }) : await tx.product.create({ data: { ...data, stock } });
         await tx.productImage.deleteMany({ where: { productId: saved.id } });
-        if (gallery.length) await tx.productImage.createMany({ data: gallery.map((url, i) => ({ productId: saved.id, url, alt: rest.name, sortOrder: i })) });
+        if (gallery.length) await tx.productImage.createMany({ data: gallery.map((url, i) => ({ productId: saved.id, url, alt: `${rest.name}, photo ${i + 2}`, sortOrder: i })) });
       });
     } catch (e) {
       if (code(e) === "P2002") { const f = uniqueField(e, "slug"); return fail("Please fix the highlighted fields.", { [f]: f === "sku" ? "That SKU is already used by another product" : "That URL slug is already used by another product" }); }
@@ -451,5 +475,113 @@ export async function deleteCoupon(_p: ActionState, formData: FormData): R {
     const r = await prisma.coupon.deleteMany({ where: { id } }); // past orders keep the coupon code as text
     revalidatePath("/admin/coupons");
     return ok(r.count ? "Coupon deleted." : "Coupon was already deleted.");
+  });
+}
+
+
+// ============================================================ collections
+const collectionSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().trim().min(2, "Enter a name").max(80),
+  slug: slugRule,
+  tagline: optText(160), description: optText(2000),
+  image: z.string().trim().optional().transform((v) => v || null).refine((v) => v === null || isImageRef(v), imgMsg),
+  imageAlt: optText(160), seoTitle: optText(70), seoDescription: optText(170),
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
+export async function saveCollection(_p: ActionState, formData: FormData): R {
+  return adminAction("saveCollection", async () => {
+    const raw = Object.fromEntries(formData) as Record<string, string>;
+    const typedSlug = (raw.slug ?? "").trim();
+    const p = collectionSchema.safeParse({ ...raw, id: raw.id || undefined, slug: typedSlug || slugify(raw.name ?? "") || "collection" });
+    if (!p.success) return fail("Please fix the highlighted fields.", zodFieldErrors(p.error.issues));
+    const { id, slug: slugIn, ...rest } = p.data;
+    const slug = typedSlug ? slugIn : await uniqueSlug("collection", slugIn, id);
+    const productIds = [...new Set(formData.getAll("productIds").map(String))].slice(0, 200);
+    const before = id ? await prisma.collection.findUnique({ where: { id }, select: { image: true } }) : null;
+    if (id && !before) return fail("This collection no longer exists. It may have been deleted in another tab.");
+    const data = { ...rest, slug, isActive: formData.get("isActive") === "on", showOnHome: formData.get("showOnHome") === "on" };
+    try {
+      await prisma.$transaction(async (tx) => {
+        const saved = id ? await tx.collection.update({ where: { id }, data }) : await tx.collection.create({ data });
+        await tx.collectionProduct.deleteMany({ where: { collectionId: saved.id } });
+        const valid = productIds.length ? await tx.product.findMany({ where: { id: { in: productIds } }, select: { id: true } }) : [];
+        const ok = new Set(valid.map((v) => v.id));
+        const ordered = productIds.filter((x) => ok.has(x));
+        if (ordered.length) await tx.collectionProduct.createMany({ data: ordered.map((productId, i) => ({ collectionId: saved.id, productId, sortOrder: i })) });
+      });
+    } catch (e) {
+      if (code(e) === "P2002") return fail("Please fix the highlighted fields.", { slug: "That URL slug is already used by another collection" });
+      throw e;
+    }
+    if (before?.image && before.image !== rest.image) await deleteUnusedImages([before.image]);
+    flushStore();
+    return okTo("/admin/collections", id ? "Collection saved" : "Collection created");
+  });
+}
+
+export async function deleteCollection(_p: ActionState, formData: FormData): R {
+  return adminAction("deleteCollection", async () => {
+    const id = idOf(formData); if (!id) return NONE;
+    const c = await prisma.collection.findUnique({ where: { id }, select: { image: true } });
+    if (c) {
+      try { await prisma.collection.delete({ where: { id } }); } catch (e) { if (code(e) !== "P2025") throw e; }
+      await deleteUnusedImages([c.image]);
+    }
+    flushStore();
+    return okTo("/admin/collections", c ? "Collection deleted. Its products are untouched." : "Collection was already deleted.");
+  });
+}
+
+// ============================================================ learning hub articles
+const articleSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().trim().min(5, "Enter a title").max(110),
+  slug: slugRule,
+  excerpt: z.string().trim().min(20, "Write a short summary (at least 20 characters)").max(300),
+  body: z.string().trim().min(100, "The article body is too short").max(60000),
+  topic: optText(40),
+  ageGroup: z.string().optional().transform((v) => v || null).refine((v) => v === null || AGE_GROUPS.some((a) => a.slug === v), "Unknown age group"),
+  skill: z.string().optional().transform((v) => v || null).refine((v) => v === null || isSkillSlug(v), "Unknown skill"),
+  coverImage: z.string().trim().optional().transform((v) => v || null).refine((v) => v === null || isImageRef(v), imgMsg),
+  coverAlt: optText(160), seoTitle: optText(70), seoDescription: optText(170),
+});
+
+export async function saveArticle(_p: ActionState, formData: FormData): R {
+  return adminAction("saveArticle", async () => {
+    const raw = Object.fromEntries(formData) as Record<string, string>;
+    const typedSlug = (raw.slug ?? "").trim();
+    const p = articleSchema.safeParse({ ...raw, id: raw.id || undefined, slug: typedSlug || slugify(raw.title ?? "") || "article" });
+    if (!p.success) return fail("Please fix the highlighted fields.", zodFieldErrors(p.error.issues));
+    const { id, slug: slugIn, ...rest } = p.data;
+    const slug = typedSlug ? slugIn : await uniqueSlug("article", slugIn, id);
+    const productSlugs = [...new Set((raw.productSlugs ?? "").split(/[\s,]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))].slice(0, 12);
+    const publish = formData.get("isPublished") === "on";
+    const before = id ? await prisma.article.findUnique({ where: { id }, select: { coverImage: true, publishedAt: true } }) : null;
+    if (id && !before) return fail("This article no longer exists. It may have been deleted in another tab.");
+    const data = { ...rest, slug, productSlugs, isPublished: publish, publishedAt: publish ? before?.publishedAt ?? new Date() : null };
+    try {
+      if (id) await prisma.article.update({ where: { id }, data }); else await prisma.article.create({ data });
+    } catch (e) {
+      if (code(e) === "P2002") return fail("Please fix the highlighted fields.", { slug: "That URL slug is already used by another article" });
+      throw e;
+    }
+    if (before?.coverImage && before.coverImage !== rest.coverImage) await deleteUnusedImages([before.coverImage]);
+    flushStore();
+    return okTo("/admin/articles", id ? "Article saved" : "Article created");
+  });
+}
+
+export async function deleteArticle(_p: ActionState, formData: FormData): R {
+  return adminAction("deleteArticle", async () => {
+    const id = idOf(formData); if (!id) return NONE;
+    const a = await prisma.article.findUnique({ where: { id }, select: { coverImage: true } });
+    if (a) {
+      try { await prisma.article.delete({ where: { id } }); } catch (e) { if (code(e) !== "P2025") throw e; }
+      await deleteUnusedImages([a.coverImage]);
+    }
+    flushStore();
+    return okTo("/admin/articles", a ? "Article deleted." : "Article was already deleted.");
   });
 }

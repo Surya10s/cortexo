@@ -1,104 +1,48 @@
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getHomeData } from "@/lib/data";
-import { FREE_SHIPPING_ABOVE_PAISE, formatINR } from "@/lib/constants";
+import { getArticles, getHomeData } from "@/lib/data";
+import { AGE_GROUPS } from "@/lib/taxonomy";
 import { HERO_BANNERS } from "@/lib/banners";
+import { optimizeImage, imageSrcSet } from "@/lib/image";
+import { FREE_SHIPPING_ABOVE_PAISE, formatINR } from "@/lib/constants";
+import { brand } from "@/theme/theme.config";
 import HeroCarousel, { type HeroSlide } from "@/components/HeroCarousel";
-import ProductCarousel from "@/components/ProductCarousel";
+import ProductRail from "@/components/ProductRail";
 import ProductCard from "@/components/ProductCard";
-import { optimizeImage } from "@/lib/image";
+import Stars from "@/components/Stars";
+import { ReturnIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
 
-// Served from cache and refreshed at most every 60s,
-// or immediately when the catalog changes.
 export const revalidate = 60;
 
-const display = "font-body font-medium tracking-wide";
-const dots = {
-  backgroundImage: "radial-gradient(rgb(255 255 255 / .14) 2px, transparent 2.5px)",
-  backgroundSize: "26px 26px",
-} as const;
-
-const grid = {
-  backgroundImage:
-    "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)",
-  backgroundSize: "56px 56px",
+export const metadata: Metadata = {
+  title: { absolute: `${brand.name}: Educational toys, Montessori & STEM learning toys for kids` },
+  description: "Educational toys for every age and stage. Shop Montessori, STEM and brain-development toys, each with clear guidance on what your child learns and how to play.",
+  alternates: { canonical: "/" },
 };
 
-const BENEFITS = [
-  {
-    title: "Free shipping",
-    desc: `On orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}`,
-    icon: (
-      <>
-        <path d="M3 7h11v9H3z" />
-        <path d="M14 10h4l3 3v3h-7z" />
-        <circle cx="7" cy="18" r="1.6" />
-        <circle cx="17" cy="18" r="1.6" />
-      </>
-    ),
-  },
-  {
-    title: "Secure checkout",
-    desc: "Easy payments via UPI, cards & netbanking",
-    icon: (
-      <>
-        <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" />
-        <path d="M9 12l2 2 4-4" />
-      </>
-    ),
-  },
-  {
-    title: "Thoughtful play",
-    desc: "Toys chosen for meaningful learning",
-    icon: (
-      <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
-    ),
-  },
-  {
-    title: "Easy tracking",
-    desc: "Follow your order anytime",
-    icon: (
-      <>
-        <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </>
-    ),
-  },
+const BUDGETS = [
+  { label: "Under ₹500", q: "?max=500" },
+  { label: "₹500 – ₹1,000", q: "?min=500&max=1000" },
+  { label: "₹1,000 – ₹2,000", q: "?min=1000&max=2000" },
+  { label: "Above ₹2,000", q: "?min=2000" },
 ];
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function Heading({
-  eyebrow,
-  title,
-  href,
-  linkLabel = "View all",
-}: {
-  eyebrow: string;
-  title: string;
-  href?: string;
-  linkLabel?: string;
-}) {
-  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const gap = "mt-16 sm:mt-24";
+const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
+/** Section header: small label, title, optional "view all" link on the right. */
+function Heading({ id, eyebrow, title, sub, href, linkLabel = "View all" }: { id: string; eyebrow?: string; title: string; sub?: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
-          {eyebrow}
-        </p>
-        <h2
-          id={id}
-          className={`${display} mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl`}
-        >
-          {title}
-        </h2>
+    <div className="mb-8 flex items-end justify-between gap-6">
+      <div className="min-w-0">
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>}
+        <h2 id={id} className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">{title}</h2>
+        {sub && <p className="mt-2 max-w-xl text-ink-soft">{sub}</p>}
       </div>
-
       {href && (
-        <Link
-          href={href}
-          className="shrink-0 text-sm font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
-        >
-          {linkLabel} &rarr;
+        <Link href={href} className={`group hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white sm:inline-flex ${ring}`}>
+          {linkLabel} <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       )}
     </div>
@@ -106,276 +50,214 @@ function Heading({
 }
 
 export default async function Home() {
-  const { categories, featured, latest, topRated } = await getHomeData();
-
-  // Hero slides: custom banners from lib/banners.ts,
-  // otherwise featured + newest products.
-  const pool = [...featured, ...latest]
-    .filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i)
-    .slice(0, 4);
-
+  const d = await getHomeData();
+  const articles = (await getArticles()).slice(0, 3);
+const grid = {
+  backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)",
+  backgroundSize: "56px 56px",
+} as const;
+  // Hero slides: custom banners from lib/banners.ts, otherwise featured + newest products.
+  const pool = [...d.featured, ...d.latest].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 4);
   const slides: HeroSlide[] = HERO_BANNERS.length
     ? HERO_BANNERS
     : pool.length
       ? pool.map((p) => ({
-          id: p.id,
-          eyebrow: p.isFeatured ? "Handpicked favourite" : "New discovery",
-          title: p.name,
-          text: p.shortDescription || p.description.slice(0, 140),
-          price: formatINR(p.price),
-          image: p.image,
-          imageAlt: p.name,
-          cta: { label: "Shop now", href: `/products/${p.slug}` },
-          cta2: { label: "Explore all toys", href: "/shop" },
-        }))
-      : [
-          {
-            id: "welcome",
-            eyebrow: "A world of playful learning",
-            title: "Big learning begins with little moments.",
-            text: "Discover educational toys that spark curiosity, inspire creativity and help little minds grow.",
-            cta: { label: "Explore toys", href: "/shop" },
-          },
-        ];
+        id: p.id,
+        eyebrow: p.isFeatured ? "Handpicked favourite" : "New discovery",
+        title: p.name,
+        text: p.shortDescription || undefined,
+        price: formatINR(p.price),
+        image: p.image,
+        imageAlt: p.imageAlt || p.name,
+        cta: { label: "Shop now", href: `/products/${p.slug}` },
+        cta2: { label: "Explore all toys", href: "/shop" },
+      }))
+      : [{
+        id: "welcome", eyebrow: "A world of playful learning", title: "Big learning begins with little moments.",
+        text: "Discover educational toys that spark curiosity, inspire creativity and help little minds grow.",
+        cta: { label: "Explore toys", href: "/shop" },
+      }];
+
+  const picks = d.bestSellers.length ? d.bestSellers : d.featured;
+  const perks = [
+    { Icon: TruckIcon, title: "Free shipping", text: `On orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}` },
+    { Icon: ReturnIcon, title: "Easy returns", text: "Hassle-free return policy", href: "/info#returns" },
+    { Icon: ShieldIcon, title: "Secure checkout", text: "UPI, cards & net banking" },
+    { Icon: ShieldIcon, title: "Age-matched & safe", text: "Safety info on every toy" },
+  ];
 
   return (
-    <div className="space-y-14 pb-10 sm:space-y-20">
+    <>
+      {/* ───────────── 1. Hero ───────────── */}
+      <div className="container-x pt-4 sm:pt-6"><HeroCarousel slides={slides} /></div>
 
-      {/* Hero carousel */}
-      {/* Uncomment to enable the hero carousel */}
-      {/* <HeroCarousel slides={slides} /> */}
-
-      {/* Categories */}
-      {categories.length > 0 && (
-        <section aria-labelledby="shop-by-category">
-          <Heading
-            eyebrow="Little minds, big possibilities"
-            title="Explore by category"
-            href="/shop"
-          />
-
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {categories.map((c, idx) => (
-              <Link
-                key={c.id}
-                href={`/category/${c.slug}`}
-                className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-2xl bg-ink p-4 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-5"
-              >
-                {c.image ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={optimizeImage(c.image, 700)}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-700 group-hover:scale-105 group-hover:opacity-75"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  </>
-                ) : (
-                  <div
-                    className="absolute inset-0"
-                    style={grid}
-                    aria-hidden="true"
-                  />
-                )}
-
-                <div className="relative flex items-start justify-between">
-                  <span className="text-xs text-white/50">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-
-                  <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 transition group-hover:bg-surface group-hover:text-ink"
-                    aria-hidden="true"
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M7 17L17 7M8 7h9v9" />
-                    </svg>
-                  </span>
-                </div>
-
-                <div className="relative">
-                  <h3
-                    className={`${display} text-lg font-bold tracking-tight sm:text-xl`}
-                  >
-                    {c.name}
-                  </h3>
-
-                  {c.description && (
-                    <p className="mt-1 line-clamp-1 text-xs text-white/80">
-                      {c.description}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Benefits */}
-      
-<section
-  aria-label="Why shop with us"
-  className="grid grid-cols-2 gap-x-4 gap-y-6 border-y border-line py-6 lg:grid-cols-4"
->
-  {BENEFITS.map((b) => (
-    <div key={b.title} className="flex items-start gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform duration-300 hover:scale-110">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {b.icon}
-        </svg>
-      </span>
-
-      <div>
-        <p className="text-sm font-semibold text-ink">
-          {b.title}
-        </p>
-
-        <p className="mt-0.5 text-xs leading-5 text-muted">
-          {b.desc}
-        </p>
-      </div>
-    </div>
-  ))}
-</section>
-
-
-      {/* Featured collection */}
-      {featured.length > 0 && (
-        <section aria-labelledby="featured-collection">
-          <Heading
-            eyebrow="Picked for little explorers"
-            title="Play. Learn. Grow."
-            href="/shop"
-          />
-
-          <ProductCarousel label="Play Learn Grow collection">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </ProductCarousel>
-        </section>
-      )}
-
-      {/* Promotional banner */}
-<section className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-14 text-center text-on-primary sm:py-20">
-      <style>{`
-        @keyframes pc-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-        @keyframes pc-wiggle { 0%,100% { rotate: -3deg; } 50% { rotate: 3deg; } }
-        .pc-float { animation: pc-float 5s ease-in-out infinite; }
-        .pc-wiggle { animation: pc-wiggle 3.5s ease-in-out infinite; }
-        .pc-btn { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .2s; }
-        .pc-btn:hover { transform: translateY(-3px) rotate(-1.5deg) scale(1.04); }
-        .pc-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-        @media (prefers-reduced-motion: reduce) {
-          .pc-float, .pc-wiggle { animation: none; }
-          .pc-btn { transition: none; }
-        }
-      `}</style>
-
-      <div className="absolute inset-0" style={dots} aria-hidden="true" />
-
-      {/* Floating toys and shapes */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <span className="pc-float absolute left-[6%] top-[12%] text-3xl sm:text-5xl">🧩</span>
-        <span className="pc-float absolute right-[7%] top-[16%] text-3xl [animation-delay:-2s] sm:text-5xl">🚂</span>
-        <span className="pc-float absolute bottom-[12%] left-[10%] text-2xl [animation-delay:-1s] sm:text-4xl">🪁</span>
-        <span className="pc-float absolute bottom-[14%] right-[9%] text-2xl [animation-delay:-3s] sm:text-4xl">🧸</span>
-        <span className="pc-float absolute left-[24%] top-[8%] h-4 w-4 rounded-full bg-warning/80 [animation-delay:-4s]" />
-        <span className="pc-float absolute bottom-[8%] right-[26%] h-5 w-5 rounded-md bg-success/70 [animation-delay:-2s]" />
-      </div>
-
-      <div className="relative">
-        <p className="pc-wiggle inline-block rounded-full bg-warning px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ink shadow-[0_3px_0_rgb(0_0_0/.2)]">
-          ✨ Small toys. Big ideas!
-        </p>
-
-        <h2 className="font-heading mx-auto mt-5 max-w-xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-          Let little minds discover{" "}
-          <span className="relative inline-block -rotate-2 rounded-2xl bg-warning px-3 py-0.5 text-ink shadow-[0_4px_0_rgb(0_0_0/.2)]">
-            big things!
-          </span>
-        </h2>
-
-        <p className="mx-auto mt-5 max-w-md text-base leading-7 text-on-primary/85">
-          Toys picked to spark ideas, teach new tricks and make every giggle count.
-        </p>
-
-        <Link
-          href="/shop"
-          className="pc-btn mt-8 inline-flex items-center gap-2 rounded-full bg-surface px-9 py-4 text-base font-extrabold text-ink shadow-[0_5px_0_rgb(0_0_0/.25)] focus:outline-none focus-visible:ring-4 focus-visible:ring-warning"
-        >
-          Let&rsquo;s play! <span aria-hidden="true">🎉</span>
-        </Link>
-      </div>
-    </section>
-
-      {/* New arrivals */}
-      <section aria-labelledby="new-arrivals">
-        <Heading
-          eyebrow="Fresh discoveries for curious minds"
-          title="New & exciting toys"
-          href="/shop"
-        />
-
-        {latest.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line-strong bg-canvas py-16 text-center">
-            <p className="font-medium text-ink">
-              New discoveries are on their way!
-            </p>
-
-            <p className="mt-2 text-sm text-muted">
-              Add exciting educational toys from your admin dashboard, or run{" "}
-              <code>npx prisma db seed</code>.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-            {latest.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )}
+      {/* ───────────── 2. Trust strip ───────────── */}
+      <section aria-label="Why shop with us" className="container-x mt-6">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/[0.07] bg-ink/[0.07] lg:grid-cols-4">
+          {perks.map(({ Icon, title, text, href }) => {
+            const body = (
+              <>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink/[0.04] text-ink"><Icon className="h-5 w-5" /></span>
+                <span className="min-w-0">
+                  <b className="block text-sm font-semibold text-ink">{title}</b>
+                  <span className="block truncate text-xs text-muted">{text}</span>
+                </span>
+              </>
+            );
+            return (
+              <li key={title} className="bg-canvas">
+                {href
+                  ? <Link href={href} className={`flex items-center gap-3 p-4 transition-colors hover:bg-ink/[0.02] sm:p-5 ${ring}`}>{body}</Link>
+                  : <div className="flex items-center gap-3 p-4 sm:p-5">{body}</div>}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      {/* Top rated products */}
-      {topRated.length > 0 && (
-        <section aria-labelledby="top-rated">
-          <Heading
-            eyebrow="Parent-approved favourites"
-            title="Little favourites"
-            href="/shop?sort=rating"
-          />
-
-          <ProductCarousel label="Parent-approved favourites">
-            {topRated.map((p) => (
-              <ProductCard key={p.id} product={p} />
+      {/* ───────────── 3. Categories ───────────── */}
+            {d.categories.length > 0 && (
+        <section aria-labelledby="shop-by-category" className={`container-x ${gap}`}>
+          <Heading id="shop-by-category" eyebrow="Little minds, big possibilities" title="Explore by category" href="/shop" />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {d.categories.map((c, idx) => (
+              <li key={c.id}>
+                <Link href={`/category/${c.slug}`} className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl bg-ink p-3.5 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  {c.image ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={optimizeImage(c.image, 500)} srcSet={imageSrcSet(c.image, [260, 500, 700])} sizes="(min-width:1024px) 16vw, (min-width:640px) 30vw, 46vw" alt="" width={500} height={500} loading="lazy" decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-700 group-hover:scale-105 group-hover:opacity-75" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+                    </>
+                  ) : <div className="absolute inset-0" style={grid} aria-hidden="true" />}
+                  <div className="relative flex items-start justify-between">
+                    <span className="text-xs text-white/60">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30 transition group-hover:bg-surface group-hover:text-ink" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
+                    </span>
+                  </div>
+                  <h3 className="relative line-clamp-3 font-heading text-[15px] font-semibold leading-tight tracking-tight sm:text-base">{c.name}</h3>
+                </Link>
+              </li>
             ))}
-          </ProductCarousel>
+          </ul>
         </section>
       )}
 
-    </div>
+      {/* ───────────── 4. Best sellers ───────────── */}
+      <ProductRail id="picks" eyebrow="Best sellers" title="Most loved by families" products={picks} href="/shop?sort=bestselling" priorityFirst />
+
+      {/* ───────────── 5. Shop by age & budget ───────────── */}
+      <section aria-labelledby="find-h" className={`container-x ${gap}`}>
+        <Heading id="find-h" eyebrow="Gift finder" title="Find the right toy, fast" />
+        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+          <div className="rounded-3xl border border-ink/[0.07] p-5 sm:p-7">
+            <h3 className="text-sm font-semibold text-ink">By age</h3>
+            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {AGE_GROUPS.map((a) => {
+                const count = d.counts?.ages?.[a.slug] ?? 0;
+                return (
+                  <li key={a.slug}>
+                    <Link href={`/age/${a.slug}`} className={`group flex h-full items-center justify-between gap-2 rounded-2xl bg-ink/[0.03] px-4 py-4 transition-colors hover:bg-ink hover:text-white ${ring}`}>
+                      <span>
+                        <span className="block font-heading text-lg font-semibold leading-none tracking-[-0.02em]">{a.label}</span>
+                        <span className="mt-1.5 block text-xs text-muted transition-colors group-hover:text-white/60">{count ? plural(count, "toy") : "years"}</span>
+                      </span>
+                      <span aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100">→</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className="rounded-3xl border border-ink/[0.07] p-5 sm:p-7">
+            <h3 className="text-sm font-semibold text-ink">By budget</h3>
+            <ul className="mt-4 grid gap-2.5">
+              {BUDGETS.map((b) => (
+                <li key={b.label}>
+                  <Link href={`/shop${b.q}`} className={`group flex items-center justify-between rounded-2xl bg-ink/[0.03] px-4 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white ${ring}`}>
+                    {b.label}
+                    <span aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────── 6. New arrivals ───────────── */}
+      {d.latest.length > 0 && (
+        <section aria-labelledby="new-h" className={`container-x ${gap}`}>
+          <Heading id="new-h" eyebrow="Just in" title="New arrivals" href="/shop?sort=new" />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
+            {d.latest.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Link href="/shop?sort=new" className={`rounded-full border border-ink/10 px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white ${ring}`}>See all new toys</Link>
+          </div>
+        </section>
+      )}
+
+      {/* ───────────── 7. Collections (max 2) ───────────── */}
+      {d.collections.slice(0, 2).map((c) => (
+        <section key={c.id} aria-labelledby={`col-${c.id}`} className={`container-x ${gap}`}>
+          <Heading id={`col-${c.id}`} eyebrow="Collection" title={c.name} sub={c.tagline || undefined} href={`/collections/${c.slug}`} linkLabel="Shop collection" />
+          <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+            {c.products.slice(0, 4).map((p) => <div key={p.id} className="w-[62%] shrink-0 snap-start sm:w-[36%] lg:w-auto"><ProductCard product={p} /></div>)}
+          </div>
+        </section>
+      ))}
+
+      {/* ───────────── 8. Top rated ───────────── */}
+      <ProductRail id="fav" eyebrow="Top rated" title="Parent-approved favourites" subtitle="Our highest-rated toys, based on verified purchase reviews." products={d.favourites} href="/shop?sort=rating" />
+
+      {/* ───────────── 9. Reviews ───────────── */}
+      {d.testimonials.length > 0 && (
+        <section aria-labelledby="rev-h" className={`container-x ${gap}`}>
+          <Heading id="rev-h" eyebrow="Verified buyers" title="What parents say" />
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {d.testimonials.slice(0, 3).map((r) => (
+              <li key={r.id} className="flex flex-col rounded-3xl border border-ink/[0.07] p-6">
+                <Stars value={r.rating} />
+                {r.title && <p className="mt-4 font-heading text-lg font-semibold tracking-[-0.01em] text-ink">{r.title}</p>}
+                <p className="mb-6 mt-2 line-clamp-5 text-[15px] leading-7 text-ink-soft">{r.body}</p>
+                <div className="mt-auto flex items-center gap-3 border-t border-ink/[0.07] pt-5">
+                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-white">{r.authorName.trim().charAt(0).toUpperCase()}</span>
+                  <span className="min-w-0 text-xs">
+                    <b className="block text-sm text-ink">{r.authorName}</b>
+                    <Link href={`/products/${r.product.slug}`} className="block truncate text-muted hover:text-primary">{r.product.name}</Link>
+                  </span>
+                  <span className="ml-auto shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">✓ Verified</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ───────────── 10. Guides ───────────── */}
+      {articles.length > 0 && (
+        <section aria-labelledby="learn-h" className={`container-x ${gap} mb-8`}>
+          <Heading id="learn-h" eyebrow="Learning hub" title="Guides for parents" href="/learn" linkLabel="All guides" />
+          <ul className="grid gap-4 md:grid-cols-3">
+            {articles.map((a) => (
+              <li key={a.slug}>
+                <Link href={`/learn/${a.slug}`} className={`group flex h-full flex-col rounded-3xl bg-ink/[0.03] p-6 transition-colors hover:bg-ink/[0.06] ${ring}`}>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{a.topic ?? "Guide"}</span>
+                  <span className="mt-3 block font-heading text-xl font-semibold leading-snug tracking-[-0.02em] text-ink">{a.title}</span>
+                  <span className="mt-2 line-clamp-3 block text-sm leading-6 text-ink-soft">{a.excerpt}</span>
+                  <span className="mt-auto flex items-center justify-between pt-6 text-sm text-muted">
+                    {a.minutes} min read
+                    <span aria-hidden="true" className="text-ink transition-transform group-hover:translate-x-1">→</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

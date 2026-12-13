@@ -39,7 +39,7 @@ const order = (over: Row = {}) => ({
   id: "o1", razorpayOrderId: "rzp_o1", status: "PENDING", total: 5000, stockShort: false, refundDue: false, couponId: null, razorpayPaymentId: null,
   items: [{ productId: "p1", quantity: 2 }, { productId: "p2", quantity: 1 }], ...over,
 });
-const stock = (p1 = 5, p2 = 5) => [{ id: "p1", stock: p1 }, { id: "p2", stock: p2 }];
+const stock = (p1 = 5, p2 = 5) => [{ id: "p1", stock: p1, soldCount: 0 }, { id: "p2", stock: p2, soldCount: 0 }];
 
 test("payment: PENDING -> PAID deducts stock once and counts the coupon once", async () => {
   const db = makeDb({ orders: [order({ couponId: "c1" })], products: stock(), coupons: [{ id: "c1", usedCount: 0 }] });
@@ -53,6 +53,7 @@ test("payment: PENDING -> PAID deducts stock once and counts the coupon once", a
   for (let i = 0; i < 3; i++) assert.equal((await applyPayment(db.tx, "rzp_o1", "pay_1", 5000)).outcome, "duplicate");
   assert.deepEqual([db.products.get("p1")!.stock, db.products.get("p2")!.stock], [3, 4], "no double deduction");
   assert.equal(db.coupons.get("c1")!.usedCount, 1, "no double coupon count");
+  assert.deepEqual([db.products.get("p1")!.soldCount, db.products.get("p2")!.soldCount], [2, 1], "popularity counted once");
 });
 test("payment: wrong amount is NOT confirmed and is flagged for refund", async () => {
   const db = makeDb({ orders: [order()], products: stock() });

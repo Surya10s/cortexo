@@ -7,6 +7,7 @@ import { optimizeImage } from "@/lib/image";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import ActionForm, { SubmitButton } from "@/components/admin/form";
 import { Badge, Flash, PageHeader, Pagination, btnGhost, btnPrimary, btnSmall, inputCls, tableWrap, tdCls, thCls } from "@/components/admin/ui";
+import { contentCompleteness } from "@/lib/productContent";
 import { deleteProduct, duplicateProduct, setProductFlag, updateStock } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -67,10 +68,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
       <div className={tableWrap}>
         <table className="w-full text-sm">
           <thead className="border-b bg-canvas">
-            <tr><th className={thCls}>Product</th><th className={thCls}>Price</th><th className={thCls}>Stock</th><th className={thCls}>Status</th><th className={thCls}>Actions</th></tr>
+            <tr><th className={thCls}>Product</th><th className={thCls}>Price</th><th className={thCls}>Stock</th><th className={thCls}>Learning content</th><th className={thCls}>Status</th><th className={thCls}>Actions</th></tr>
           </thead>
           <tbody className="divide-y">
-            {products.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No products found.</td></tr>}
+            {products.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted">No products found.</td></tr>}
             {products.map((p) => (
               <tr key={p.id}>
                 <td className={tdCls}>
@@ -94,6 +95,11 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                       className={`w-20 rounded-md border px-2 py-1 text-sm ${p.stock === 0 ? "border-danger/30 text-danger" : p.stock <= 5 ? "border-amber-300" : "border-line-strong"}`} />
                     <SubmitButton className={btnSmall} pendingText="Saving">Save</SubmitButton>
                   </ActionForm>
+                </td>
+                <td className={tdCls}>
+                  {(() => { const c = contentCompleteness(p); return (
+                    <span title={c.missing.length ? `Missing: ${c.missing.join(", ")}` : "Complete"} className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${c.done === c.total ? "bg-success-soft text-success" : c.done >= 5 ? "bg-warning-soft text-ink" : "bg-danger-soft text-danger"}`}>{c.done}/{c.total}</span>
+                  ); })()}
                 </td>
                 <td className={tdCls}>
                   <div className="flex flex-wrap gap-1">

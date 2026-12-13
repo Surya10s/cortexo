@@ -6,12 +6,17 @@ import GalleryInput from "./GalleryInput";
 import ActionForm, { FieldError, SubmitButton } from "./form";
 import { Card, Field } from "./ui";
 import { btnGhost, btnPrimary, inputCls } from "./styles";
+import { SKILLS } from "@/lib/taxonomy";
 
 type P = {
   id: string; name: string; slug: string; description: string; shortDescription: string | null; specs: string | null;
   brand: string | null; sku: string | null; price: number; mrp: number | null; image: string; stock: number;
   isActive: boolean; isFeatured: boolean; categoryId: string | null; images: { url: string }[];
+  ageMinMonths: number | null; ageMaxMonths: number | null; skills: string[]; benefits: string | null; howToPlay: string | null;
+  playIdeas: string | null; inTheBox: string | null; safetyInfo: string | null; materials: string | null; dimensions: string | null;
+  videoUrl: string | null; faqs: string | null; imageAlt: string | null; seoTitle: string | null; seoDescription: string | null;
 };
+const yrs = (m: number | null | undefined) => (m == null ? "" : String(Math.round((m / 12) * 100) / 100));
 
 export default function ProductForm({ product, categories }: { product?: P; categories: { id: string; name: string }[] }) {
   const galleryExtra = product ? product.images.map((i) => i.url).filter((u) => u !== product.image) : [];
@@ -30,6 +35,57 @@ export default function ProductForm({ product, categories }: { product?: P; cate
               <textarea name="description" required rows={6} maxLength={5000} defaultValue={product?.description} className={inputCls} /></Field>
             <Field label="Specifications" hint={'One "Label: value" per line, e.g. Material: Cotton'} name="specs">
               <textarea name="specs" rows={4} maxLength={2000} defaultValue={product?.specs ?? ""} className={inputCls} /></Field>
+          </div>
+        </Card>
+
+
+        <Card title="Age & skills" description="Powers Shop by age, Shop by skill, filters, search and the age badge on every card.">
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Age from (years)" hint="0.5 = 6 months, 1.5 = 18 months." name="ageFrom"><input name="ageFrom" type="number" step="0.5" min="0" max="18" defaultValue={yrs(product?.ageMinMonths)} className={inputCls} /></Field>
+              <Field label="Age to (years)" hint="Leave empty if there is no upper limit." name="ageTo"><input name="ageTo" type="number" step="0.5" min="0" max="18" defaultValue={yrs(product?.ageMaxMonths)} className={inputCls} /></Field>
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium">Skills this toy genuinely supports</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {SKILLS.map((s) => (
+                  <label key={s.slug} className="flex items-center gap-2 text-sm"><input type="checkbox" name="skills" value={s.slug} defaultChecked={product?.skills.includes(s.slug)} />{s.emoji} {s.label}</label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted">Tick only what is truly relevant. Avoid medical or guaranteed-outcome claims.</p>
+            </fieldset>
+          </div>
+        </Card>
+
+        <Card title="Learning content" description="Shown on the product page. Empty sections are hidden automatically.">
+          <div className="space-y-4">
+            <Field label="Child development benefits" hint={'One per line: "Skill: how this toy helps". e.g. Problem solving: Children test which piece fits and learn from trying again.'} name="benefits">
+              <textarea name="benefits" rows={5} maxLength={3000} defaultValue={product?.benefits ?? ""} className={inputCls} /></Field>
+            <Field label="How to play (steps)" hint="One step per line, in order." name="howToPlay">
+              <textarea name="howToPlay" rows={5} maxLength={3000} defaultValue={product?.howToPlay ?? ""} className={inputCls} /></Field>
+            <Field label="Ways to play" hint={'One per line: "Beginner: …", "Advanced: …", "With a parent: …", "Challenge: …".'} name="playIdeas">
+              <textarea name="playIdeas" rows={5} maxLength={3000} defaultValue={product?.playIdeas ?? ""} className={inputCls} /></Field>
+          </div>
+        </Card>
+
+        <Card title="Box, safety & FAQs">
+          <div className="space-y-4">
+            <Field label="What's in the box" hint="One item per line, e.g. 24 wooden blocks" name="inTheBox"><textarea name="inTheBox" rows={4} maxLength={1500} defaultValue={product?.inTheBox ?? ""} className={inputCls} /></Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Materials" name="materials"><input name="materials" maxLength={200} defaultValue={product?.materials ?? ""} placeholder="e.g. Beechwood, water-based paint" className={inputCls} /></Field>
+              <Field label="Dimensions" name="dimensions"><input name="dimensions" maxLength={200} defaultValue={product?.dimensions ?? ""} placeholder="e.g. 30 × 20 × 5 cm" className={inputCls} /></Field>
+            </div>
+            <Field label="Safety information" hint="Small parts, batteries, supervision, standards the product meets (only what is true)." name="safetyInfo"><textarea name="safetyInfo" rows={3} maxLength={1500} defaultValue={product?.safetyInfo ?? ""} className={inputCls} /></Field>
+            <Field label="Product video (optional)" hint="A YouTube link, or an https .mp4/.webm file." name="videoUrl"><input name="videoUrl" maxLength={300} defaultValue={product?.videoUrl ?? ""} placeholder="https://www.youtube.com/watch?v=…" className={inputCls} /></Field>
+            <Field label="FAQs" hint={'One per line: "Question | Answer". These also appear in Google as rich results.'} name="faqs"><textarea name="faqs" rows={5} maxLength={4000} defaultValue={product?.faqs ?? ""} className={inputCls} /></Field>
+          </div>
+        </Card>
+
+        <Card title="Search & SEO" description="Leave empty to generate sensible defaults from the name and description.">
+          <div className="space-y-4">
+            <Field label="SEO title" hint="Up to 70 characters. Shown as the blue link in Google." name="seoTitle"><input name="seoTitle" maxLength={70} defaultValue={product?.seoTitle ?? ""} className={inputCls} /></Field>
+            <Field label="Meta description" hint="Up to 170 characters. A clear, honest summary that makes a parent want to click." name="seoDescription"><textarea name="seoDescription" rows={2} maxLength={170} defaultValue={product?.seoDescription ?? ""} className={inputCls} /></Field>
+            <Field label="Main image alt text" hint="Describe the photo for screen readers and image search, e.g. “Child stacking colourful wooden rings on a pole”." name="imageAlt"><input name="imageAlt" maxLength={160} defaultValue={product?.imageAlt ?? ""} className={inputCls} /></Field>
           </div>
         </Card>
 

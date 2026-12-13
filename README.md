@@ -8,9 +8,26 @@ npm install
 copy .env.example .env      # then fill in every value (see the comments inside)
 npx prisma generate
 npx prisma migrate deploy   # or: npx prisma migrate dev
-npx prisma db seed          # optional sample data
+npx prisma db seed          # SAFE: adds missing categories, 7 starter guides and the WELCOME10 coupon. Never overwrites or adds products.
 npm run dev
 ```
+
+> **Upgrading an existing store?** Run `npx prisma migrate deploy` once. The new migration (`20261211000000_learning_catalog`) only *adds* columns and tables, and back-fills each product's `soldCount` from your paid orders. Nothing is deleted.
+
+## Educational-toy storefront: how it fits together
+| What | Where |
+|---|---|
+| Age bands & skills (copy, URLs, filters) | `lib/taxonomy.ts` (edit the wording here) |
+| Per-product learning content (benefits, how to play, safety, FAQs, SEO, video) | Admin > Products > edit. Empty sections are hidden on the storefront. The product list shows a content-completeness badge (x/9). |
+| Curated collections / gift guides | Admin > Collections (tick "Show on homepage" for up to 4) |
+| Learning hub articles | Admin > Learning hub (link to products by age, skill or specific slugs) |
+| Search, filters, sorting | `lib/search.ts`, `lib/listingParams.ts`, `components/ProductListing.tsx` |
+| SEO (metadata policy, JSON-LD) | `lib/seo.ts` (filtered/sorted/search URLs are `noindex` with a clean canonical) |
+| Wishlist / recently viewed | Browser-only (`localStorage`), no login needed |
+
+Optional env: `NEXT_PUBLIC_RETURN_DAYS=7` adds a `MerchantReturnPolicy` to product structured data. Set it **only** to your real return window.
+
+Local demo toys (never run on production): `ALLOW_DEMO_DATA=yes npm run db:seed:demo`.
 
 ## Theme
 Colors live in `theme/theme.config.ts`, fonts in `lib/fonts.tsx`. See `THEME.md`. `npm run check:theme` blocks hard-coded colors.
@@ -23,7 +40,7 @@ app/
   (shop)/               the storefront (announcement bar, navbar, footer, cart)
   admin/                the admin area, with its own sidebar layout
     login/              sign-in page
-    (panel)/            dashboard, orders, products, categories, reviews, coupons
+    (panel)/            dashboard, orders, products, categories, collections, learning hub, customers, reviews, coupons
     actions.ts          every admin server action (create / update / delete)
   api/                  checkout, payment verify, webhook, coupon check, image upload, cron
 theme/theme.config.ts   THE place to change colors / brand

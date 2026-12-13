@@ -34,10 +34,12 @@ export const discountPercent = (price: number, mrp?: number | null) =>
   mrp && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
 export const SORTS = {
+  popular: "Most popular",
   new: "Newest",
+  bestselling: "Best selling",
+  rating: "Top rated",
   price_asc: "Price: low to high",
   price_desc: "Price: high to low",
-  rating: "Top rated",
 } as const;
 export type SortKey = keyof typeof SORTS;
 
