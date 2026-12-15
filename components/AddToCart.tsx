@@ -8,7 +8,7 @@ import { MAX_QTY_PER_ITEM } from "@/lib/constants";
 
 const PAY_LOGOS = [
   { src: "/payment/gpay.png", alt: "Google Pay" },
-  { src: "/payment/Phonepe.png", alt: "PhonePe" },
+  { src: "/payment/PhonePe.png", alt: "PhonePe" },
   { src: "/payment/Paytm.png", alt: "Paytm" },
 ];
 
