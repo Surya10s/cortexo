@@ -14,8 +14,8 @@ import {
 
 const PAY_LOGOS = [
   { src: "/payment/gpay.png", alt: "Google Pay" },
-  { src: "/payment/phonepe.png", alt: "PhonePe" },
-  { src: "/payment/paytm.png", alt: "Paytm" },
+  { src: "/payment/Phonepe.png", alt: "PhonePe" },
+  { src: "/payment/Paytm.png", alt: "Paytm" },
 ];
 
 export default function CartPage() {
