@@ -1,3 +1,23 @@
+## 2026-12-16: faster pages
+
+- Storefront cache lifetime 60 s → 1 hour (`lib/data.ts` and the `revalidate` of 9 pages). Changes still show at once, because every
+  admin edit, payment and review already refreshes the cache; the timer is only a safety net. Pages are rebuilt from the database
+  far less often, so more visits are served straight from the cache.
+
+## 2026-12-15 (4): logo everywhere
+
+- `scripts/build-logo.py` builds every logo file from the Fredoka font, matching the header wordmark exactly.
+- New browser-tab icon (`app/icon.svg`, `app/favicon.ico`), iPhone icon (`app/apple-icon.png`), link-preview image
+  (`app/opengraph-image.png`), and `public/brand/` (logo.svg, logo-light.svg, logo.png, mark.svg, mark.png).
+- Emails show the logo at the top (white header); the Razorpay payment window shows the "L." mark.
+- Fixed: link previews and search-engine data pointed at `/logo.png`, which did not exist.
+
+## 2026-12-15 (3): starter products
+
+- `scripts/starter-products-data.ts` + `scripts/starter-products.ts` (`npm run db:starter`): your first 6 products with full learning
+  content, added as hidden drafts (stock 0, placeholder photo `public/products/coming-soon.png`). Never overwrites a product that exists.
+- `tests/starter-products.test.ts` checks every product's data (skills, ages, FAQs, SEO lengths, price below MRP).
+
 ## 2026-12-15 (2): refunds from the admin, scheduled jobs, launch checklist
 
 - **Refunds** (order page → Refund panel): refund any amount up to what is left, several partial refunds allowed, a reason is saved,

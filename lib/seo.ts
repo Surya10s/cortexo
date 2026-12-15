@@ -41,7 +41,7 @@ export const sortLabel = (k: string) => (SORTS as Record<string, string>)[k];
 // ---------------------------------------------------------------- JSON-LD builders
 export const organizationLd = () => ({
   "@context": "https://schema.org", "@type": "Organization", name: brand.name, url: siteUrl(),
-  logo: absoluteUrl("/logo.png"),
+  logo: absoluteUrl("/brand/mark.png"),
   ...(process.env.NEXT_PUBLIC_SUPPORT_EMAIL ? { email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL } : {}),
 });
 
@@ -69,7 +69,7 @@ export const articleLd = (a: { title: string; description: string; path: string;
   "@context": "https://schema.org", "@type": "Article", headline: a.title.slice(0, 110), description: a.description,
   mainEntityOfPage: absoluteUrl(a.path), datePublished: a.published, dateModified: a.modified,
   ...(a.image ? { image: [absoluteUrl(a.image)] } : {}),
-  author: { "@type": "Organization", name: brand.name }, publisher: { "@type": "Organization", name: brand.name, logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png") } },
+  author: { "@type": "Organization", name: brand.name }, publisher: { "@type": "Organization", name: brand.name, logo: { "@type": "ImageObject", url: absoluteUrl("/brand/mark.png") } },
 });
 
 type PLd = {

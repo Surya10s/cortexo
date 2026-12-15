@@ -23,7 +23,7 @@ import { ageLabel, skillBySlug } from "@/lib/taxonomy";
 import { parseFaqs, parseLabelled, parseList, parseSpecs, parseSteps, parseVideo } from "@/lib/productContent";
 import { clip, faqLd, ogImage, productLd } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 export async function generateStaticParams() {
   return [];
 }

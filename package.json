@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "check:theme": "node scripts/check-theme.mjs",
-    "db:seed:demo": "tsx scripts/dev-demo-data.ts"
+    "db:seed:demo": "tsx scripts/dev-demo-data.ts",
+    "db:starter": "tsx scripts/starter-products.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

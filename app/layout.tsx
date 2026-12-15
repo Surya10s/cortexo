@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: { default: brand.name, template: `%s | ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
-  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", images: [{ url: "/logo.png", width: 1024, height: 1024 }] },
+  // Preview image comes from app/opengraph-image.png and icons from app/icon.svg / apple-icon.png (scripts/build-logo.py).
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN" },
   twitter: { card: "summary_large_image" },
 };
 

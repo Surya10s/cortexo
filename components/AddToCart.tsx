@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { MAX_QTY_PER_ITEM } from "@/lib/constants";
 
+const PAY_LOGOS = [
+  { src: "/payment/gpay.png", alt: "Google Pay" },
+  { src: "/payment/phonepe.png", alt: "PhonePe" },
+  { src: "/payment/paytm.png", alt: "Paytm" },
+];
+
 export default function AddToCart({
   productId,
   stock,
@@ -25,7 +31,7 @@ export default function AddToCart({
     return (
       <button
         disabled
-        className="w-full cursor-not-allowed rounded-full bg-line px-6 py-3.5 font-medium text-muted"
+        className="w-full cursor-not-allowed bg-neutral-200 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-neutral-500"
       >
         Out of stock
       </button>
@@ -33,37 +39,40 @@ export default function AddToCart({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="flex items-center gap-2 text-sm font-medium text-ink-soft">
-        <span>Qty</span>
+    <div className="flex w-full flex-col gap-2.5">
+      {/* Row 1: Qty + Add to cart */}
+      <div className="flex items-stretch gap-2.5">
+        <label className="flex rounded-lg shrink-0 items-center gap-1.5 border border-neutral-900 px-3 text-xs font-medium text-neutral-900">
+          <span className="uppercase tracking-wide">Qty</span>
+          <select
+            value={qty}
+            onChange={(e) => {
+              setQty(Number(e.target.value));
+              setAdded(false);
+            }}
+            className="bg-transparent py-2.5 text-sm outline-none"
+          >
+            {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <select
-          value={qty}
-          onChange={(e) => {
-            setQty(Number(e.target.value));
-            setAdded(false);
+        <button
+          type="button"
+          onClick={() => {
+            add(productId, qty);
+            setAdded(true);
           }}
-          className="rounded-full border border-line-strong bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="min-w-0 rounded-lg flex-1 border border-neutral-900 bg-white px-5 py-3 text-sm font-semibold uppercase tracking-wide text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
         >
-          {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+          Add to cart
+        </button>
+      </div>
 
-      <button
-        onClick={() => {
-          add(productId, qty);
-          setAdded(true);
-        }}
-        className="min-w-[8rem] flex-1 rounded-full border-2 border-primary bg-surface px-6 py-3.5 text-[15px] font-semibold text-primary transition-colors duration-200 hover:bg-primary hover:text-on-primary active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-      >
-        Add to cart
-      </button>
-
-      {/* Buy now: puts this item in the cart and opens checkout so the customer can confirm their address. */}
+      {/* Row 2: Buy now bar */}
       <button
         type="button"
         disabled={going}
@@ -72,16 +81,52 @@ export default function AddToCart({
           buyNow(productId, qty);
           router.push("/checkout");
         }}
-        className="flex min-w-[10rem] flex-[1.4] items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-[15px] font-semibold text-on-primary shadow-candy transition-colors duration-200 hover:bg-primary-dark active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+        className="group relative flex min-h-[58px] w-full items-center justify-center rounded-lg bg-[#1f1e22] px-5 py-3 text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-70"
       >
-        {going ? "Opening checkout..." : "Buy now"}
+        <span className="flex items-center justify-center gap-4">
+          <span className="whitespace-nowrap text-base font-semibold uppercase tracking-wide">
+            {going ? "Opening…" : "Buy now"}
+          </span>
+
+          <span className="flex shrink-0 -space-x-1.5">
+            {PAY_LOGOS.map((l) => (
+              <span
+                key={l.alt}
+                className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-[#1f1e22] bg-white"
+              >
+                <img
+                  src={l.src}
+                  alt={l.alt}
+                  className="h-4 w-4 object-contain"
+                />
+              </span>
+            ))}
+          </span>
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+
+        <span className="absolute bottom-1 right-3 text-[9px] leading-none text-white/60">
+          Secure UPI checkout
+        </span>
       </button>
 
       {added && (
         <Link
           href="/cart"
-          className="w-full text-center text-sm font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary sm:w-auto"
           role="status"
+          className="text-center text-sm font-semibold text-neutral-900 underline underline-offset-4"
         >
           Added successfully – View cart
         </Link>

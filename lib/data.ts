@@ -14,7 +14,8 @@ import { buildOrderBy, buildWhere, matchTaxonomy, type ListingFilters } from "./
  * unstable_cache stores JSON, so nothing returned here may contain a Date: queries select plain fields only and
  * dates are converted to ISO strings explicitly.
  */
-const SECONDS = 60;
+// Safety net only: every change (admin edit, payment, review) refreshes the cache at once via revalidateCatalog().
+const SECONDS = 3600;
 /**
  * React cache() on top: Navbar, Footer and the page all ask for categories / counts / articles in the same render.
  * unstable_cache alone does not share an in-flight miss, so a cold cache ran each query 2-3 times at once.

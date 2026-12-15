@@ -64,7 +64,8 @@ test("review email links to /r/ and names the product, or 'first and N more'", (
 test("customer-controlled text is escaped in HTML and cannot break the subject line", () => {
   const evil = { ...base, customerName: "<script>alert(1)</script> Bob", addressLine1: `"><img src=x onerror=alert(1)>`, items: [{ name: "<b>Diya</b> & co", price: 100, quantity: 1 }] };
   const m = buildEmail("ORDER_CONFIRMED", evil, env);
-  assert.doesNotMatch(m.html, /<script>|<img |<b>Diya/);
+  assert.doesNotMatch(m.html, /<script>|<img src=x|<b>Diya/);
+  assert.equal((m.html.match(/<img /g) ?? []).length, 1, "only the shop logo is an image");
   assert.match(m.html, /&lt;b&gt;Diya&lt;\/b&gt; &amp; co/);
   const s = buildEmail("ORDER_CONFIRMED", { ...base, customerName: "Eve\r\nBcc: x@y.com" }, env);
   assert.doesNotMatch(s.subject, /[\r\n]/);

@@ -5,7 +5,7 @@ import { getCategory } from "@/lib/data";
 import { clip, listingSeo, ogImage, type ListingQuery } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<ListingQuery> };
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const c = await getCategory((await params).slug);

@@ -5,7 +5,7 @@ import { getCollections } from "@/lib/data";
 import { optimizeImage } from "@/lib/image";
 import { toneBg } from "@/lib/tone";
 
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 export const metadata: Metadata = {
   title: "Collections & gift guides",
   description: "Curated educational toy collections and gift ideas, hand-picked by theme, age and skill.",

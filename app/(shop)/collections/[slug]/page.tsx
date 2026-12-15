@@ -8,7 +8,7 @@ import { getCollection, getCollections } from "@/lib/data";
 import { clip, itemListLd, ogImage } from "@/lib/seo";
 import { optimizeImage } from "@/lib/image";
 
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 export async function generateStaticParams() {
   return []; // pages are built on first request, then cached and refreshed every 60s
 }

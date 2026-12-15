@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,6 +11,12 @@ import {
   calcShipping,
   formatINR,
 } from "@/lib/constants";
+
+const PAY_LOGOS = [
+  { src: "/payment/gpay.png", alt: "Google Pay" },
+  { src: "/payment/phonepe.png", alt: "PhonePe" },
+  { src: "/payment/paytm.png", alt: "Paytm" },
+];
 
 export default function CartPage() {
   const { items, ready, setQty, remove } = useCart();
@@ -38,9 +43,7 @@ export default function CartPage() {
     })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { products: CartProduct[] }) => {
-        const map = Object.fromEntries(
-          d.products.map((p) => [p.id, p])
-        );
+        const map = Object.fromEntries(d.products.map((p) => [p.id, p]));
 
         setProducts(map);
         setError("");
@@ -53,7 +56,6 @@ export default function CartPage() {
         // Ensure quantities never exceed available stock.
         items.forEach((i) => {
           const p = map[i.productId];
-
           if (p && p.stock >= 1 && i.quantity > p.stock) {
             setQty(i.productId, p.stock);
           }
@@ -83,8 +85,21 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-primary-tint bg-surface px-6 py-16 text-center">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-3xl">
-          🛍️
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-primary">
+          {/* Bag icon */}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6"
+            aria-hidden
+          >
+            <path d="M6 7h12l-1 13H7L6 7z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
         </div>
 
         <h2 className="text-xl font-semibold text-ink">
@@ -98,7 +113,7 @@ export default function CartPage() {
 
         <Link
           href="/"
-          className="mt-6 inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="mt-6 inline-flex items-center justify-center bg-[#1f1e22] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
         >
           Continue shopping
         </Link>
@@ -114,9 +129,7 @@ export default function CartPage() {
   );
 
   const shipping = calcShipping(subtotal);
-  const outOfStock = lines.some(
-    (i) => products[i.productId].stock < 1
-  );
+  const outOfStock = lines.some((i) => products[i.productId].stock < 1);
 
   return (
     <div className="grid gap-8 md:grid-cols-3">
@@ -152,9 +165,7 @@ export default function CartPage() {
 
       {/* Order summary */}
       <aside className="h-fit rounded-xl border border-line bg-surface p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-ink">
-          Order summary
-        </h2>
+        <h2 className="text-lg font-semibold text-ink">Order summary</h2>
 
         <p className="mt-1 text-xs text-muted">
           A little joy, a lot of learning.
@@ -178,7 +189,7 @@ export default function CartPage() {
         {shipping === 0 && (
           <div className="mt-4 rounded-lg bg-primary-soft p-3">
             <p className="text-xs font-medium text-primary">
-              🎉 Congratulations! You've unlocked free shipping.
+              Congratulations! You've unlocked free shipping.
             </p>
           </div>
         )}
@@ -186,9 +197,7 @@ export default function CartPage() {
         <dl className="mt-5 space-y-3 text-sm">
           <div className="flex justify-between text-ink-soft">
             <dt>Subtotal</dt>
-            <dd className="font-medium text-ink">
-              {formatINR(subtotal)}
-            </dd>
+            <dd className="font-medium text-ink">{formatINR(subtotal)}</dd>
           </div>
 
           <div className="flex justify-between text-ink-soft">
@@ -223,20 +232,69 @@ export default function CartPage() {
           </p>
         )}
 
-        <Link
-          href="/checkout"
-          aria-disabled={outOfStock}
-          className={`mt-5 flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
-            outOfStock
-              ? "pointer-events-none bg-subtle"
-              : "bg-primary hover:bg-primary-dark active:scale-[0.98]"
+        {/* Checkout bar – same style as Buy now */}
+      <Link
+  href="/checkout"
+  aria-disabled={outOfStock}
+  tabIndex={outOfStock ? -1 : undefined}
+  className={`group relative mt-5 flex min-h-[52px] w-full items-center justify-center rounded-lg px-4 py-3 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 ${
+    outOfStock
+      ? "pointer-events-none bg-neutral-400"
+      : "bg-[#1f1e22] hover:bg-black"
+  }`}
+>
+  <span className="flex items-center justify-center gap-3">
+    <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
+      Checkout
+    </span>
+
+    <span className="flex shrink-0 -space-x-1.5">
+      {PAY_LOGOS.map((l) => (
+        <span
+          key={l.alt}
+          className={`flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border bg-white ${
+            outOfStock ? "border-neutral-400" : "border-[#1f1e22]"
           }`}
         >
-          Proceed to checkout →
-        </Link>
+          <img
+            src={l.src}
+            alt={l.alt}
+            className="h-4 w-4 object-contain"
+          />
+        </span>
+      ))}
+    </span>
 
-        <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-          <span>🔒</span>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+      aria-hidden
+    >
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  </span>
+</Link>
+
+        <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted">
+          {/* Lock icon */}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-3.5 w-3.5"
+            aria-hidden
+          >
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
           <span>Safe and secure checkout</span>
         </div>
 

@@ -4,7 +4,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { getArticles } from "@/lib/data";
 import { optimizeImage } from "@/lib/image";
 
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 export const metadata: Metadata = {
   title: "Learning hub: guides to educational toys & child development",
   description: "Practical, honest guides for parents: choosing age-appropriate educational toys, Montessori and STEM toys, and easy indoor learning activities.",

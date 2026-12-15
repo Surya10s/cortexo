@@ -6,7 +6,7 @@ import { getTaxonomyCounts } from "@/lib/data";
 import { clip, listingSeo, type ListingQuery } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<ListingQuery> };
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 export const generateStaticParams = () => SKILLS.map((s) => ({ slug: s.slug }));
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {

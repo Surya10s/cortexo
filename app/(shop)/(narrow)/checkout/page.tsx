@@ -24,7 +24,11 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     </label>
   );
 }
-
+const PAY_LOGOS = [
+  { src: "/payment/gpay.png", alt: "Google Pay" },
+  { src: "/payment/phonepe.png", alt: "PhonePe" },
+  { src: "/payment/paytm.png", alt: "Paytm" },
+];
 const input =
   "w-full rounded-xl border border-line-strong bg-surface px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary";
 
@@ -138,12 +142,42 @@ function PayNowButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center justify-between rounded-2xl bg-ink px-5 py-4 text-left text-white transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="group relative flex min-h-[58px] w-full items-center justify-center rounded-lg bg-[#1f1e22] px-4 py-3 text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-400"
     >
-      <span className="text-lg font-semibold">{busy ? "Opening payment..." : "Pay now"}</span>
-      <span className="flex items-center gap-1 text-lg font-semibold tabular-nums">
-        {amount}
-        <ChevronRight className="h-5 w-5" />
+      <span className="flex w-full items-center justify-between gap-3">
+        {/* Left: label + logos */}
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
+            {busy ? "Opening payment…" : "Pay now"}
+          </span>
+
+          {!busy && (
+            <span className="flex shrink-0 -space-x-1.5">
+              {PAY_LOGOS.map((l) => (
+                <span
+                  key={l.alt}
+                  className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-[#1f1e22] bg-white group-disabled:border-neutral-400"
+                >
+                  <img
+                    src={l.src}
+                    alt={l.alt}
+                    className="h-4 w-4 object-contain"
+                  />
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
+
+        {/* Right: amount + chevron */}
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
+          {amount}
+          <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </span>
+
+      <span className="absolute bottom-1 right-3 text-[9px] leading-none text-white/60">
+        Secure UPI checkout
       </span>
     </button>
   );
@@ -245,7 +279,7 @@ export default function CheckoutPage() {
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { offers?: Offer[] } | null) => { if (d) setOffers(d.offers ?? []); })
-        .catch(() => {});
+        .catch(() => { });
     }, 350);
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [ready, loading, cartKey, emailW, phoneW]);
@@ -265,7 +299,7 @@ export default function CheckoutPage() {
         if (!cur.state || cur.state === autoFill.current.state) setValue("state", d.state, { shouldValidate: true });
         autoFill.current = { pin, city: d.city, state: d.state };
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => ctrl.abort();
   }, [pinW, getValues, setValue]);
 
@@ -328,6 +362,7 @@ export default function CheckoutPage() {
         currency: data.currency,
         order_id: data.razorpayOrderId,
         name: STORE_NAME,
+        image: `${window.location.origin}/brand/mark.png`, // square logo in the payment window
         description: `Order ${data.orderId}`,
         prefill: {
           name: customer.customerName,

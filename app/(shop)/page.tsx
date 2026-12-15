@@ -12,7 +12,7 @@ import ProductCard from "@/components/ProductCard";
 import Stars from "@/components/Stars";
 import { ReturnIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
 
-export const revalidate = 60;
+export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 
 export const metadata: Metadata = {
   title: { absolute: `${brand.name}: Educational toys, Montessori & STEM learning toys for kids` },
