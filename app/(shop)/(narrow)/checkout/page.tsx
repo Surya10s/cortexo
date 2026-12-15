@@ -26,7 +26,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 }
 const PAY_LOGOS = [
   { src: "/payment/gpay.png", alt: "Google Pay" },
-  { src: "/payment/PhonePe.ng", alt: "PhonePe" },
+  { src: "/payment/PhonePe.png", alt: "PhonePe" },
   { src: "/payment/Paytm.png", alt: "Paytm" },
 ];
 const input =

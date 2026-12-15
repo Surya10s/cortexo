@@ -113,7 +113,7 @@ export default function CartPage() {
 
         <Link
           href="/"
-          className="mt-6 inline-flex items-center justify-center bg-[#1f1e22] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+          className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#1f1e22] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
         >
           Continue shopping
         </Link>
