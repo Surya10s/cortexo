@@ -6,6 +6,7 @@ import ConfirmButton from "@/components/admin/ConfirmButton";
 import ActionForm, { SubmitButton } from "@/components/admin/form";
 import { Badge, Flash, PageHeader, btnPrimary, btnSmall, tableWrap, tdCls, thCls } from "@/components/admin/ui";
 import { deleteCoupon, setCouponActive } from "../../actions";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Coupons" };
@@ -28,7 +29,7 @@ export default async function AdminCoupons({ searchParams }: { searchParams: Pro
               const expired = !!c.expiresAt && c.expiresAt < now;
               const used = c.usageLimit !== null && c.usedCount >= c.usageLimit;
               return (
-                <tr key={c.id}>
+                <ClickableRow key={c.id} href={`/admin/coupons/${c.id}`}>
                   <td className={`${tdCls} font-mono font-semibold`}><Link href={`/admin/coupons/${c.id}`} className="hover:underline">{c.code}</Link></td>
                   <td className={tdCls}>{c.type === "PERCENT" ? `${c.value}%${c.maxDiscount ? ` (max ${formatINR(c.maxDiscount)})` : ""}` : formatINR(c.value)}</td>
                   <td className={tdCls}>{c.minSubtotal ? formatINR(c.minSubtotal) : "-"}</td>
@@ -42,7 +43,7 @@ export default async function AdminCoupons({ searchParams }: { searchParams: Pro
                       <ActionForm action={deleteCoupon}><input type="hidden" name="id" value={c.id} /><ConfirmButton title="Delete coupon?" message={`Delete coupon ${c.code}? Past orders keep the code as text.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
                     </div>
                   </td>
-                </tr>
+                </ClickableRow>
               );
             })}
           </tbody>

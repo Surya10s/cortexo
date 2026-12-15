@@ -226,3 +226,12 @@ test("shipped and review emails are allowed for SHIPPED and DELIVERED orders", a
     assert.equal(await dispatchOne(makeStore(rows, { o1: { ...order, status } }), "n1", async () => ok, NOW, env), "sent", `${type}/${status}`);
   }
 });
+
+test("site URL falls back to Vercel's production domain, and localhost is detected", async () => {
+  const { siteUrl, isLocalSiteUrl } = await import("../lib/emailTemplates");
+  assert.equal(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "shop.example.com" }), "https://shop.example.com");
+  assert.equal(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://a.in/", VERCEL_PROJECT_PRODUCTION_URL: "b.in" }), "https://a.in");
+  assert.equal(isLocalSiteUrl("http://localhost:3000"), true);
+  assert.equal(isLocalSiteUrl("http://127.0.0.1:3000"), true);
+  assert.equal(isLocalSiteUrl("https://littleleap.in"), false);
+});

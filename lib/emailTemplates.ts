@@ -21,8 +21,24 @@ const oneLine = (s: string) => s.replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " 
 
 const firstName = (name: string) => oneLine(name.trim().split(/\s+/)[0] ?? "") || "there";
 
+/**
+ * Public site address used in every email link. Order: NEXT_PUBLIC_SITE_URL, SITE_URL, Vercel's production domain,
+ * and only then localhost (local development). Read at send time, so changing the env var fixes queued emails too.
+ */
 export function siteUrl(env: Env = process.env) {
-  return (env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const vercel = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const raw = env.NEXT_PUBLIC_SITE_URL?.trim() || env.SITE_URL?.trim() || (vercel ? `https://${vercel}` : "") || "http://localhost:3000";
+  return raw.replace(/\/+$/, "");
+}
+
+/** True when links would point at this computer instead of the live shop (never acceptable in production emails). */
+export function isLocalSiteUrl(url: string) {
+  try {
+    const h = new URL(url).hostname;
+    return h === "localhost" || h === "0.0.0.0" || h === "::1" || h === "[::1]" || h.startsWith("127.") || h.endsWith(".local");
+  } catch {
+    return true;
+  }
 }
 
 const storeName = (env: Env) => oneLine(env.NEXT_PUBLIC_STORE_NAME || "Shop");

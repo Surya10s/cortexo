@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PAID_STATUSES, formatINR } from "@/lib/constants";
 import { PageHeader, tableWrap, tdCls, thCls } from "@/components/admin/ui";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Customers" };
@@ -28,11 +29,11 @@ export default async function AdminCustomers() {
           <tbody className="divide-y">
             {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No customers yet.</td></tr>}
             {rows.map((c) => (
-              <tr key={c.email}>
+              <ClickableRow key={c.email} href={`/admin/orders?q=${encodeURIComponent(c.email)}`}>
                 <td className={tdCls}><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.email} · {c.phone}</p></td>
                 <td className={tdCls}>{c.orders}</td><td className={tdCls}>{c.paidOrders}</td><td className={tdCls}>{formatINR(c.spent)}</td>
                 <td className={tdCls}>{c.last.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })}</td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>

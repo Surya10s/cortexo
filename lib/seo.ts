@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { brand } from "@/theme/theme.config";
 import { SORTS } from "./constants";
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+export const siteUrl = () =>
+  (process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "http://localhost:3000").replace(/\/+$/, "");
 export const absoluteUrl = (pathOrUrl: string) => (/^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : `${siteUrl()}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`);
 
 /** Trim to a search-snippet length at a word boundary. */

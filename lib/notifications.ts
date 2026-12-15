@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { logError, logWarn } from "./logger";
 import { getEmailConfig, isValidEmail, sendEmail } from "./email";
 import { dispatchOne, type DispatchOutcome, type OutboxStore } from "./notificationLogic";
+import { isLocalSiteUrl, siteUrl } from "./emailTemplates";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -69,6 +70,12 @@ export async function enqueue(orderId: string, type: NotificationType): Promise<
 export async function dispatch(id: string): Promise<DispatchOutcome> {
   const cfg = getEmailConfig();
   if (!cfg) { logWarn("notify.not_configured"); return "skipped"; }
+  // Never email customers a link to localhost. The email stays queued and goes out (with the right link) from the
+  // next cron run after NEXT_PUBLIC_SITE_URL is set to the live https:// domain.
+  if (process.env.NODE_ENV === "production" && isLocalSiteUrl(siteUrl())) {
+    logError("notify.site_url_missing", new Error(`Email links would point to ${siteUrl()}; set NEXT_PUBLIC_SITE_URL to your live domain`));
+    return "skipped";
+  }
   return dispatchOne(store, id, (to, m) => sendEmail(to, m, cfg));
 }
 

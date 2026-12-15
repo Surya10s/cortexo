@@ -1,3 +1,15 @@
+## 2026-12-15: navbar, loading states, admin rows, review email links
+
+- Navbar (`components/HeaderClient.tsx`): fixed header height (the 72→64px shrink moved the page and made it flicker near the top),
+  two scroll thresholds, menu now starts under the header (it was hidden behind it below the announcement bar), `scrollbar-gutter: stable`
+  so opening the menu no longer shifts the page sideways.
+- Loading: skeletons for shop/listing pages, product page, articles, utility pages and the review form; admin gets the top progress bar,
+  a spinner on the clicked sidebar item, and a table-shaped skeleton.
+- Admin: whole rows open the item (`components/admin/ClickableRow.tsx`) in orders, products, categories, collections, articles, coupons,
+  customers (→ their orders) and the dashboard lists. Buttons/inputs inside rows still work; Ctrl/⌘-click opens a new tab.
+- Emails: site URL falls back to Vercel's production domain; in production an email whose links would point to localhost is held in
+  the queue (log `notify.site_url_missing`) and sent by the next cron run once `NEXT_PUBLIC_SITE_URL` is set.
+
 ## 2026-12-14: P2024 connection-pool timeouts (build + homepage)
 
 - `lib/dbUrl.ts` + `lib/prisma.ts`: pool normalised at startup: `connection_limit` raised to ≥5 (was 1 from the env URL),

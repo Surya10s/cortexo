@@ -75,8 +75,8 @@ export default async function Dashboard() {
           {recent.length === 0 ? <p className="text-sm text-muted">No orders yet.</p> : (
             <ul className="divide-y text-sm">
               {recent.map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <Link href={`/admin/orders/${o.id}`} className="min-w-0 truncate font-medium hover:underline">#{o.orderNumber} {o.customerName}</Link>
+                <li key={o.id} className="relative -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-canvas">
+                  <Link href={`/admin/orders/${o.id}`} className="min-w-0 truncate font-medium after:absolute after:inset-0 after:content-['']">#{o.orderNumber} {o.customerName}</Link>
                   <span className="flex shrink-0 items-center gap-2"><span className="text-ink-soft">{formatINR(o.total)}</span><OrderStatusBadge status={o.status} /></span>
                 </li>
               ))}
@@ -87,8 +87,8 @@ export default async function Dashboard() {
           {lowStock.length === 0 ? <p className="text-sm text-muted">Nothing running low.</p> : (
             <ul className="divide-y text-sm">
               {lowStock.map((p) => (
-                <li key={p.id} className="flex justify-between gap-3 py-2.5">
-                  <Link href={`/admin/products/${p.id}`} className="min-w-0 truncate font-medium hover:underline">{p.name}</Link>
+                <li key={p.id} className="relative -mx-2 flex justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-canvas">
+                  <Link href={`/admin/products/${p.id}`} className="min-w-0 truncate font-medium after:absolute after:inset-0 after:content-['']">{p.name}</Link>
                   <span className="shrink-0 text-amber-700">{p.stock} left</span>
                 </li>
               ))}

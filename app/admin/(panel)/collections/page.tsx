@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Badge, Flash, PageHeader, btnPrimary, btnSmall, tableWrap, tdCls, thCls } from "@/components/admin/ui";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Collections" };
@@ -20,13 +21,13 @@ export default async function AdminCollections({ searchParams }: { searchParams:
           <tbody className="divide-y">
             {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No collections yet.</td></tr>}
             {rows.map((c) => (
-              <tr key={c.id}>
+              <ClickableRow key={c.id} href={`/admin/collections/${c.id}`}>
                 <td className={tdCls}><Link href={`/admin/collections/${c.id}`} className="font-medium hover:underline">{c.name}</Link><p className="text-xs text-muted">/collections/{c.slug}</p></td>
                 <td className={tdCls}>{c._count.products}</td>
                 <td className={tdCls}>{c.showOnHome ? <Badge tone="green">On homepage</Badge> : "—"}</td>
                 <td className={tdCls}><Badge tone={c.isActive ? "green" : "gray"}>{c.isActive ? "Active" : "Hidden"}</Badge></td>
                 <td className={tdCls}><Link href={`/admin/collections/${c.id}`} className={btnSmall}>Edit</Link></td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>

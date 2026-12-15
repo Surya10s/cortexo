@@ -9,6 +9,7 @@ import ActionForm, { SubmitButton } from "@/components/admin/form";
 import { Badge, Flash, PageHeader, Pagination, btnGhost, btnPrimary, btnSmall, inputCls, tableWrap, tdCls, thCls } from "@/components/admin/ui";
 import { contentCompleteness } from "@/lib/productContent";
 import { deleteProduct, duplicateProduct, setProductFlag, updateStock } from "../../actions";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Products" };
@@ -73,7 +74,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
           <tbody className="divide-y">
             {products.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted">No products found.</td></tr>}
             {products.map((p) => (
-              <tr key={p.id}>
+              <ClickableRow key={p.id} href={`/admin/products/${p.id}`}>
                 <td className={tdCls}>
                   <div className="flex items-center gap-3">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
@@ -116,7 +117,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                     <ActionForm action={deleteProduct}><input type="hidden" name="id" value={p.id} /><ConfirmButton title="Delete product?" message={`Delete "${p.name}" and its images? This cannot be undone.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
                   </div>
                 </td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>

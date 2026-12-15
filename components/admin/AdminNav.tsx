@@ -18,8 +18,15 @@ const NAV = [
 export default function AdminNav({ footer }: { footer: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // The link you just clicked shows a spinner until its page arrives.
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); setPendingHref(null); }, [pathname]);
+  useEffect(() => {
+    if (!pendingHref) return;
+    const t = setTimeout(() => setPendingHref(null), 15000);
+    return () => clearTimeout(t);
+  }, [pendingHref]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -55,11 +62,14 @@ export default function AdminNav({ footer }: { footer: React.ReactNode }) {
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {NAV.map((n) => {
             const active = isActive(n.href, n.exact);
+            const loading = pendingHref === n.href && !active;
             return (
-              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} aria-busy={loading || undefined}
+                onClick={(e) => { if (!active && !e.metaKey && !e.ctrlKey && !e.shiftKey) setPendingHref(n.href); }}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active ? "bg-surface text-ink" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{n.icon}</svg>
                 {n.label}
+                {loading && <span className="ml-auto h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />}
               </Link>
             );
           })}

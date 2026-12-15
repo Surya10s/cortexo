@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/constants";
 import { Badge, Flash, OrderStatusBadge, PageHeader, Pagination, btnGhost, btnPrimary, inputCls, tableWrap, tdCls, thCls } from "@/components/admin/ui";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Orders" };
@@ -66,13 +67,13 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
           <tbody className="divide-y">
             {orders.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No orders found.</td></tr>}
             {orders.map((o) => (
-              <tr key={o.id} className="hover:bg-canvas">
+              <ClickableRow key={o.id} href={`/admin/orders/${o.id}`}>
                 <td className={`${tdCls} font-semibold`}><Link href={`/admin/orders/${o.id}`} className="underline">#{o.orderNumber}</Link></td>
                 <td className={`${tdCls} whitespace-nowrap text-ink-soft`}>{o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                 <td className={tdCls}>{o.customerName}<span className="block text-xs text-muted">{o.email}</span></td>
                 <td className={`${tdCls} whitespace-nowrap`}>{formatINR(o.total)}</td>
                 <td className={tdCls}><div className="flex flex-wrap gap-1"><OrderStatusBadge status={o.status} />{o.stockShort && <Badge tone="red">stock short</Badge>}{o.refundDue && <Badge tone="red">refund due</Badge>}</div></td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>

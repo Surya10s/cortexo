@@ -34,6 +34,8 @@ export function SiteHeader({ nav }: { nav: NavData }) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const progressRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const [menuTop, setMenuTop] = useState(72);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
   const searchPanel = useRef<HTMLDivElement>(null);
@@ -51,7 +53,8 @@ export function SiteHeader({ nav }: { nav: NavData }) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 24);
+      // Two thresholds so the bar never flickers when you stop right at the edge.
+      setScrolled((was) => (was ? y > 8 : y > 32));
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
     };
@@ -59,6 +62,16 @@ export function SiteHeader({ nav }: { nav: NavData }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
+
+  // The menu starts right under the header (which sits below the announcement bar until you scroll),
+  // so its first link is never hidden behind the header.
+  useEffect(() => {
+    if (!open) return;
+    const measure = () => setMenuTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 72)));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open]);
 
   // Close everything after navigation
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
@@ -92,21 +105,21 @@ export function SiteHeader({ nav }: { nav: NavData }) {
   return (
     <>
       <style>{`
-        html { scroll-padding-top: 84px; scroll-behavior: smooth; }
+        html { scroll-padding-top: 84px; scroll-behavior: smooth; scrollbar-gutter: stable; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         :root { --spring: cubic-bezier(.34,1.56,.64,1); --ease: cubic-bezier(.22,1,.36,1); }
 
         /* Bar: transparent at the top, frosted glass once you scroll */
         .snav {
-          position: sticky; top: 0; z-index: 70; height: 72px; box-sizing: border-box;
+          position: sticky; top: 0; z-index: 70; height: 68px; box-sizing: border-box;
           padding: 0 clamp(14px, 4vw, 40px);
           display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
           background: transparent;
           border-bottom: 1px solid transparent;
-          transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease), height .35s var(--ease);
+          /* Fixed height: animating the height of a sticky bar moves the page and makes it jump while scrolling. */
+          transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
         }
         .snav.is-scrolled {
-          height: 64px;
           background: rgb(var(--color-canvas) / .72);
           -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
           border-bottom-color: rgb(var(--color-ink) / .07);
@@ -196,7 +209,8 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         /* Full-screen menu */
         .smenu {
           position: fixed; inset: 0; z-index: 68; background: rgb(var(--color-canvas)); color: rgb(var(--color-ink));
-          overflow-y: auto; display: flex; flex-direction: column; padding: 96px clamp(18px, 6vw, 56px) 36px;
+          overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+          padding: calc(var(--menu-top, 72px) + 20px) clamp(18px, 6vw, 56px) 36px;
           opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s .3s;
         }
         .smenu.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s ease, visibility 0s; }
@@ -259,7 +273,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         }
       `}</style>
 
-      <header className={`snav${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
+      <header ref={headerRef} className={`snav${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
         <button ref={buttonRef} type="button" className="sbub sham" onClick={() => { setOpen((o) => !o); setSearchOpen(false); }}
           aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu">
           <i /><i /><i />
@@ -296,7 +310,8 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         <div className="sprog-track" aria-hidden="true"><div className="sprog" ref={progressRef} /></div>
       </header>
 
-      <div id="site-menu" className={`smenu${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}>
+      <div id="site-menu" className={`smenu${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}
+        style={{ ["--menu-top" as string]: `${menuTop}px` }}>
         <div className="sinner">
           <ul className="smgrid">
             {tiles.map((l, i) => (

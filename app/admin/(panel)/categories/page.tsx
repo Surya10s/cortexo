@@ -6,6 +6,7 @@ import ConfirmButton from "@/components/admin/ConfirmButton";
 import ActionForm, { SubmitButton } from "@/components/admin/form";
 import { Badge, Flash, PageHeader, btnPrimary, btnSmall, tableWrap, tdCls, thCls } from "@/components/admin/ui";
 import { deleteCategory } from "../../actions";
+import ClickableRow from "@/components/admin/ClickableRow";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Categories" };
@@ -24,7 +25,7 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
           <tbody className="divide-y">
             {cats.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">No categories yet. Add your first one.</td></tr>}
             {cats.map((c) => (
-              <tr key={c.id}>
+              <ClickableRow key={c.id} href={`/admin/categories/${c.id}`}>
                 <td className={tdCls}>
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
@@ -46,7 +47,7 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
                       <ConfirmButton title="Delete category?" message={`Delete "${c.name}"? Its ${c._count.products} products will become uncategorised.`} className={`${btnSmall} inline-flex items-center gap-1.5 text-danger`}>Delete</ConfirmButton></ActionForm>
                   </div>
                 </td>
-              </tr>
+              </ClickableRow>
             ))}
           </tbody>
         </table>
