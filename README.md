@@ -74,7 +74,7 @@ When you remove or replace an image, or delete a product or category, the old fi
 1. Rotate any secret that was ever shared or committed (database password, Razorpay secret, Cloudinary API secret).
 2. Set `RAZORPAY_WEBHOOK_SECRET` and add the webhook in Razorpay: events `payment.captured`, `order.paid`, `payment.failed`.
 3. Set up order emails: see `EMAIL_SETUP.md` (Resend API key + verified sending domain).
-4. Schedule a GET every 5 minutes to `/api/cron/notifications` (email retries) with the same header, and a daily GET to `/api/cron/cleanup` with `Authorization: Bearer <CRON_SECRET>`.
+4. Scheduled jobs: `vercel.json` runs the daily ones; add a 5-minute call to `/api/cron/notifications` (see `LAUNCH_CHECKLIST.md`, step 3).
 5. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` so rate limits are shared across servers (without them limits are per instance).
 6. Edit the info page text (`app/(shop)/info/page.tsx`); have the Privacy and Terms reviewed by a professional.
 7. Run `npm audit`.

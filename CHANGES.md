@@ -1,3 +1,16 @@
+## 2026-12-15 (2): refunds from the admin, scheduled jobs, launch checklist
+
+- **Refunds** (order page → Refund panel): refund any amount up to what is left, several partial refunds allowed, a reason is saved,
+  and a confirm dialog shows the exact amount. Each refund is saved before Razorpay is called (per-order lock), so two clicks or two
+  admins cannot over-refund, and Razorpay itself rejects anything above the payment. A lost response is looked up by receipt and
+  never repeated. Webhook events `refund.created/processed/failed` update the status, and refunds made in the Razorpay dashboard
+  are recorded too. "Check refund status" pulls the latest from Razorpay. The order list shows a "refunded" badge.
+  Files: `lib/refundLogic.ts` (tested rules), `lib/refunds.ts`, `components/admin/RefundForm.tsx`, migration `20261215000000_refunds`.
+- Orders with refunds can no longer be deleted (kept for your accounts).
+- `vercel.json`: daily cleanup (03:00 IST, also refreshes pending refunds) and a daily email safety net. 5-minute emails: see LAUNCH_CHECKLIST.md.
+- `vercel-build`: production deploys run `prisma migrate deploy` before building; preview deploys never migrate.
+- `LAUNCH_CHECKLIST.md`: everything to do outside the code.
+
 ## 2026-12-15: navbar, loading states, admin rows, review email links
 
 - Navbar (`components/HeaderClient.tsx`): fixed header height (the 72→64px shrink moved the page and made it flicker near the top),

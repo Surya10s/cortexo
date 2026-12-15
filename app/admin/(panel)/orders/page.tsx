@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/constants";
 import { Badge, Flash, OrderStatusBadge, PageHeader, Pagination, btnGhost, btnPrimary, inputCls, tableWrap, tdCls, thCls } from "@/components/admin/ui";
 import ClickableRow from "@/components/admin/ClickableRow";
+import { refundedSoFar } from "@/lib/refundLogic";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Orders" };
@@ -30,7 +31,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     ];
   }
   const [orders, total] = await Promise.all([
-    prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE }),
+    prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { refunds: { select: { amount: true, status: true } } } }),
     prisma.order.count({ where }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -72,7 +73,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 <td className={`${tdCls} whitespace-nowrap text-ink-soft`}>{o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                 <td className={tdCls}>{o.customerName}<span className="block text-xs text-muted">{o.email}</span></td>
                 <td className={`${tdCls} whitespace-nowrap`}>{formatINR(o.total)}</td>
-                <td className={tdCls}><div className="flex flex-wrap gap-1"><OrderStatusBadge status={o.status} />{o.stockShort && <Badge tone="red">stock short</Badge>}{o.refundDue && <Badge tone="red">refund due</Badge>}</div></td>
+                <td className={tdCls}><div className="flex flex-wrap gap-1"><OrderStatusBadge status={o.status} />{o.stockShort && <Badge tone="red">stock short</Badge>}{o.refundDue && <Badge tone="red">refund due</Badge>}{(() => { const r = refundedSoFar(o.refunds); return r <= 0 ? null : <Badge tone="gray">{r >= o.total ? "refunded" : `refunded ${formatINR(r)}`}</Badge>; })()}</div></td>
               </ClickableRow>
             ))}
           </tbody>

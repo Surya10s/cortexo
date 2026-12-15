@@ -7,7 +7,9 @@ import { ALLOWED_TRANSITIONS } from "@/lib/orders";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import ActionForm, { SubmitButton } from "@/components/admin/form";
 import { Badge, Card, OrderStatusBadge, PageHeader, btnDanger, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
-import { deleteOrder, markOrderRefunded, recheckOrderStock, resendNotification, saveTracking, shipOrder, updateOrderStatus } from "../../../actions";
+import RefundForm from "@/components/admin/RefundForm";
+import { refundableAmount, refundedSoFar } from "@/lib/refundLogic";
+import { checkRefunds, deleteOrder, issueRefund, markOrderRefunded, recheckOrderStock, resendNotification, saveTracking, shipOrder, updateOrderStatus } from "../../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Order" };
@@ -15,11 +17,16 @@ export const metadata = { title: "Order" };
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const o = await prisma.order.findUnique({ where: { id }, include: { items: true, notifications: { orderBy: { createdAt: "asc" } } } });
+  const o = await prisma.order.findUnique({ where: { id }, include: { items: true, notifications: { orderBy: { createdAt: "asc" } }, refunds: { orderBy: { createdAt: "desc" } } } });
   if (!o) notFound();
 
   const manualNext = ALLOWED_TRANSITIONS[o.status].filter((s) => s !== "SHIPPED"); // SHIPPED goes through the ship form
-  const deletable = o.status === "PENDING" || o.status === "FAILED" || o.status === "CANCELLED";
+  const deletable = (o.status === "PENDING" || o.status === "FAILED" || o.status === "CANCELLED") && o.refunds.length === 0;
+  const paid = !!o.razorpayPaymentId && ["PAID", "SHIPPED", "DELIVERED", "CANCELLED"].includes(o.status);
+  const refunded = refundedSoFar(o.refunds);
+  const refundable = refundableAmount(o.total, o.refunds);
+  const refundTone = { CREATING: "amber", PENDING: "amber", PROCESSED: "green", FAILED: "red" } as const;
+  const refundLabel = { CREATING: "Checking", PENDING: "Processing", PROCESSED: "Refunded", FAILED: "Failed" } as const;
 
   return (
     <>
@@ -31,7 +38,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
       {o.refundDue && (
         <div role="alert" className="mb-5 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
           A payment ({o.razorpayPaymentId ?? "no id"}) needs to be refunded for this order (cancelled, or the amount paid did not match).
-          Issue the refund in the Razorpay dashboard; cancelling here does not move money.
+          Use the <b>Refund</b> panel on this page. Cancelling alone does not move money. If you already refunded it in the Razorpay dashboard,
+          press &ldquo;Check refund status&rdquo; or clear the alert below.
           <ActionForm action={markOrderRefunded} className="mt-3"><input type="hidden" name="id" value={o.id} />
             <ConfirmButton title="Mark as refunded?" confirmLabel="Yes, it is refunded" message="Only do this after the refund has been issued in the Razorpay dashboard. This clears the refund alert." className={`${btnGhost} text-sm`}>I have refunded this payment</ConfirmButton></ActionForm>
         </div>
@@ -120,6 +128,37 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               })}
             </ul>
           </Card>
+
+          {paid && (
+            <Card title="Refund" description={refunded > 0 ? `${formatINR(refunded)} of ${formatINR(o.total)} refunded` : `Paid ${formatINR(o.total)} by Razorpay`}>
+              {o.refunds.length > 0 && (
+                <ul className="mb-4 space-y-2 text-sm">
+                  {o.refunds.map((r) => (
+                    <li key={r.id} className="rounded-lg border border-line p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium">{formatINR(r.amount)}</span>
+                        <Badge tone={refundTone[r.status]}>{refundLabel[r.status]}</Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-muted">
+                        {r.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
+                        {r.reason ? ` · ${r.reason}` : ""}
+                      </p>
+                      {r.razorpayRefundId && <p className="mt-0.5 break-all text-xs text-muted">{r.razorpayRefundId}</p>}
+                      {r.error && r.status !== "PROCESSED" && <p className="mt-1 text-xs text-danger">{r.error}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {refundable > 0
+                ? <RefundForm key={refundable} action={issueRefund} orderId={o.id} refundable={refundable} total={o.total} />
+                : <p className="text-sm text-muted">This payment has been fully refunded.</p>}
+              <ActionForm action={checkRefunds} className="mt-3">
+                <input type="hidden" name="id" value={o.id} />
+                <SubmitButton className={`${btnGhost} w-full text-sm`} pendingText="Checking Razorpay...">Check refund status</SubmitButton>
+              </ActionForm>
+              <p className="mt-2 text-xs text-muted">Refunds go back to the original card/UPI/bank, usually in 5-7 working days. Refunding does not change the order status or stock; cancel the order separately if needed.</p>
+            </Card>
+          )}
 
           <Card title="Status">
             <ActionForm action={updateOrderStatus} className="space-y-3">

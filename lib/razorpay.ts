@@ -26,3 +26,18 @@ export function createRazorpayOrder(amount: number, receipt: string) {
 export function fetchRazorpayPayment(paymentId: string) {
   return withTimeout(getRazorpay().payments.fetch(paymentId), 10_000, "Razorpay payment verification");
 }
+
+/**
+ * Refund part or all of a captured payment. `receipt` is our Refund row id: it lets us find this refund again
+ * if the response is lost (timeout), instead of sending a second one. Razorpay itself rejects refunds above
+ * what is left on the payment, so money can never be over-refunded.
+ */
+export function createRazorpayRefund(paymentId: string, amount: number, receipt: string, notes: Record<string, string>) {
+  return withTimeout(getRazorpay().payments.refund(paymentId, { amount, speed: "normal", receipt, notes }), 20_000, "Razorpay refund");
+}
+
+/** Refunds Razorpay has for a payment (newest first, up to 100). Used to reconcile after a timeout. */
+export async function listRazorpayRefunds(paymentId: string) {
+  const r = await withTimeout(getRazorpay().payments.fetchMultipleRefund(paymentId, { count: 100 }), 10_000, "Razorpay refund lookup");
+  return r.items ?? [];
+}

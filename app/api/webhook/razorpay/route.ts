@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { markOrderPaid, markOrderFailed } from "@/lib/orders";
 import { logError } from "@/lib/logger";
+import { handleRefundWebhook } from "@/lib/refunds";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,8 @@ export async function POST(req: Request) {
   }
 
   type Entity = { id?: string; order_id?: string; amount?: unknown };
-  let event: { event?: string; payload?: { payment?: { entity?: Entity }; order?: { entity?: Entity } } };
+  type RefundEntity = { id?: string; payment_id?: string; amount?: unknown; status?: string; receipt?: string };
+  let event: { event?: string; payload?: { payment?: { entity?: Entity }; order?: { entity?: Entity }; refund?: { entity?: RefundEntity } } };
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ error: "Bad JSON" }, { status: 400 }); }
 
   const payment = event?.payload?.payment?.entity;
@@ -29,6 +31,10 @@ export async function POST(req: Request) {
       await markOrderPaid(paidOrder.id, paidPayment.id, amt(paidPayment.amount));
     } else if (event.event === "payment.failed" && payment?.order_id) {
       await markOrderFailed(payment.order_id);
+    } else if ((event.event === "refund.created" || event.event === "refund.processed" || event.event === "refund.failed") && event.payload?.refund?.entity?.id) {
+      // Keeps refund status current, and records refunds made directly in the Razorpay dashboard.
+      const r = event.payload.refund.entity;
+      await handleRefundWebhook({ id: r.id!, amount: r.amount, status: r.status, receipt: r.receipt, payment_id: r.payment_id });
     }
   } catch (e) {
     logError("webhook.failed", e, { event: event?.event });

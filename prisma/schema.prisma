@@ -247,6 +247,7 @@ model Order {
   items             OrderItem[]
   reviews           Review[]
   notifications     Notification[]
+  refunds           Refund[]
 
   @@index([status, createdAt])
   @@index([createdAt])
@@ -287,4 +288,27 @@ model Notification {
 
   @@unique([orderId, type])
   @@index([status, nextAttemptAt])
+}
+
+enum RefundStatus {
+  CREATING // saved before calling Razorpay; counts against the refundable amount so it can never be sent twice
+  PENDING // accepted by Razorpay, money on its way (normal refunds take 5-7 working days)
+  PROCESSED // money sent to the customer's bank/card/UPI
+  FAILED // rejected; does not count as refunded
+}
+
+/// One refund of an order's payment. Several partial refunds per order are allowed (amounts in paise).
+model Refund {
+  id               String       @id @default(cuid())
+  orderId          String
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  amount           Int
+  reason           String?
+  status           RefundStatus @default(CREATING)
+  razorpayRefundId String?      @unique
+  error            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([orderId])
 }

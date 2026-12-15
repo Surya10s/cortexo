@@ -11,6 +11,8 @@ import { adminAction } from "@/lib/safeAction";
 import { fail, ok, zodFieldErrors, type ActionState } from "@/lib/actionResult";
 import { recomputeRating } from "@/lib/reviews";
 import { sendAgain } from "@/lib/notifications";
+import { reconcileOrderRefunds, refundOrder } from "@/lib/refunds";
+import { rupeesToPaise } from "@/lib/refundLogic";
 import { revalidateCatalog } from "@/lib/cache";
 import { deleteUnusedImages } from "@/lib/cloudinary";
 import { isImageRef } from "@/lib/image";
@@ -135,15 +137,42 @@ export async function markOrderRefunded(_p: ActionState, formData: FormData): R 
   });
 }
 
+const refundSchema = z.object({ id: z.string().min(1).max(64), amount: z.string().max(20), reason: z.string().trim().max(250).optional() });
+
+/** Send money back to the customer through Razorpay: any amount up to what is left on the order. */
+export async function issueRefund(_p: ActionState, formData: FormData): R {
+  return adminAction("issueRefund", async () => {
+    const p = refundSchema.safeParse(Object.fromEntries(formData));
+    if (!p.success) return fail("Check the refund amount and reason.");
+    const ip = clientIp(await headers());
+    if (!(await rateLimit(`refund:${ip}`, 10, 10 * 60 * 1000))) return fail("Too many refunds in a short time. Wait a few minutes.");
+    const r = await refundOrder(p.data.id, rupeesToPaise(p.data.amount), p.data.reason ?? "");
+    refreshOrder(p.data.id);
+    return r.ok ? ok(r.message) : fail(r.error);
+  });
+}
+
+/** Pull the latest refund statuses from Razorpay (also picks up refunds made in the Razorpay dashboard). */
+export async function checkRefunds(_p: ActionState, formData: FormData): R {
+  return adminAction("checkRefunds", async () => {
+    const id = idOf(formData); if (!id) return NONE;
+    await reconcileOrderRefunds(id);
+    refreshOrder(id);
+    return ok("Refund status updated from Razorpay.");
+  });
+}
+
 /** Only orders that never completed payment (or were cancelled and refunded) can be deleted. */
 export async function deleteOrder(_p: ActionState, formData: FormData): R {
   return adminAction("deleteOrder", async () => {
     const id = idOf(formData); if (!id) return NONE;
-    const r = await prisma.order.deleteMany({ where: { id, status: { in: ["PENDING", "FAILED", "CANCELLED"] }, refundDue: false } });
+    const r = await prisma.order.deleteMany({ where: { id, status: { in: ["PENDING", "FAILED", "CANCELLED"] }, refundDue: false, refunds: { none: {} } } });
     if (r.count === 0) {
       const o = await prisma.order.findUnique({ where: { id }, select: { refundDue: true } });
       if (!o) return okTo("/admin/orders", "Order was already deleted");
-      return fail(o?.refundDue ? "A refund is still pending for this order. Refund it in Razorpay and mark it refunded first." : "Only unpaid or cancelled orders can be deleted.");
+      if (o.refundDue) return fail("A refund is still pending for this order. Refund it first.");
+      const refunded = await prisma.refund.count({ where: { orderId: id } });
+      return fail(refunded ? "This order has refunds on record, so it is kept for your accounts." : "Only unpaid or cancelled orders can be deleted.");
     }
     return okTo("/admin/orders", "Order deleted");
   });
