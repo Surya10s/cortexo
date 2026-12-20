@@ -15,7 +15,7 @@ export default function ProductGallery({ images }: { images: { url: string; alt:
   return (
     <div onKeyDown={(e) => { if (e.key === "ArrowLeft") go(i - 1); if (e.key === "ArrowRight") go(i + 1); }}>
       <div
-        className="group relative aspect-square overflow-hidden rounded-2xl bg-surface-alt"
+        className="group relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface"
         style={{ touchAction: "pan-y" }}
         onPointerDown={(e) => { startX.current = e.clientX; }}
         onPointerUp={(e) => {
@@ -37,7 +37,7 @@ export default function ProductGallery({ images }: { images: { url: string; alt:
             <button type="button" onClick={() => go(i + 1)} aria-label="Next image" className={`${arrow} right-3`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
-            <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white backdrop-blur" aria-live="polite">
+            <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-3 py-1 text-xs font-medium text-white backdrop-blur" aria-live="polite">
               {i + 1} / {n}
             </span>
           </>

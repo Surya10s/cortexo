@@ -88,18 +88,19 @@ export default function InfoPage() {
   return (
     <div className="-mx-4 -my-8 bg-canvas text-ink">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-ink px-5 py-20 text-white sm:py-28">
-        <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-white/[0.05] blur-3xl" />
+      <section className="relative overflow-hidden bg-primary px-5 py-20 text-on-primary sm:py-28">
+        <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sun" />
+        <div aria-hidden="true" className="absolute -bottom-10 right-40 h-32 w-48 bg-secondary shape-arch" />
         <div className="relative mx-auto max-w-6xl">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-subtle">
-            WE ARE HERE TO HELP
+          <p className="mb-5 font-heading text-base font-semibold text-sun">
+            We are here to help
           </p>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
+          <h1 className="max-w-3xl font-heading text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.015em] sm:text-6xl">
             Everything you need
             <br />
-            <span className="text-subtle">to know.</span>
+            <span>to know.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-sm leading-7 text-subtle sm:text-base">
+          <p className="mt-6 max-w-xl text-base leading-7 text-on-primary/85 sm:text-lg">
             From getting to know us to understanding your order,
             shipping and policies. Find all the important information
             in one place.
@@ -120,10 +121,10 @@ export default function InfoPage() {
       >
         <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted">
-              CUSTOMER INFORMATION
+            <p className="eyebrow mb-3">
+              Customer information
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="font-heading text-3xl font-extrabold tracking-[-0.01em] sm:text-4xl">
               Good to know.
             </h2>
           </div>
@@ -166,7 +167,7 @@ export default function InfoPage() {
                 </span>
               </div>
 
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
+              <p className="mb-2 font-heading text-sm font-semibold text-primary">
                 {item.subtitle}
               </p>
 
@@ -199,10 +200,10 @@ export default function InfoPage() {
         <div id="contact" className="mt-8 scroll-mt-8 overflow-hidden rounded-2xl bg-surface-alt p-8 sm:p-12">
           <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
-                STILL HAVE QUESTIONS?
+              <p className="eyebrow mb-3">
+                Still have questions?
               </p>
-              <h2 className="text-3xl font-semibold tracking-tight">
+              <h2 className="font-heading text-3xl font-extrabold tracking-[-0.01em]">
                 We're happy to help.
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-ink-soft">

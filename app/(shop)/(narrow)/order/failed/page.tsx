@@ -4,7 +4,7 @@ export default async function FailedPage({ searchParams }: { searchParams: Promi
   const { orderId } = await searchParams;
   return (
     <div className="mx-auto max-w-lg text-center">
-      <h1 className="text-2xl font-semibold">Payment failed</h1>
+      <h1 className="font-heading text-3xl font-extrabold tracking-[-0.01em]">Payment failed</h1>
       <p className="mt-2 text-ink-soft" role="alert">
         Your payment didn&apos;t go through. If money was deducted from your account, it is normally
         refunded by your bank within 5-7 working days. If it isn&apos;t, contact us with the reference below.

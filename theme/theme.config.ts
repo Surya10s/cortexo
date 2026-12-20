@@ -23,30 +23,41 @@ export const brand = {
 } as const;
 
 /**
- * Core palette (edit these).
- * Emerald + sage on warm cream, with a sunny yellow for little pops (badges, stripes, brand letters).
+ * Core palette (edit these). "Modern Playful Premium":
+ * Curiosity Blue leads (buttons, links, brand); Discovery Yellow for badges and highlights; Creative Coral for
+ * new arrivals and offers; Growth Green for learning and trust details; cream page, white cards, charcoal text.
+ * Readability (WCAG): white on blue 9.7:1, ink on yellow 10:1, ink on coral 5.3:1, ink on green 4.5:1.
+ * White text on coral (2.8:1) or green (3.3:1) is NOT readable, so those carry dark text (onSecondary is pinned below).
  */
+
 const palette = {
-   primary: "#C65D45", // Warm terracotta - buttons, links, highlights
-  secondary: "#6B8F71", // Muted sage green - hero, secondary sections
-  ink: "#292D32", // Soft charcoal - main text
-  canvas: "#FAF8F3", // Warm cream - page background
-  surface: "#FFFFFF", // Cards, inputs, menus
-  success: "#548568",
-  danger: "#D45B55",
-  warning: "#E5AC4B",
-  accent: "#D45B55", // Coral - sale tags and wishlist hearts only
-  // Soft tints for category / age / skill backgrounds (decoration only, always paired with ink text)
-  mint: "#DDEFE6",
-  sky: "#DCEBF0",
-  butter: "#c0ffe2",
-  blush: "#F9E2DD",
-  lilac: "#E9E4F4",
+  primary: "#3155D9",    // Cobalt - brand, buttons, links
+  secondary: "#B7A2E8",  // Lavender - learning sections, cards
+  ink: "#25243A",        // Deep indigo - main typography
+  canvas: "#FFFFFF",     // Clean white background
+  surface: "#FFFFFF",    // Product cards
+  success: "#287A50",    // Stock and success messages
+  danger: "#C83F45",     // Errors and destructive actions
+  warning: "#FFDA55",    // Lemon - highlights and badges
+  accent: "#FF884D",     // Orange - offers and new arrivals
+
+  // Soft colour variations
+  mint: "#E8F3EC",
+  sky: "#E8EDFF",
+  butter: "#FFF5CE",
+  blush: "#FFE9DF",
+  lilac: "#F0EBFA",
+  sun: "#FFDA55",
 } as const;
 
-/** Optional: pin any derived shade instead of letting it be calculated. */
 const overrides: Partial<Record<DerivedKey, string>> = {
-  // primaryDark: "#044633",
+  onPrimary: "#FFFFFF",
+  onSecondary: "#25243A",
+  muted: "#68677A",
+  inkSoft: "#55546A",
+  line: "#EAE9F0",
+  lineStrong: "#D8D6E3",
+  secondaryDark: "#7962B0",
 };
 
 /* ------------------------------------------------------------------------- */

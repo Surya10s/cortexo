@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getArticles, getHomeData } from "@/lib/data";
-import { AGE_GROUPS } from "@/lib/taxonomy";
-import { HERO_BANNERS } from "@/lib/banners";
-import { optimizeImage, imageSrcSet } from "@/lib/image";
+import { BadgeCheck, Baby, BookOpen, Puzzle, Truck } from "lucide-react";
+import { getArticles, getHomeData, type CardProduct } from "@/lib/data";
+import { AGE_GROUPS, SKILLS, matchesAgeGroup } from "@/lib/taxonomy";
+import { HERO_PHOTOS, type HeroPhoto } from "@/lib/banners";
+import { optimizeImage } from "@/lib/image";
 import { FREE_SHIPPING_ABOVE_PAISE, formatINR } from "@/lib/constants";
+import { ageLook, skillLook } from "@/lib/brandVisuals";
 import { brand } from "@/theme/theme.config";
-import HeroCarousel, { type HeroSlide } from "@/components/HeroCarousel";
-import ProductRail from "@/components/ProductRail";
-import ProductCard from "@/components/ProductCard";
+import Hero from "@/components/Hero";
+import ProductCard, { type CardBadge } from "@/components/ProductCard";
 import Stars from "@/components/Stars";
-import { ReturnIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
 
 export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
 
@@ -20,31 +20,26 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const BUDGETS = [
-  { label: "Under ₹500", q: "?max=500" },
-  { label: "₹500 – ₹1,000", q: "?min=500&max=1000" },
-  { label: "₹1,000 – ₹2,000", q: "?min=1000&max=2000" },
-  { label: "Above ₹2,000", q: "?min=2000" },
-];
+const gap = "mt-20 sm:mt-28";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const gap = "mt-16 sm:mt-24";
-const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
-
-/** Section header: small label, title, optional "view all" link on the right. */
-function Heading({ id, eyebrow, title, sub, href, linkLabel = "View all" }: { id: string; eyebrow?: string; title: string; sub?: string; href?: string; linkLabel?: string }) {
+/** Section heading: title, optional one-line intro, optional link on the right. */
+function Heading({ id, title, sub, href, linkLabel = "View all" }: { id: string; title: string; sub?: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-6">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-10">
       <div className="min-w-0">
-        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>}
-        <h2 id={id} className="mt-2 font-heading text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">{title}</h2>
-        {sub && <p className="mt-2 max-w-xl text-ink-soft">{sub}</p>}
+        <h2 id={id} className="section-title">{title}</h2>
+        {sub && <p className="lede mt-3">{sub}</p>}
       </div>
-      {href && (
-        <Link href={href} className={`group hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white sm:inline-flex ${ring}`}>
-          {linkLabel} <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-        </Link>
-      )}
+      {href && <Link href={href} className="link-arrow shrink-0">{linkLabel}</Link>}
+    </div>
+  );
+}
+
+function Grid({ products, badge, first = false }: { products: CardProduct[]; badge?: CardBadge; first?: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
+      {products.map((p, i) => <ProductCard key={p.id} product={p} badge={badge} priority={first && i < 2} />)}
     </div>
   );
 }
@@ -52,184 +47,197 @@ function Heading({ id, eyebrow, title, sub, href, linkLabel = "View all" }: { id
 export default async function Home() {
   const d = await getHomeData();
   const articles = (await getArticles()).slice(0, 3);
-const grid = {
-  backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)",
-  backgroundSize: "56px 56px",
-} as const;
-  // Hero slides: custom banners from lib/banners.ts, otherwise featured + newest products.
-  const pool = [...d.featured, ...d.latest].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).slice(0, 4);
-  const slides: HeroSlide[] = HERO_BANNERS.length
-    ? HERO_BANNERS
-    : pool.length
-      ? pool.map((p) => ({
-        id: p.id,
-        eyebrow: p.isFeatured ? "Handpicked favourite" : "New discovery",
-        title: p.name,
-        text: p.shortDescription || undefined,
-        price: formatINR(p.price),
-        image: p.image,
-        imageAlt: p.imageAlt || p.name,
-        cta: { label: "Shop now", href: `/products/${p.slug}` },
-        cta2: { label: "Explore all toys", href: "/shop" },
-      }))
-      : [{
-        id: "welcome", eyebrow: "A world of playful learning", title: "Big learning begins with little moments.",
-        text: "Discover educational toys that spark curiosity, inspire creativity and help little minds grow.",
-        cta: { label: "Explore toys", href: "/shop" },
-      }];
 
-  const picks = d.bestSellers.length ? d.bestSellers : d.featured;
-  const perks = [
-    { Icon: TruckIcon, title: "Free shipping", text: `On orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}` },
-    { Icon: ReturnIcon, title: "Easy returns", text: "Hassle-free return policy", href: "/info#returns" },
-    { Icon: ShieldIcon, title: "Secure checkout", text: "UPI, cards & net banking" },
-    { Icon: ShieldIcon, title: "Age-matched & safe", text: "Safety info on every toy" },
+  // Everything we know about, newest first and without repeats: used for hero frames and age-card pictures.
+  const pool = [...d.featured, ...d.bestSellers, ...d.latest].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i);
+  const heroPhotos: HeroPhoto[] = [
+    ...HERO_PHOTOS,
+    ...pool.map((p) => ({ src: p.image, alt: p.imageAlt || p.name })),
+  ].slice(0, 3);
+
+  // Each age card shows a different toy, preferring one that starts within that age band.
+  const used = new Set<string>();
+  const ages = AGE_GROUPS.map((g) => {
+    const fits = pool.filter((p) => matchesAgeGroup(p.ageMinMonths, p.ageMaxMonths, g) && !used.has(p.id));
+    const inBand = (p: CardProduct) => (p.ageMinMonths ?? 0) >= g.minMonths && (g.maxMonths === null || (p.ageMinMonths ?? 0) < g.maxMonths);
+    const pic = fits.find(inBand) ?? fits[0];
+    if (pic) used.add(pic.id);
+    return { g, count: d.counts?.ages?.[g.slug] ?? 0, pic };
+  }).filter((a) => a.count > 0);
+  const skills = SKILLS.filter((s) => (d.counts?.skills?.[s.slug] ?? 0) > 0);
+  const hasBestsellers = d.bestSellers.length > 0;
+  // Whole rows only (4 per row on desktop), so a section never ends with a lonely card.
+  const rows = <T,>(list: T[]) => (list.length >= 4 ? list.slice(0, Math.min(8, list.length - (list.length % 4))) : list);
+  const picks = rows(hasBestsellers ? d.bestSellers : d.featured.length >= 4 ? d.featured : pool);
+  const recent = d.latest.filter((p) => !picks.slice(0, 4).some((x) => x.id === p.id)).slice(0, 4);
+
+  const reasons = [
+    { Icon: Puzzle, title: "Chosen one by one", text: "We keep a small range on purpose. Every toy earns its place with a clear way to help children learn." },
+    { Icon: Baby, title: "Matched to age and stage", text: "Each toy shows the age it suits and the skills it practises, so you can pick with confidence." },
+    { Icon: BadgeCheck, title: "Honest product pages", text: "What is in the box, how to play and safety notes, written plainly with no inflated claims." },
+    { Icon: Truck, title: "Simple, secure shopping", text: `Free shipping above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}, easy returns and UPI, card or net-banking checkout.` },
   ];
 
   return (
     <>
-      {/* ───────────── 1. Hero ───────────── */}
-      <div className="container-x pt-4 sm:pt-6"><HeroCarousel slides={slides} /></div>
+      {/* 1. Hero */}
+      <Hero photos={heroPhotos} />
 
-      {/* ───────────── 2. Trust strip ───────────── */}
-      <section aria-label="Why shop with us" className="container-x mt-6">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/[0.07] bg-ink/[0.07] lg:grid-cols-4">
-          {perks.map(({ Icon, title, text, href }) => {
-            const body = (
-              <>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink/[0.04] text-ink"><Icon className="h-5 w-5" /></span>
-                <span className="min-w-0">
-                  <b className="block text-sm font-semibold text-ink">{title}</b>
-                  <span className="block truncate text-xs text-muted">{text}</span>
-                </span>
-              </>
-            );
-            return (
-              <li key={title} className="bg-canvas">
-                {href
-                  ? <Link href={href} className={`flex items-center gap-3 p-4 transition-colors hover:bg-ink/[0.02] sm:p-5 ${ring}`}>{body}</Link>
-                  : <div className="flex items-center gap-3 p-4 sm:p-5">{body}</div>}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* ───────────── 3. Categories ───────────── */}
-            {d.categories.length > 0 && (
-        <section aria-labelledby="shop-by-category" className={`container-x ${gap}`}>
-          <Heading id="shop-by-category" eyebrow="Little minds, big possibilities" title="Explore by category" href="/shop" />
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {d.categories.map((c, idx) => (
-              <li key={c.id}>
-                <Link href={`/category/${c.slug}`} className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl bg-ink p-3.5 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                  {c.image ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={optimizeImage(c.image, 500)} srcSet={imageSrcSet(c.image, [260, 500, 700])} sizes="(min-width:1024px) 16vw, (min-width:640px) 30vw, 46vw" alt="" width={500} height={500} loading="lazy" decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-700 group-hover:scale-105 group-hover:opacity-75" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-                    </>
-                  ) : <div className="absolute inset-0" style={grid} aria-hidden="true" />}
-                  <div className="relative flex items-start justify-between">
-                    <span className="text-xs text-white/60">{String(idx + 1).padStart(2, "0")}</span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30 transition group-hover:bg-surface group-hover:text-ink" aria-hidden="true">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
+      {/* 2. Shop by age */}
+      {ages.length > 0 && (
+        <section id="shop-by-age" aria-labelledby="age-h" className={`container-x ${gap} scroll-mt-24`}>
+          <Heading id="age-h" title="Shop by age" sub="Find toys that fit where your child is right now, and what comes next." />
+          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+            {ages.map(({ g, count, pic }) => {
+              const look = ageLook(g.slug);
+              return (
+                <li key={g.slug} className="w-[68%] shrink-0 snap-start sm:w-auto">
+                  <Link href={`/age/${g.slug}`} className={`group relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-3xl p-5 ${look.tile} ${look.text} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+                    <span className="font-heading text-2xl font-extrabold tracking-[-0.01em]">{g.label}</span>
+                    <span className={`mt-1.5 text-sm leading-snug ${look.sub}`}>{look.blurb}</span>
+                    <span className={`mt-3 text-[13px] font-semibold ${look.sub}`}>{plural(count, "toy")}</span>
+                    {/* The age's shape in its colour, with a toy for that age in a white frame of the same shape */}
+                    <span aria-hidden="true" className="relative mt-auto block aspect-square w-[80%] self-end">
+                      <span className={`absolute inset-0 translate-x-3 translate-y-3 ${look.shape} ${look.shapeClass}`} />
+                      <span className={`absolute inset-0 overflow-hidden bg-surface ${look.shapeClass} transition-transform duration-500 motion-safe:group-hover:-translate-y-1`}>
+                        {pic && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={optimizeImage(pic.image, 400)} alt="" width={400} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                        )}
+                      </span>
                     </span>
-                  </div>
-                  <h3 className="relative line-clamp-3 font-heading text-[15px] font-semibold leading-tight tracking-tight sm:text-base">{c.name}</h3>
-                </Link>
-              </li>
-            ))}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
-      {/* ───────────── 4. Best sellers ───────────── */}
-      <ProductRail id="picks" eyebrow="Best sellers" title="Most loved by families" products={picks} href="/shop?sort=bestselling" priorityFirst />
+      {/* 3. Bestsellers */}
+      {picks.length > 0 && (
+        <section aria-labelledby="best-h" className={`container-x ${gap}`}>
+          <Heading id="best-h" title={hasBestsellers ? "Bestsellers" : "Our favourites"}
+            sub={hasBestsellers ? "The toys families come back for." : "Toys we would happily give to children we love."}
+            href={hasBestsellers ? "/shop?sort=bestselling" : "/shop"} />
+          <Grid products={picks} badge={hasBestsellers ? "Bestseller" : undefined} first />
+        </section>
+      )}
 
-      {/* ───────────── 5. Shop by age & budget ───────────── */}
-      <section aria-labelledby="find-h" className={`container-x ${gap}`}>
-        <Heading id="find-h" eyebrow="Gift finder" title="Find the right toy, fast" />
-        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-          <div className="rounded-3xl border border-ink/[0.07] p-5 sm:p-7">
-            <h3 className="text-sm font-semibold text-ink">By age</h3>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {AGE_GROUPS.map((a) => {
-                const count = d.counts?.ages?.[a.slug] ?? 0;
-                return (
-                  <li key={a.slug}>
-                    <Link href={`/age/${a.slug}`} className={`group flex h-full items-center justify-between gap-2 rounded-2xl bg-ink/[0.03] px-4 py-4 transition-colors hover:bg-ink hover:text-white ${ring}`}>
-                      <span>
-                        <span className="block font-heading text-lg font-semibold leading-none tracking-[-0.02em]">{a.label}</span>
-                        <span className="mt-1.5 block text-xs text-muted transition-colors group-hover:text-white/60">{count ? plural(count, "toy") : "years"}</span>
-                      </span>
-                      <span aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100">→</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <div className="rounded-3xl border border-ink/[0.07] p-5 sm:p-7">
-            <h3 className="text-sm font-semibold text-ink">By budget</h3>
-            <ul className="mt-4 grid gap-2.5">
-              {BUDGETS.map((b) => (
-                <li key={b.label}>
-                  <Link href={`/shop${b.q}`} className={`group flex items-center justify-between rounded-2xl bg-ink/[0.03] px-4 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white ${ring}`}>
-                    {b.label}
-                    <span aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100">→</span>
+      {/* 4. Why parents choose us */}
+      <section aria-labelledby="why-h" className={`container-x ${gap}`}>
+        <div className="rounded-[2rem] border border-line bg-surface p-6 sm:p-10 lg:p-14">
+          <h2 id="why-h" className="section-title max-w-[18ch]">Why parents choose {brand.name}</h2>
+          <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+            {reasons.map(({ Icon, title, text }) => (
+              <li key={title}>
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-mint text-success"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                <h3 className="card-title mt-4">{title}</h3>
+                <p className="mt-2 text-[15px] leading-7 text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 5. Learning through play: shop by skill */}
+      {skills.length > 0 && (
+        <section aria-labelledby="skill-h" className={`container-x ${gap}`}>
+          <Heading id="skill-h" title="Learning through play"
+            sub="Every toy is tagged with the skills it practises. Start with the one you want to encourage." />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+            {skills.map((s) => {
+              const { Icon, tile, icon } = skillLook(s.slug);
+              const n = d.counts?.skills?.[s.slug] ?? 0;
+              return (
+                <li key={s.slug}>
+                  <Link href={`/skills/${s.slug}`} className="group flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-5">
+                    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tile} ${icon} transition-transform duration-300 motion-safe:group-hover:rotate-[-6deg]`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold leading-snug text-ink">{s.label}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted">{plural(n, "toy")}</span>
+                    </span>
                   </Link>
                 </li>
-              ))}
-            </ul>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* 6. Screen-free play */}
+      <section aria-labelledby="screen-h" className={`container-x ${gap}`}>
+        <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-12 text-on-primary sm:px-12 sm:py-16 lg:px-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 right-[-2rem] hidden h-56 w-80 sm:block">
+            <span className="absolute bottom-0 right-24 h-40 w-40 bg-secondary shape-arch" />
+            <span className="absolute bottom-0 right-0 h-28 w-28 bg-accent shape-quarter-l" />
+            <span className="absolute bottom-44 right-36 h-14 w-14 rounded-full bg-sun" />
+          </div>
+          <div className="relative max-w-xl">
+            <h2 id="screen-h" className="font-heading text-[2rem] font-extrabold leading-[1.05] tracking-[-0.015em] sm:text-5xl">Hands busy. Screens off.</h2>
+            <p className="mt-5 text-base leading-7 text-on-primary/85 sm:text-lg sm:leading-8">
+              Our toys are made to be held, built, sorted and shared. Nothing flashes or plays by itself:
+              the child does the thinking, and that is where the learning happens.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/shop" className="btn btn-accent px-7">Find a screen-free toy</Link>
+              {articles.length > 0 && (
+                <Link href="/learn" className="btn border border-on-primary/30 px-6 text-on-primary hover:border-on-primary">
+                  <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />Guides for parents
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ───────────── 6. New arrivals ───────────── */}
-      {d.latest.length > 0 && (
-        <section aria-labelledby="new-h" className={`container-x ${gap}`}>
-          <Heading id="new-h" eyebrow="Just in" title="New arrivals" href="/shop?sort=new" />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
-            {d.latest.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-          <div className="mt-10 flex justify-center">
-            <Link href="/shop?sort=new" className={`rounded-full border border-ink/10 px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white ${ring}`}>See all new toys</Link>
-          </div>
+      {/* 7. Featured collections */}
+      {d.collections.length > 0 && (
+        <section aria-labelledby="col-h" className={`container-x ${gap}`}>
+          <Heading id="col-h" title="Featured collections" href="/collections" linkLabel="All collections" />
+          <ul className={`grid gap-4 ${d.collections.length > 1 ? "md:grid-cols-2" : ""}`}>
+            {d.collections.slice(0, 2).map((c, ci) => {
+              const wide = d.collections.length === 1;
+              return (
+              <li key={c.id}>
+                <Link href={`/collections/${c.slug}`} className={`group grid h-full gap-6 rounded-3xl p-6 transition-colors sm:p-8 ${wide ? "lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-10 lg:p-10" : ""} ${ci % 2 ? "bg-mint" : "bg-butter"} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+                  <div className="flex flex-col">
+                    <h3 className="font-heading text-2xl font-extrabold tracking-[-0.01em] text-ink sm:text-[2rem]">{c.name}</h3>
+                    {c.tagline && <p className="mt-2 max-w-[48ch] text-[15px] leading-7 text-ink-soft">{c.tagline}</p>}
+                    <span className="link-arrow mt-6">Shop the collection</span>
+                  </div>
+                  <ul className={`grid gap-3 ${wide ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} aria-hidden="true">
+                    {c.products.slice(0, wide ? 4 : 3).map((p) => (
+                      <li key={p.id} className="aspect-square overflow-hidden rounded-2xl bg-surface">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={optimizeImage(p.image, 300)} alt="" width={300} height={300} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                      </li>
+                    ))}
+                  </ul>
+                </Link>
+              </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
-      {/* ───────────── 7. Collections (max 2) ───────────── */}
-      {d.collections.slice(0, 2).map((c) => (
-        <section key={c.id} aria-labelledby={`col-${c.id}`} className={`container-x ${gap}`}>
-          <Heading id={`col-${c.id}`} eyebrow="Collection" title={c.name} sub={c.tagline || undefined} href={`/collections/${c.slug}`} linkLabel="Shop collection" />
-          <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
-            {c.products.slice(0, 4).map((p) => <div key={p.id} className="w-[62%] shrink-0 snap-start sm:w-[36%] lg:w-auto"><ProductCard product={p} /></div>)}
-          </div>
-        </section>
-      ))}
-
-      {/* ───────────── 8. Top rated ───────────── */}
-      <ProductRail id="fav" eyebrow="Top rated" title="Parent-approved favourites" subtitle="Our highest-rated toys, based on verified purchase reviews." products={d.favourites} href="/shop?sort=rating" />
-
-      {/* ───────────── 9. Reviews ───────────── */}
+      {/* 8. Parent reviews */}
       {d.testimonials.length > 0 && (
         <section aria-labelledby="rev-h" className={`container-x ${gap}`}>
-          <Heading id="rev-h" eyebrow="Verified buyers" title="What parents say" />
+          <Heading id="rev-h" title="What parents say" sub="From verified purchases only." />
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {d.testimonials.slice(0, 3).map((r) => (
-              <li key={r.id} className="flex flex-col rounded-3xl border border-ink/[0.07] p-6">
-                <Stars value={r.rating} />
-                {r.title && <p className="mt-4 font-heading text-lg font-semibold tracking-[-0.01em] text-ink">{r.title}</p>}
-                <p className="mb-6 mt-2 line-clamp-5 text-[15px] leading-7 text-ink-soft">{r.body}</p>
-                <div className="mt-auto flex items-center gap-3 border-t border-ink/[0.07] pt-5">
-                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-white">{r.authorName.trim().charAt(0).toUpperCase()}</span>
-                  <span className="min-w-0 text-xs">
-                    <b className="block text-sm text-ink">{r.authorName}</b>
+              <li key={r.id} className="flex flex-col rounded-3xl border border-line bg-surface p-6 sm:p-7">
+                <Stars value={r.rating} className="text-lg" />
+                {r.title && <p className="card-title mt-4">{r.title}</p>}
+                <blockquote className="mb-6 mt-2 line-clamp-5 text-[15px] leading-7 text-ink-soft">{r.body}</blockquote>
+                <div className="mt-auto flex items-center gap-3 border-t border-line pt-5">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky font-heading text-base font-bold text-primary">{r.authorName.trim().charAt(0).toUpperCase()}</span>
+                  <span className="min-w-0 text-sm">
+                    <b className="block font-semibold text-ink">{r.authorName}</b>
                     <Link href={`/products/${r.product.slug}`} className="block truncate text-muted hover:text-primary">{r.product.name}</Link>
                   </span>
-                  <span className="ml-auto shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">✓ Verified</span>
                 </div>
               </li>
             ))}
@@ -237,25 +245,11 @@ const grid = {
         </section>
       )}
 
-      {/* ───────────── 10. Guides ───────────── */}
-      {articles.length > 0 && (
-        <section aria-labelledby="learn-h" className={`container-x ${gap} mb-8`}>
-          <Heading id="learn-h" eyebrow="Learning hub" title="Guides for parents" href="/learn" linkLabel="All guides" />
-          <ul className="grid gap-4 md:grid-cols-3">
-            {articles.map((a) => (
-              <li key={a.slug}>
-                <Link href={`/learn/${a.slug}`} className={`group flex h-full flex-col rounded-3xl bg-ink/[0.03] p-6 transition-colors hover:bg-ink/[0.06] ${ring}`}>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{a.topic ?? "Guide"}</span>
-                  <span className="mt-3 block font-heading text-xl font-semibold leading-snug tracking-[-0.02em] text-ink">{a.title}</span>
-                  <span className="mt-2 line-clamp-3 block text-sm leading-6 text-ink-soft">{a.excerpt}</span>
-                  <span className="mt-auto flex items-center justify-between pt-6 text-sm text-muted">
-                    {a.minutes} min read
-                    <span aria-hidden="true" className="text-ink transition-transform group-hover:translate-x-1">→</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {/* 9. Recently added */}
+      {recent.length > 0 && (
+        <section aria-labelledby="new-h" className={`container-x ${gap} mb-4`}>
+          <Heading id="new-h" title="Recently added" href="/shop?sort=new" linkLabel="All new toys" />
+          <Grid products={recent} badge="New" />
         </section>
       )}
     </>

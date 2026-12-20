@@ -1,41 +1,39 @@
 import Link from "next/link";
 import Price from "./Price";
 import WishlistButton from "./WishlistButton";
-import ShareButton from "./ShareButton";
 import QuickAdd from "./QuickAdd";
 import { discountPercent } from "@/lib/constants";
 import { imageSrcSet, optimizeImage } from "@/lib/image";
-import { ageLabel, skillBySlug } from "@/lib/taxonomy";
+import { ageLabel } from "@/lib/taxonomy";
 
 type P = {
   id: string; slug: string; name: string; price: number; mrp?: number | null; image: string; imageAlt?: string | null; stock: number;
   brand?: string | null; avgRating?: number; reviewCount?: number; ageMinMonths?: number | null; ageMaxMonths?: number | null; skills?: string[];
 };
 
-// Only on devices that can really hover (mouse / trackpad). Touch devices always see the controls.
+/** Why a product is shown in a given place. Passed by the page that knows it (e.g. the bestsellers row), never guessed. */
+export type CardBadge = "Bestseller" | "New";
+
 const hoverReveal = "[@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100";
-const badge = "rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none";
+const tag = "rounded-full px-2.5 py-1 text-xs font-semibold leading-none";
 
 /**
- * Image-first card. The photo link and the name link go to the same page (the image link is hidden from keyboard and screen readers);
- * wishlist / share / quick-add are siblings, never nested inside a link, which keeps the HTML valid and every control touch-friendly.
+ * Image-first card. The photo link and the name link go to the same page (the photo link is hidden from keyboard and screen readers);
+ * wishlist and quick-add are siblings, never nested inside a link, which keeps the HTML valid and every control touch-friendly.
  * `priority` should be true only for the first card or two above the fold.
  */
-export default function ProductCard({ product, priority = false, tall = false, quickAdd = true }: { product: P; priority?: boolean; tall?: boolean; quickAdd?: boolean }) {
+export default function ProductCard({ product, priority = false, quickAdd = true, badge }: { product: P; priority?: boolean; tall?: boolean; quickAdd?: boolean; badge?: CardBadge }) {
   const off = discountPercent(product.price, product.mrp);
   const soldOut = product.stock <= 0;
   const age = ageLabel(product.ageMinMonths, product.ageMaxMonths);
-  const skill = skillBySlug(product.skills?.[0]);
   const low = !soldOut && product.stock <= 5;
-  const sub = [age ? `Ages ${age}` : null, skill?.label.split(" & ")[0] ?? null].filter(Boolean).join(" · ");
   const href = `/products/${product.slug}`;
   const rating = product.avgRating ?? 0;
 
   return (
     <article className="group relative flex h-full flex-col">
       <div className="relative">
-        {/* The clipping box holds only the photo; controls are siblings of it so the share menu is never cut off. */}
-        <div className={`overflow-hidden rounded-2xl bg-ink/[0.04] ring-1 ring-inset ring-ink/[0.04] ${tall ? "aspect-[3/4]" : "aspect-[4/5]"}`}>
+        <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-surface">
           <Link href={href} tabIndex={-1} aria-hidden className="block h-full w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -43,47 +41,38 @@ export default function ProductCard({ product, priority = false, tall = false, q
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" width={600} height={750}
               alt={product.imageAlt || (age ? `${product.name}, educational toy for ages ${age}` : product.name)}
               loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async"
-              className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${soldOut ? "opacity-50 grayscale" : ""}`}
+              className={`h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04] ${soldOut ? "opacity-50 grayscale" : ""}`}
             />
           </Link>
         </div>
 
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {soldOut && <span className={`${badge} bg-white/90 text-ink shadow-sm backdrop-blur`}>Sold out</span>}
-          {!soldOut && off > 0 && <span className={`${badge} bg-ink text-white`}>−{off}%</span>}
-          {low && <span className={`${badge} bg-white/90 text-ink shadow-sm backdrop-blur`}><span className="mr-1 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-warning align-middle" aria-hidden="true" />Only {product.stock} left</span>}
+          {soldOut && <span className={`${tag} bg-surface text-ink`}>Sold out</span>}
+          {!soldOut && badge === "Bestseller" && <span className={`${tag} bg-sun text-ink`}>Bestseller</span>}
+          {!soldOut && badge === "New" && <span className={`${tag} bg-accent text-ink`}>New</span>}
+          {!soldOut && off > 0 && <span className={`${tag} bg-primary text-on-primary`}>{off}% off</span>}
         </div>
 
-        <div className="absolute right-3 top-3 flex flex-col gap-2">
+        <div className="absolute right-3 top-3">
           <WishlistButton productId={product.id} name={product.name} />
-          <span className={`transition duration-200 [@media(hover:none)]:hidden ${hoverReveal}`}><ShareButton url={href} title={product.name} /></span>
         </div>
 
         {quickAdd && <QuickAdd productId={product.id} name={product.name} soldOut={soldOut} className={`transition duration-200 ${hoverReveal}`} />}
       </div>
 
-      <Link href={href} className="mt-3.5 flex flex-1 flex-col rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-        {(product.brand || sub) && (
-          <p className="truncate text-xs text-muted">
-            {product.brand && <span className="font-medium text-ink-soft">{product.brand}</span>}
-            {product.brand && sub && <span aria-hidden="true"> · </span>}
-            {sub}
-          </p>
-        )}
-        <h3 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-ink decoration-ink/30 underline-offset-4 group-hover:underline sm:text-[15px]">{product.name}</h3>
-
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-          <span className="text-[15px] font-semibold text-ink"><Price price={product.price} mrp={product.mrp} /></span>
+      <Link href={href} className="mt-3 flex flex-1 flex-col rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink decoration-primary/40 underline-offset-4 group-hover:underline">{product.name}</h3>
+        {age && <p className="mt-1 text-[13px] text-muted">Ages {age}</p>}
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-2">
+          <span className="text-[15px] text-ink"><Price price={product.price} mrp={product.mrp} /></span>
           {!!product.reviewCount && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted" aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${product.reviewCount} reviews`}>
-              <span aria-hidden="true" className="inline-flex items-center gap-1">
-                <span className="text-warning">★</span>
-                <b className="font-semibold text-ink">{rating.toFixed(1)}</b>
-                <span>({product.reviewCount})</span>
-              </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-muted" aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${product.reviewCount} reviews`}>
+              <span aria-hidden="true" className="text-warning">★</span>
+              <span aria-hidden="true"><b className="font-semibold text-ink">{rating.toFixed(1)}</b> ({product.reviewCount})</span>
             </span>
           )}
         </div>
+        {low && <p className="mt-1 text-[13px] font-medium text-danger">Only {product.stock} left</p>}
       </Link>
     </article>
   );

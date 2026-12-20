@@ -113,7 +113,7 @@ export default function CartPage() {
 
         <Link
           href="/"
-          className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#1f1e22] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+          className="btn btn-primary mt-6 px-7"
         >
           Continue shopping
         </Link>
@@ -137,10 +137,10 @@ export default function CartPage() {
       <section className="md:col-span-2">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="eyebrow">
               Your selection
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+            <h1 className="mt-1 font-heading text-3xl font-extrabold tracking-[-0.01em] text-ink">
               Your cart
             </h1>
           </div>
@@ -237,14 +237,14 @@ export default function CartPage() {
   href="/checkout"
   aria-disabled={outOfStock}
   tabIndex={outOfStock ? -1 : undefined}
-  className={`group relative mt-5 flex min-h-[52px] w-full items-center justify-center rounded-lg px-4 py-3 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 ${
+  className={`group relative mt-5 flex min-h-[52px] w-full items-center justify-center rounded-full px-4 py-3 text-on-primary transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
     outOfStock
-      ? "pointer-events-none bg-neutral-400"
-      : "bg-[#1f1e22] hover:bg-black"
+      ? "pointer-events-none bg-subtle"
+      : "bg-primary hover:bg-primary-dark active:scale-[.98]"
   }`}
 >
   <span className="flex items-center justify-center gap-3">
-    <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
+    <span className="whitespace-nowrap font-heading text-base font-semibold">
       Checkout
     </span>
 
@@ -253,7 +253,7 @@ export default function CartPage() {
         <span
           key={l.alt}
           className={`flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border bg-white ${
-            outOfStock ? "border-neutral-400" : "border-[#1f1e22]"
+            outOfStock ? "border-subtle" : "border-primary"
           }`}
         >
           <img

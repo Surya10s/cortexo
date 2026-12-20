@@ -18,7 +18,7 @@ export default async function Collections() {
   return (
     <div className="container-x py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "Collections", path: "/collections" }]} />
-      <h1 className="mt-4 font-heading text-3xl font-semibold sm:text-5xl">Collections &amp; gift guides</h1>
+      <h1 className="mt-4 font-heading text-[2.1rem] font-extrabold tracking-[-0.015em] sm:text-5xl">Collections &amp; gift guides</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink-soft">Themed edits to help you find the right toy faster.</p>
       {list.length === 0 ? (
         <p className="mt-10 rounded-4xl bg-butter p-10 text-center text-ink-soft">New collections are coming soon. <Link href="/shop" className="font-bold text-primary underline">Browse all toys</Link> in the meantime.</p>

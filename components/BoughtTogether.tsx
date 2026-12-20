@@ -18,10 +18,10 @@ export default function BoughtTogether({ current, others, heading, sub }: { curr
   const total = chosen.reduce((s, i) => s + i.price, 0);
   if (!others.length || current.stock <= 0) return null;
   return (
-    <section aria-labelledby="fbt" className="mt-16 rounded-4xl bg-butter p-5 sm:p-8">
+    <section aria-labelledby="fbt" className="rounded-[2rem] bg-butter p-5 sm:p-10">
       <h2 id="fbt" className="section-title">{heading}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{sub}</p>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+      <p className="mt-2 text-[15px] text-ink-soft">{sub}</p>
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {all.map((i, idx) => (
           <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft">
             <input type="checkbox" id={`fbt-${i.id}`} checked={i.id === current.id || picked.has(i.id)} disabled={i.id === current.id}

@@ -11,16 +11,16 @@ export default function ProductRail({ id, eyebrow, title, subtitle, products, hr
 }) {
   if (!products.length) return null;
   return (
-    <section aria-labelledby={id} className={`container-x ${spaced ? "mt-14 sm:mt-20" : ""}`}>
-      <div className="flex items-end justify-between gap-4">
-        <div>
+    <section aria-labelledby={id} className={`container-x ${spaced ? "mt-20 sm:mt-24" : ""}`}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h2 id={id} className="section-title mt-1.5">{title}</h2>
-          {subtitle && <p className="mt-2 max-w-xl text-ink-soft">{subtitle}</p>}
+          <h2 id={id} className="section-title mt-1">{title}</h2>
+          {subtitle && <p className="lede mt-3">{subtitle}</p>}
         </div>
-        {href && <Link href={href} className="link-quiet shrink-0">{hrefLabel} &rarr;</Link>}
+        {href && <Link href={href} className="link-arrow shrink-0">{hrefLabel}</Link>}
       </div>
-      <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:grid lg:snap-none lg:grid-cols-4 lg:gap-x-4 lg:gap-y-8 lg:overflow-visible">
+      <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:grid lg:snap-none lg:grid-cols-4 lg:gap-x-4 lg:gap-y-8 lg:overflow-visible">
         {products.slice(0, 8).map((p, i) => (
           <div key={p.id} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-auto">
             <ProductCard product={p} priority={priorityFirst && i < 2} />

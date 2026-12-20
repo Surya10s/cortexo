@@ -16,7 +16,7 @@ export default async function Learn() {
   return (
     <div className="container-x py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "Learning hub", path: "/learn" }]} />
-      <h1 className="mt-4 font-heading text-3xl font-semibold sm:text-5xl">The learning hub</h1>
+      <h1 className="mt-4 font-heading text-[2.1rem] font-extrabold tracking-[-0.015em] sm:text-5xl">The learning hub</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink-soft">Practical guides on choosing toys, supporting skills through play, and making the most of playtime at home.</p>
       {list.length === 0 ? <p className="mt-10 rounded-4xl bg-butter p-10 text-center text-ink-soft">Guides are on their way.</p> : (
         <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

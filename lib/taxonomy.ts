@@ -34,8 +34,8 @@ export const AGE_GROUPS: AgeGroup[] = [
     lookFor: ["Kits with a clear goal and room to experiment", "Logic and strategy games for two or more players", "Instructions a child can read mostly on their own", "Parts that can be rebuilt in different ways"],
   },
   {
-    slug: "8-plus-years", label: "8+ years", short: "8+", minMonths: 96, maxMonths: null, emoji: "🚀", tone: "lilac",
-    headline: "Challenging educational toys for 8 years and up",
+    slug: "8-plus-years", label: "8–12 years", short: "8–12", minMonths: 96, maxMonths: null, emoji: "🚀", tone: "lilac",
+    headline: "Challenging educational toys for 8 to 12 year olds",
     intro: "Older children want real challenges: multi-step builds, deeper strategy, electronics and science kits, and puzzles that take more than one sitting. The right toy respects their ability and gives them something to be proud of when it is finished.",
     lookFor: ["Multi-step projects with a satisfying finished result", "Strategy games with depth and replay value", "Kits that explain the science behind what they build", "Quality parts that survive repeated use"],
   },

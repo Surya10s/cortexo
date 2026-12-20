@@ -19,9 +19,9 @@ export default async function Shop({ searchParams }: Props) {
   return (
     <div className="container-x py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "Shop", path: "/shop" }]} />
-      <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{sp.q ? "Search results" : "All educational toys"}</h1>
-      <p className="mt-2 max-w-2xl text-ink-soft">Filter by age, skill or category to find a toy that fits your child right now.</p>
-      <div className="mt-8"><ProductListing basePath="/shop" sp={sp} /></div>
+      <h1 className="mt-5 font-heading text-[2.1rem] font-extrabold leading-[1.04] tracking-[-0.015em] sm:text-5xl">{sp.q ? "Search results" : "All educational toys"}</h1>
+      <p className="lede mt-4">Filter by age, skill or category to find a toy that fits your child right now.</p>
+      <div className="mt-10"><ProductListing basePath="/shop" sp={sp} /></div>
     </div>
   );
 }

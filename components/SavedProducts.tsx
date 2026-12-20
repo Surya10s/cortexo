@@ -32,7 +32,7 @@ export function WishlistGrid() {
     return (
       <div className="rounded-4xl bg-butter px-6 py-16 text-center">
         <p className="text-5xl">💛</p>
-        <h2 className="mt-3 font-heading text-2xl font-semibold">Nothing saved yet</h2>
+        <h2 className="mt-3 font-heading text-2xl font-extrabold tracking-[-0.01em]">Nothing saved yet</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">Tap the heart on any toy to keep it here for later. Your list stays on this device.</p>
         <Link href="/shop" className="btn btn-primary mt-6">Explore toys</Link>
       </div>

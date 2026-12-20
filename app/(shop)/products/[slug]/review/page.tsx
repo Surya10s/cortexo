@@ -15,7 +15,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   const order = orderId ? await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } }) : null;
 
   const msg = (m: string) => (
-    <div className="mx-auto max-w-xl text-center"><h1 className="text-2xl font-semibold">Write a review</h1><p className="mt-3 text-ink-soft">{m}</p>
+    <div className="mx-auto max-w-xl text-center"><h1 className="font-heading text-3xl font-extrabold tracking-[-0.01em]">Write a review</h1><p className="mt-3 text-ink-soft">{m}</p>
       <Link href="/" className="btn btn-primary mt-4">Back to shop</Link></div>
   );
   if (!product || !order || !t || !constEq(t, order.accessToken) || !order.items.some((i) => i.productId === product.id)) {
@@ -27,7 +27,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
 
   return (
     <form action={submitReview} className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-semibold">Review: {product.name}</h1>
+      <h1 className="font-heading text-3xl font-extrabold tracking-[-0.01em]">Review: {product.name}</h1>
       <input type="hidden" name="productId" value={product.id} />
       <input type="hidden" name="orderId" value={order.id} />
       <input type="hidden" name="token" value={t} />

@@ -41,7 +41,7 @@ export default async function CollectionPage({ params }: Props) {
           <div className="mt-5 grid items-center gap-6 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <p className="eyebrow">Curated collection</p>
-              <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-5xl">{c.name}</h1>
+              <h1 className="mt-2 font-heading text-[2.1rem] font-extrabold tracking-[-0.015em] sm:text-5xl">{c.name}</h1>
               {c.tagline && <p className="mt-3 text-lg text-ink-soft">{c.tagline}</p>}
               {c.description && <p className="mt-4 max-w-2xl whitespace-pre-line leading-8 text-ink-soft">{c.description}</p>}
             </div>

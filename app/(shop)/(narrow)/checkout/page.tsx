@@ -69,7 +69,7 @@ function loadRazorpay(): Promise<boolean> {
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="px-1 text-sm font-medium uppercase tracking-wide text-muted">{children}</h2>;
+  return <h2 className="px-1 font-heading text-base font-semibold text-ink">{children}</h2>;
 }
 
 function MethodChip({ children }: { children: React.ReactNode }) {
@@ -84,7 +84,7 @@ function MethodChip({ children }: { children: React.ReactNode }) {
 
 function PaymentMethodsBox() {
   return (
-    <div className="rounded-2xl border border-primary/70 bg-[#F8F8FD] p-4">
+    <div className="rounded-3xl border-2 border-primary/30 bg-primary-soft p-4">
       {/* Heading and payment logos */}
       <div className="flex items-start justify-between gap-3">
         <p className="text-[15px] font-semibold leading-6 text-ink">
@@ -142,12 +142,12 @@ function PayNowButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="group relative flex min-h-[58px] w-full items-center justify-center rounded-lg bg-[#1f1e22] px-4 py-3 text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-400"
+      className="group relative flex min-h-[60px] w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-on-primary transition hover:bg-primary-dark active:translate-y-0.5 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:shadow-none"
     >
       <span className="flex w-full items-center justify-between gap-3">
         {/* Left: label + logos */}
         <span className="flex min-w-0 items-center gap-3">
-          <span className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
+          <span className="whitespace-nowrap font-heading text-lg font-semibold">
             {busy ? "Opening payment…" : "Pay now"}
           </span>
 
@@ -156,7 +156,7 @@ function PayNowButton({
               {PAY_LOGOS.map((l) => (
                 <span
                   key={l.alt}
-                  className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-[#1f1e22] bg-white group-disabled:border-neutral-400"
+                  className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-surface group-disabled:border-subtle"
                 >
                   <img
                     src={l.src}
@@ -547,7 +547,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={handleSubmit((c) => { saveCustomer(c); setSaved(c); setEditing(false); })}
-                  className="w-full rounded-xl bg-primary px-4 py-3 font-medium text-white"
+                  className="min-h-[48px] w-full rounded-full bg-primary px-4 py-3 font-semibold text-on-primary transition hover:bg-primary-dark active:scale-[.98]"
                 >
                   Save address
                 </button>

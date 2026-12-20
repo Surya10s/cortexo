@@ -1,3 +1,45 @@
+## 2026-12-21 (2): new brand and storefront redesign ("Modern Playful Premium")
+
+Replaces the "playful look" entry below. No checkout, payment, coupon, sign-in, admin, order, email-sending, WhatsApp,
+database or API code was changed: only how pages look and read.
+
+- **Brand**: new logo (a blue jigsaw piece with its missing yellow piece leaping out) and a Syne wordmark, built by
+  `scripts/build-logo.py` into `public/brand/`, `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png`, `app/opengraph-image.png`
+  and `components/BrandLogo.tsx`. Works on cream, white, blue and dark backgrounds.
+- **Palette** (`theme/theme.config.ts`): Curiosity Blue #263D91, Discovery Yellow #FFCE55, Creative Coral #F07861,
+  Growth Green #5D9B78 on cream #FAF7F0. Secondary text is #6B6861, not #77746D, because #77746D fails accessible contrast on cream.
+  Coral and green always carry dark text; white text on them fails contrast.
+- **Fonts**: Outfit (headings) and DM Sans (body), self-hosted in `app/fonts/` with their OFL licences. To change the heading font
+  site-wide, swap the file in `lib/fonts.tsx`. Syne is kept only for the logo wordmark (`scripts/build-logo.py`). Fredoka and Nunito removed.
+- **Header**: slim announcement bar (free shipping, prepaid discount, easy returns), sticky header with Shop, Shop by age,
+  Shop by skill, Bestsellers and About us menus, search, wishlist and cart; full-screen cream menu on phones. No account link.
+- **Homepage**: new hero ("Less scrolling. More discovering.") with a photo slot (`lib/banners.ts`), shop by age, bestsellers
+  (shown as "Our favourites" until real sales exist), why parents choose us, learning through play, screen-free band,
+  featured collections, parent reviews, recently added. `components/HeroCarousel.tsx` removed.
+- **Shop, age, skill and category pages**: coloured headers per age and skill, written category guides (`lib/categoryCopy.ts`),
+  filters for age, skill, price and in-stock, clearer pagination.
+- **Product page**: buy box with age and skill chips; sections for why parents will love it, what your child can learn,
+  how to play, details and safety, reviews and FAQs. Sections only show when the product has that information.
+- The "8+ years" age group now reads "8–12 years" (link stays `/age/8-plus-years`).
+- Cart, checkout, tracking, wishlist, learning hub, collections, info, 404 and order pages restyled to match.
+  Order emails use the new colours (`lib/emailTemplates.ts`).
+
+## 2026-12-21: playful look
+
+- New cheerful palette in `theme/theme.config.ts`: tomato red + teal on sunny cream, deep plum ink, brighter pastel tints, new `sun` yellow.
+  All text/background pairs checked for readability (white on buttons 4.8:1 and 5.1:1; ink on tints 11:1+).
+- Rounder corners again (`tailwind.config.ts`), chunky "candy" buttons and friendly coloured section labels instead of spaced-out capitals (`app/globals.css`).
+- Black removed from the storefront: hero, category tiles, gift finder, Add to cart / Buy now, cart and checkout buttons, header cart button,
+  badges and footer now use the theme colours. Hard-coded styles flagged by `check:theme` dropped from 35 to 3.
+- Homepage: sunny hero with soft shapes and a tilted photo, rainbow category and age tiles, colourful trust icons and guide cards.
+- Teal announcement bar, mint footer with a wavy edge, friendlier product cards (age pill, rounded heading font).
+
+## 2026-12-20: The Curated 20
+
+- 20 new educational toys from the supplier catalogue, ready to import as hidden drafts: `scripts/curated-collection*.ts`,
+  photos in `public/products/ll-*.jpg`, `npm run db:curated`. See `CURATED_20.md`.
+- Fixed: on phones, a long product name in "Pairs well with" made product pages wider than the screen (`components/BoughtTogether.tsx`).
+
 ## 2026-12-16: faster pages
 
 - Storefront cache lifetime 60 s → 1 hour (`lib/data.ts` and the `revalidate` of 9 pages). Changes still show at once, because every

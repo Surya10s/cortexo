@@ -2,7 +2,7 @@ import Link from "next/link";
 import Breadcrumbs from "./Breadcrumbs";
 import { CheckIcon } from "./Icons";
 import ProductListing from "./ProductListing";
-import { toneBg } from "@/lib/tone";
+import { ageLook, skillLook } from "@/lib/brandVisuals";
 import { AGE_GROUPS, SKILLS, type Tone } from "@/lib/taxonomy";
 import { getArticles, getCategories, getTaxonomyCounts } from "@/lib/data";
 import type { RawParams } from "@/lib/listingParams";
@@ -17,22 +17,32 @@ export default async function HubPage(props: {
   const related = articles.filter((a) => (props.current.age && a.ageGroup === props.current.age) || (props.current.skill && a.skill === props.current.skill)).slice(0, 3);
   const ages = AGE_GROUPS.filter((a) => a.slug !== props.current.age && (counts.ages[a.slug] ?? 0) > 0);
   const skills = SKILLS.filter((s) => s.slug !== props.current.skill && (counts.skills[s.slug] ?? 0) > 0);
+  // Each hub wears its own colour: an age's tile and shape, a skill's tile and icon, or yellow for categories.
+  const age = props.current.age ? ageLook(props.current.age) : null;
+  const skill = props.current.skill ? skillLook(props.current.skill) : null;
+  const tile = age?.tile ?? skill?.tile ?? "bg-butter";
+  const dark = age?.text === "text-on-primary";
   return (
     <>
-      <section className={`py-10 sm:py-16`}>
-        <div className="container-x">
-          <Breadcrumbs items={props.crumbs} />
-          <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <div className="container-x pt-6 sm:pt-8"><Breadcrumbs items={props.crumbs} /></div>
+      <section className="container-x mt-5">
+        <div className={`relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 ${tile} ${dark ? "text-on-primary" : "text-ink"}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 hidden h-48 w-48 sm:block lg:h-64 lg:w-64">
+            {age ? <span className={`absolute inset-0 ${age.shape} ${age.shapeClass === "shape-quarter" ? "shape-quarter-l" : age.shapeClass}`} />
+              : skill ? <span className="absolute inset-0 grid place-items-center rounded-full bg-surface/70"><skill.Icon className={`h-24 w-24 lg:h-32 lg:w-32 ${skill.icon}`} strokeWidth={1.5} /></span>
+              : <span className="absolute inset-0 bg-sun shape-arch" />}
+          </div>
+          <div className="relative grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:pr-40">
             <div>
-              <p className="eyebrow">{props.eyebrow}</p>
-              <h1 className="mt-3 max-w-3xl font-heading text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-5xl">{props.title}</h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">{props.intro}</p>
+              <p className={`text-sm font-semibold ${dark ? "text-on-primary/80" : "text-ink-soft"}`}>{props.eyebrow}</p>
+              <h1 className="mt-3 max-w-[20ch] font-heading text-[2.1rem] font-extrabold leading-[1.04] tracking-[-0.015em] sm:text-5xl">{props.title}</h1>
+              <p className={`mt-5 max-w-[62ch] text-base leading-7 sm:text-lg sm:leading-8 ${dark ? "text-on-primary/85" : "text-ink-soft"}`}>{props.intro}</p>
             </div>
             {props.lookFor && props.lookFor.length > 0 && (
-              <div className="rounded-2xl bg-white p-6 sm:p-7">
-                <h2 className="font-heading text-lg font-semibold">What to look for</h2>
+              <div className="rounded-3xl bg-surface p-6 text-ink sm:p-7">
+                <h2 className="font-heading text-lg font-bold">What to look for</h2>
                 <ul className="mt-4 space-y-3 text-[15px] leading-6 text-ink-soft">
-                  {props.lookFor.map((l) => <li key={l} className="flex gap-3"><CheckIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />{l}</li>)}
+                  {props.lookFor.map((l) => <li key={l} className="flex gap-3"><CheckIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-success" />{l}</li>)}
                 </ul>
               </div>
             )}
@@ -51,8 +61,8 @@ export default async function HubPage(props: {
             {related.map((a) => (
               <li key={a.slug}>
                 <Link href={`/learn/${a.slug}`} className="group block h-full border-t border-line pt-5 transition-colors hover:border-primary">
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{a.topic ?? "Guide"}</span>
-                  <span className="mt-2 block font-heading text-lg font-semibold leading-snug transition-colors group-hover:text-primary">{a.title}</span>
+                  <span className="text-sm font-semibold text-secondary-dark">{a.topic ?? "Guide"}</span>
+                  <span className="mt-2 block font-heading text-lg font-bold leading-snug transition-colors group-hover:text-primary">{a.title}</span>
                   <span className="mt-2 line-clamp-2 block text-[15px] leading-7 text-muted">{a.excerpt}</span>
                 </Link>
               </li>

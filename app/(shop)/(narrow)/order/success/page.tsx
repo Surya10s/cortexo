@@ -15,7 +15,7 @@ const grid = {
   backgroundSize: "40px 40px",
 };
 const card = "rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
-const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted";
+const eyebrow = "font-heading text-base font-semibold text-primary";
 
 const STEPS = [
   { title: "Order placed", description: "We have received your order." },
@@ -110,13 +110,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       {pending && <AutoRefresh />}
 
       {/* Status hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-primary px-6 py-10 text-center text-white sm:py-12">
+      <section className="relative overflow-hidden rounded-4xl bg-primary px-6 py-10 text-center text-white sm:py-12">
         <div className="pointer-events-none absolute inset-0" style={grid} aria-hidden="true" />
         <div className="relative">
           <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${exceptional || stockShort ? "bg-white/10 ring-1 ring-white/30" : "bg-surface text-ink"}`}>
             <Icon name={icon} size={28} />
           </span>
-          <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">Order #{order.orderNumber}</p>
+          <p className="mt-6 font-heading text-sm font-semibold text-white/85">Order #{order.orderNumber}</p>
           <h1 className={`${display} mx-auto mt-2 max-w-xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl`}>{heading}</h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/70">{message}</p>
 

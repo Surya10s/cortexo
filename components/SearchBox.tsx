@@ -85,7 +85,7 @@ export default function SearchBox({ autoFocus = false, onNavigate }: { autoFocus
           role="combobox" aria-expanded={showPanel} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${id}-o${active}` : undefined}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key}
-          className="h-12 w-full rounded-full border border-transparent bg-surface-alt pl-12 pr-5 text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-primary focus:bg-white"
+          className="h-12 w-full rounded-full border border-line-strong bg-surface pl-12 pr-5 text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
         />
       </form>
       {showPanel && (

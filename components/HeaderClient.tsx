@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 import SearchBox from "./SearchBox";
-import { HeartIcon, SearchIcon, CloseIcon } from "./Icons";
+import { BrandLogo } from "./BrandLogo";
 import { brand } from "@/theme/theme.config";
+import { ageLook, skillLook } from "@/lib/brandVisuals";
 
 export type NavData = {
   ages: { slug: string; label: string; emoji: string }[];
@@ -16,13 +18,10 @@ export type NavData = {
   hasArticles: boolean;
 };
 
-type Tile = { label: string; hint: string; href: string };
+type Panel = "age" | "skill" | null;
 
-const MINOR_LINKS = [
-  { label: "Shipping & returns", href: "/info#shipping" },
-  { label: "Privacy", href: "/info#privacy" },
-  { label: "Terms", href: "/info#terms" },
-];
+const BESTSELLERS = "/shop?sort=bestselling";
+const ABOUT = "/info#about";
 
 export function SiteHeader({ nav }: { nav: NavData }) {
   const { count, ready } = useCart();
@@ -30,41 +29,31 @@ export function SiteHeader({ nav }: { nav: NavData }) {
   const pathname = usePathname();
 
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // mobile menu
+  const [panel, setPanel] = useState<Panel>(null); // desktop dropdown
   const [searchOpen, setSearchOpen] = useState(false);
-
-  const progressRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
   const [menuTop, setMenuTop] = useState(72);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
   const searchPanel = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
 
-  const tiles: Tile[] = [
-    { label: "Shop all toys", hint: "Browse everything", href: "/shop" },
-    ...(nav.hasCollections ? [{ label: "Gifts & collections", hint: "Ready-made ideas", href: "/collections" }] : []),
-    ...(nav.hasArticles ? [{ label: "Learning hub", hint: "Guides for parents", href: "/learn" }] : []),
-    { label: "Track your order", hint: "Where's my parcel?", href: "/track" },
-    { label: "Contact us", hint: "Say hello", href: "/info#contact" },
-    { label: "About us", hint: "Our story", href: "/info#about" },
-  ];
+  const closeAll = () => { setOpen(false); setPanel(null); setSearchOpen(false); };
 
-  // Scroll effect and progress stripe
+  // A hairline and frosted background appear once the page scrolls; the bar's height never changes (no layout shift).
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      // Two thresholds so the bar never flickers when you stop right at the edge.
-      setScrolled((was) => (was ? y > 8 : y > 32));
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-    };
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 4 : window.scrollY > 16));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+  }, []);
 
-  // The menu starts right under the header (which sits below the announcement bar until you scroll),
-  // so its first link is never hidden behind the header.
+  // Close everything after navigation.
+  useEffect(() => { closeAll(); }, [pathname]);
+
+  // The mobile menu starts right under the header, which sits below the announcement bar until you scroll.
   useEffect(() => {
     if (!open) return;
     const measure = () => setMenuTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 72)));
@@ -73,282 +62,215 @@ export function SiteHeader({ nav }: { nav: NavData }) {
     return () => window.removeEventListener("resize", measure);
   }, [open]);
 
-  // Close everything after navigation
-  useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
-
-  // Lock page scroll while the menu is open; Escape closes menu / search
+  // Lock page scroll under the mobile menu; Escape closes whatever is open.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (open) { setOpen(false); buttonRef.current?.focus(); }
+      if (open) { setOpen(false); menuBtn.current?.focus(); }
       else if (searchOpen) { setSearchOpen(false); searchBtn.current?.focus(); }
+      else setPanel(null);
     };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [open, searchOpen]);
 
-  // Click outside the search panel closes it
+  // Clicking outside the header closes the search panel and dropdowns.
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen && !panel) return;
     const away = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!searchPanel.current?.contains(t) && !searchBtn.current?.contains(t)) setSearchOpen(false);
+      if (!headerRef.current?.contains(e.target as Node)) { setSearchOpen(false); setPanel(null); }
     };
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
-  }, [searchOpen]);
+  }, [searchOpen, panel]);
 
-  const isCurrent = (href: string) => !href.includes("#") && (pathname === href || pathname.startsWith(href + "/"));
+  const hoverOpen = (p: Panel) => { window.clearTimeout(hoverTimer.current); setPanel(p); setSearchOpen(false); };
+  const hoverClose = () => { window.clearTimeout(hoverTimer.current); hoverTimer.current = window.setTimeout(() => setPanel(null), 160); };
+
+  const here = (href: string) => {
+    if (href.includes("#") || href.includes("?")) return false;
+    return pathname === href || pathname.startsWith(href + "/");
+  };
   const wishCount = wish.ready ? wish.ids.length : 0;
+  const iconBtn = "relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full text-ink transition-colors hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const navLink = "relative inline-flex h-11 items-center gap-1 rounded-full px-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-ink/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-[current=page]:text-primary aria-expanded:bg-ink/[0.05]";
+  const badge = "absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[11px] font-bold leading-none text-ink";
 
   return (
-    <>
-      <style>{`
-        html { scroll-padding-top: 84px; scroll-behavior: smooth; scrollbar-gutter: stable; }
-        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-        :root { --spring: cubic-bezier(.34,1.56,.64,1); --ease: cubic-bezier(.22,1,.36,1); }
-
-        /* Bar: transparent at the top, frosted glass once you scroll */
-        .snav {
-          position: sticky; top: 0; z-index: 70; height: 68px; box-sizing: border-box;
-          padding: 0 clamp(14px, 4vw, 40px);
-          display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-          background: transparent;
-          border-bottom: 1px solid transparent;
-          /* Fixed height: animating the height of a sticky bar moves the page and makes it jump while scrolling. */
-          transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
-        }
-        .snav.is-scrolled {
-          background: rgb(var(--color-canvas) / .72);
-          -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
-          border-bottom-color: rgb(var(--color-ink) / .07);
-          box-shadow: 0 8px 30px -18px rgb(var(--color-ink) / .25);
-        }
-        .snav.is-open { background: transparent; border-bottom-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-        .snav a, .snav button, .smenu a, .smenu button { -webkit-tap-highlight-color: transparent; }
-        .snav :focus-visible, .smenu :focus-visible { outline: 2px solid rgb(var(--color-primary)); outline-offset: 3px; border-radius: 14px; }
-
-        /* Brand: clean wordmark with an accent dot; letters lift gently on hover */
-        .sbrand {
-          grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 8px;
-          color: rgb(var(--color-ink)); text-decoration: none;
-          font-family: var(--font-heading), system-ui, sans-serif; font-weight: 700;
-          font-size: clamp(19px, 5vw, 23px); letter-spacing: -0.035em; white-space: nowrap;
-        }
-        .sbrand-word { display: inline-flex; align-items: baseline; }
-        .sbrand-word span { display: inline-block; transition: transform .3s var(--spring); }
-        .sbrand-word::after {
-          content: ""; width: .28em; height: .28em; margin-left: .08em; border-radius: 50%;
-          background: rgb(var(--color-primary)); align-self: flex-end; margin-bottom: .2em;
-          transition: transform .4s var(--spring);
-        }
-        .sbrand:hover .sbrand-word span { animation: lift .5s var(--spring) both; animation-delay: calc(var(--i) * 30ms); }
-        .sbrand:hover .sbrand-word::after { transform: scale(1.5); }
-        @keyframes lift { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-4px); } }
-
-        /* Icon buttons: menu, search, wishlist, cart */
-        .sbub {
-          position: relative; width: 42px; height: 42px; border: none; padding: 0; cursor: pointer;
-          display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-          color: rgb(var(--color-ink)); background: transparent; border-radius: 14px;
-          transition: transform .25s var(--spring), background .2s, color .2s;
-        }
-        @media (min-width: 480px) { .sbub { width: 44px; height: 44px; } }
-        .sbub svg { width: 22px; height: 22px; }
-        .sbub:hover { background: rgb(var(--color-ink) / .06); }
-        .sbub:active { transform: scale(.92); }
-        .sbub[aria-expanded="true"] { background: rgb(var(--color-ink) / .08); }
-        .sham { grid-column: 1; justify-self: start; z-index: 72; }
-        .sham i {
-          position: absolute; left: 50%; width: 20px; margin-left: -10px; height: 2px;
-          background: currentColor; border-radius: 2px;
-          transition: transform .4s var(--spring), top .4s var(--spring), width .3s var(--ease), opacity .2s;
-        }
-        .sham i:nth-child(1) { top: calc(50% - 6px); }
-        .sham i:nth-child(2) { top: calc(50% - 1px); width: 13px; }
-        .sham i:nth-child(3) { top: calc(50% + 4px); }
-        .sham:hover i:nth-child(2) { width: 20px; }
-        .sham[aria-expanded="true"] i:nth-child(1) { top: calc(50% - 1px); transform: rotate(45deg); }
-        .sham[aria-expanded="true"] i:nth-child(2) { opacity: 0; transform: scaleX(0); }
-        .sham[aria-expanded="true"] i:nth-child(3) { top: calc(50% - 1px); transform: rotate(-45deg); }
-        .sright { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; z-index: 72; }
-        .swish { display: none; }
-        @media (min-width: 480px) { .swish { display: flex; } }
-        /* Cart is the one solid button, so it reads as the main action */
-        .sright > .sbub:last-child { color: rgb(var(--color-canvas)); background: rgb(var(--color-ink)); border-radius: 999px; margin-left: 4px; }
-        .sright > .sbub:last-child:hover { background: rgb(var(--color-primary)); color: rgb(var(--color-on-primary)); transform: translateY(-1px); }
-        .sbadge {
-          position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box;
-          border-radius: 999px; background: rgb(var(--color-primary)); color: rgb(var(--color-on-primary));
-          border: 2px solid rgb(var(--color-canvas));
-          font-family: var(--font-body), system-ui, sans-serif; font-weight: 700; font-size: 10px; line-height: 1;
-          display: flex; align-items: center; justify-content: center; animation: pop .4s var(--spring);
-        }
-        .sright > .sbub:last-child .sbadge { background: rgb(var(--color-warning)); color: rgb(var(--color-ink)); }
-        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-
-        /* Scroll progress: a hairline along the bottom edge */
-        .sprog-track { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; opacity: 0; transition: opacity .3s; pointer-events: none; }
-        .is-scrolled .sprog-track { opacity: 1; }
-        .is-open .sprog-track { opacity: 0; }
-        .sprog { height: 100%; background: linear-gradient(90deg, rgb(var(--color-primary)), rgb(var(--color-secondary))); transform: scaleX(0); transform-origin: left; }
-
-        /* Search panel */
-        .ssearch {
-          position: absolute; left: clamp(14px, 4vw, 40px); right: clamp(14px, 4vw, 40px); top: calc(100% + 10px); z-index: 71;
-          max-width: 640px; margin: 0 auto; padding: 10px; border-radius: 22px;
-          background: rgb(var(--color-surface) / .9);
-          -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-          border: 1px solid rgb(var(--color-ink) / .08);
-          box-shadow: 0 24px 60px -20px rgb(var(--color-ink) / .35);
-          animation: drop .35s var(--ease);
-        }
-        @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
-
-        /* Full-screen menu */
-        .smenu {
-          position: fixed; inset: 0; z-index: 68; background: rgb(var(--color-canvas)); color: rgb(var(--color-ink));
-          overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
-          padding: calc(var(--menu-top, 72px) + 20px) clamp(18px, 6vw, 56px) 36px;
-          opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s .3s;
-        }
-        .smenu.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s ease, visibility 0s; }
-        .sinner { position: relative; margin: 0 auto; width: 100%; max-width: 640px; }
-
-        /* Main links: big type list */
-        .smgrid { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--color-ink) / .08); }
-        .smgrid li { border-bottom: 1px solid rgb(var(--color-ink) / .08); opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .6s var(--ease); }
-        .smenu.is-open .smgrid li { opacity: 1; transform: none; }
-        .smtile {
-          display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 16px;
-          padding: 18px 2px; text-decoration: none; color: rgb(var(--color-ink));
-        }
-        .smnum { font-family: var(--font-body), system-ui, sans-serif; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: rgb(var(--color-ink) / .35); transition: color .2s; }
-        .smtitle {
-          font-family: var(--font-heading), system-ui, sans-serif; font-weight: 600; font-size: clamp(24px, 6.5vw, 34px);
-          letter-spacing: -0.035em; line-height: 1.05; transition: transform .35s var(--ease), color .2s;
-        }
-        .smhint { font-family: var(--font-body), system-ui, sans-serif; font-size: 13px; color: rgb(var(--color-ink) / .5); text-align: right; white-space: nowrap; transition: color .2s; }
-        .smhint::after { content: "→"; display: inline-block; margin-left: 8px; transition: transform .3s var(--ease); }
-        @media (max-width: 479px) { .smhint { font-size: 0; } .smhint::after { font-size: 18px; margin-left: 0; } }
-        .smtile:hover .smtitle { transform: translateX(6px); }
-        .smtile:hover .smnum, .smtile[aria-current="page"] .smnum { color: rgb(var(--color-primary)); }
-        .smtile:hover .smhint { color: rgb(var(--color-ink)); }
-        .smtile:hover .smhint::after { transform: translateX(4px); }
-        .smtile[aria-current="page"] .smtitle { color: rgb(var(--color-primary)); }
-
-        /* Browse groups (age, skill, category) */
-        .sgroups { margin-top: 36px; display: grid; gap: 22px; opacity: 0; transition: opacity .4s .3s; }
-        .smenu.is-open .sgroups { opacity: 1; }
-        .sgroups h2 { margin: 0 0 10px; font-family: var(--font-body), system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(var(--color-ink) / .45); }
-        .spills { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-        .spills a {
-          display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; text-decoration: none;
-          font-family: var(--font-body), system-ui, sans-serif; font-size: 14px; font-weight: 500; color: rgb(var(--color-ink));
-          border: 1px solid rgb(var(--color-ink) / .12);
-          transition: background .2s, color .2s, border-color .2s;
-        }
-        .spills a:hover { background: rgb(var(--color-ink)); border-color: rgb(var(--color-ink)); color: rgb(var(--color-canvas)); }
-
-        /* Footer of the menu */
-        .smenu-foot { margin-top: 36px; padding-top: 22px; border-top: 1px solid rgb(var(--color-ink) / .08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; opacity: 0; transition: opacity .4s .35s; }
-        .smenu.is-open .smenu-foot { opacity: 1; }
-        .sminor { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-        .sminor a { font-family: var(--font-body), system-ui, sans-serif; font-size: 13px; font-weight: 500; color: rgb(var(--color-ink) / .55); text-decoration: none; padding: 4px 0; transition: color .2s; }
-        .sminor a:hover { color: rgb(var(--color-ink)); text-decoration: underline; text-underline-offset: 4px; }
-        .scta {
-          display: inline-flex; align-items: center; gap: 8px;
-          font-family: var(--font-body), system-ui, sans-serif; font-weight: 600; font-size: 14px;
-          color: rgb(var(--color-canvas)); background: rgb(var(--color-ink)); text-decoration: none;
-          padding: 13px 22px; border-radius: 999px; transition: background .2s, color .2s;
-        }
-        .scta span { transition: transform .25s var(--ease); }
-        .scta:hover { background: rgb(var(--color-primary)); color: rgb(var(--color-on-primary)); }
-        .scta:hover span { transform: translateX(3px); }
-
-        @media (prefers-reduced-motion: reduce) {
-          .snav, .smenu, .smgrid li, .smtitle, .sbub, .sham i, .scta, .spills a, .sminor a, .ssearch { transition-duration: .01ms !important; }
-          .sbadge, .ssearch, .sbrand:hover .sbrand-word span { animation: none !important; }
-        }
-      `}</style>
-
-      <header ref={headerRef} className={`snav${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
-        <button ref={buttonRef} type="button" className="sbub sham" onClick={() => { setOpen((o) => !o); setSearchOpen(false); }}
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-[70] transition-[background-color,border-color,box-shadow] duration-300 ${open ? "border-b border-line bg-canvas" : scrolled || panel ? "border-b border-line bg-canvas/95 backdrop-blur-md" : "border-b border-transparent bg-canvas"}`}
+      onMouseLeave={hoverClose}
+    >
+      <div className="container-x flex h-[68px] items-center gap-2 lg:h-[76px] lg:gap-6">
+        <button ref={menuBtn} type="button" className={`${iconBtn} -ml-2 lg:hidden`} onClick={() => { setOpen((o) => !o); setSearchOpen(false); }}
           aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu">
-          <i /><i /><i />
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
 
-        <Link href="/" className="sbrand" aria-label={`${brand.name} home`} onClick={() => setOpen(false)}>
-          <span className="sbrand-word" aria-hidden="true">
-            {brand.name.split("").map((ch, i) => (
-              <span key={i} style={{ ["--i" as string]: i }}>{ch === " " ? " " : ch}</span>
-            ))}
-          </span>
+        <Link href="/" className="mr-auto shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mr-0" aria-label={`${brand.name} home`}>
+          <BrandLogo className="h-[21px] w-auto min-[400px]:h-6 sm:h-[30px]" />
         </Link>
 
-        <div className="sright">
-          <button ref={searchBtn} type="button" className="sbub" onClick={() => { setSearchOpen((v) => !v); setOpen(false); }} aria-label={searchOpen ? "Close search" : "Search"} aria-expanded={searchOpen}>
-            {searchOpen ? <CloseIcon className="h-6 w-6" /> : <SearchIcon className="h-6 w-6" />}
+        {/* Desktop navigation */}
+        <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
+          <ul className="flex items-center gap-0.5">
+            <li><Link href="/shop" className={navLink} aria-current={here("/shop") ? "page" : undefined}>Shop</Link></li>
+            {nav.ages.length > 0 && (
+              <li onMouseEnter={() => hoverOpen("age")}>
+                <button type="button" className={navLink} aria-expanded={panel === "age"} aria-controls="nav-age" onClick={() => setPanel((p) => (p === "age" ? null : "age"))}>
+                  Shop by age <ChevronDown className={`h-4 w-4 transition-transform ${panel === "age" ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </li>
+            )}
+            {nav.skills.length > 0 && (
+              <li onMouseEnter={() => hoverOpen("skill")}>
+                <button type="button" className={navLink} aria-expanded={panel === "skill"} aria-controls="nav-skill" onClick={() => setPanel((p) => (p === "skill" ? null : "skill"))}>
+                  Shop by skill <ChevronDown className={`h-4 w-4 transition-transform ${panel === "skill" ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </li>
+            )}
+            <li onMouseEnter={() => setPanel(null)}><Link href={BESTSELLERS} className={navLink}>Bestsellers</Link></li>
+            <li onMouseEnter={() => setPanel(null)}><Link href={ABOUT} className={navLink}>About us</Link></li>
+          </ul>
+        </nav>
+
+        <div className="-mr-2 flex items-center">
+          <button ref={searchBtn} type="button" className={iconBtn} onClick={() => { setSearchOpen((v) => !v); setOpen(false); setPanel(null); }}
+            aria-label={searchOpen ? "Close search" : "Search toys"} aria-expanded={searchOpen}>
+            {searchOpen ? <X className="h-[22px] w-[22px]" /> : <Search className="h-[22px] w-[22px]" />}
           </button>
-          <Link href="/wishlist" className="sbub swish" aria-label={`Wishlist${wishCount ? `, ${wishCount} saved` : ""}`} onClick={() => setOpen(false)}>
-            <HeartIcon className="h-6 w-6" />
-            {wishCount > 0 && <span key={wishCount} className="sbadge" aria-hidden="true">{wishCount}</span>}
+          <Link href="/wishlist" className={iconBtn} aria-label={`Wishlist${wishCount ? `, ${wishCount} saved` : ""}`} aria-current={here("/wishlist") ? "page" : undefined}>
+            <Heart className="h-[22px] w-[22px]" />
+            {wishCount > 0 && <span key={wishCount} className={`${badge} motion-safe:animate-[pop_.3s_ease-out]`} aria-hidden="true">{wishCount}</span>}
           </Link>
-          <Link href="/cart" className="sbub" aria-label={ready && count > 0 ? `Cart, ${count} items` : "Cart"} onClick={() => setOpen(false)}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6" />
-            </svg>
-            {ready && count > 0 && <span key={count} className="sbadge" aria-hidden="true">{count}</span>}
+          <Link href="/cart" className={iconBtn} aria-label={ready && count > 0 ? `Cart, ${count} items` : "Cart"} aria-current={here("/cart") ? "page" : undefined}>
+            <ShoppingBag className="h-[22px] w-[22px]" />
+            {ready && count > 0 && <span key={count} className={`${badge} motion-safe:animate-[pop_.3s_ease-out]`} aria-hidden="true">{count}</span>}
           </Link>
         </div>
+      </div>
 
-        {searchOpen && (
-          <div ref={searchPanel} className="ssearch"><SearchBox autoFocus onNavigate={() => setSearchOpen(false)} /></div>
-        )}
+      {/* Search */}
+      {searchOpen && (
+        <div ref={searchPanel} className="border-t border-line bg-canvas">
+          <div className="container-x py-4"><SearchBox autoFocus onNavigate={() => setSearchOpen(false)} /></div>
+        </div>
+      )}
 
-        <div className="sprog-track" aria-hidden="true"><div className="sprog" ref={progressRef} /></div>
-      </header>
+      {/* Desktop dropdown: ages */}
+      {panel === "age" && (
+        <div id="nav-age" className="absolute inset-x-0 top-full hidden border-b border-line bg-surface lg:block" onMouseEnter={() => hoverOpen("age")}>
+          <div className="container-x py-7">
+            <ul className="grid grid-cols-5 gap-3">
+              {nav.ages.map((a) => {
+                const look = ageLook(a.slug);
+                return (
+                  <li key={a.slug}>
+                    <Link href={`/age/${a.slug}`} className={`group relative flex h-full min-h-[132px] flex-col overflow-hidden rounded-2xl p-4 ${look.tile} ${look.text} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+                      <span aria-hidden="true" className={`absolute -bottom-5 -right-5 h-16 w-16 transition-transform duration-300 group-hover:scale-110 ${look.shape} ${look.shapeClass}`} />
+                      <span className="font-heading text-lg font-extrabold tracking-[-0.01em]">{a.label}</span>
+                      <span className={`relative mt-1 max-w-[17ch] text-[13px] leading-snug ${look.sub}`}>{look.blurb}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
 
-      <div id="site-menu" className={`smenu${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}
-        style={{ ["--menu-top" as string]: `${menuTop}px` }}>
-        <div className="sinner">
-          <ul className="smgrid">
-            {tiles.map((l, i) => (
-              <li key={l.href} style={{ transitionDelay: open ? `${0.05 + i * 0.06}s` : "0s" }}>
-                <Link href={l.href} className="smtile" aria-current={isCurrent(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-                  <span className="smnum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="smtitle">{l.label}</span>
-                  <span className="smhint">{l.hint}</span>
-                </Link>
+      {/* Desktop dropdown: skills */}
+      {panel === "skill" && (
+        <div id="nav-skill" className="absolute inset-x-0 top-full hidden border-b border-line bg-surface lg:block" onMouseEnter={() => hoverOpen("skill")}>
+          <div className="container-x py-7">
+            <ul className="grid grid-cols-3 gap-x-6 gap-y-1">
+              {nav.skills.map((s) => {
+                const { Icon, tile, icon } = skillLook(s.slug);
+                return (
+                  <li key={s.slug}>
+                    <Link href={`/skills/${s.slug}`} className="flex items-center gap-3 rounded-xl p-2 text-[15px] font-medium text-ink transition-colors hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tile} ${icon}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                      {s.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile menu: full screen, cream */}
+      <div id="site-menu" className={`fixed inset-x-0 bottom-0 z-[69] overflow-y-auto bg-canvas transition duration-300 lg:hidden ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`}
+        style={{ top: menuTop }} aria-hidden={!open} inert={!open}>
+        <div className="container-x pb-10 pt-4">
+          <ul className="border-b border-line pb-5">
+            {[
+              { label: "Shop all toys", href: "/shop" },
+              { label: "Bestsellers", href: BESTSELLERS },
+              { label: "New arrivals", href: "/shop?sort=new" },
+              ...(nav.hasCollections ? [{ label: "Collections", href: "/collections" }] : []),
+              ...(nav.hasArticles ? [{ label: "Learning hub", href: "/learn" }] : []),
+              { label: "About us", href: ABOUT },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} onClick={() => setOpen(false)} aria-current={here(l.href) ? "page" : undefined}
+                  className="block py-2 font-heading text-[1.75rem] font-extrabold tracking-[-0.01em] text-ink aria-[current=page]:text-primary">{l.label}</Link>
               </li>
             ))}
           </ul>
 
-          <div className="sgroups">
-            {nav.ages.length > 0 && (
-              <section aria-label="Shop by age"><h2>Shop by age</h2>
-                <ul className="spills">{nav.ages.map((a) => <li key={a.slug}><Link href={`/age/${a.slug}`} onClick={() => setOpen(false)}>{a.label}</Link></li>)}</ul></section>
-            )}
-            {nav.skills.length > 0 && (
-              <section aria-label="Shop by skill"><h2>Shop by skill</h2>
-                <ul className="spills">{nav.skills.map((s) => <li key={s.slug}><Link href={`/skills/${s.slug}`} onClick={() => setOpen(false)}>{s.label}</Link></li>)}</ul></section>
-            )}
-            {nav.categories.length > 0 && (
-              <section aria-label="Categories"><h2>Categories</h2>
-                <ul className="spills">{nav.categories.map((c) => <li key={c.slug}><Link href={`/category/${c.slug}`} onClick={() => setOpen(false)}>{c.name}</Link></li>)}</ul></section>
-            )}
-          </div>
+          {nav.ages.length > 0 && (
+            <section aria-labelledby="m-age" className="border-b border-line py-5">
+              <h2 id="m-age" className="text-sm font-semibold text-muted">Shop by age</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {nav.ages.map((a) => {
+                  const look = ageLook(a.slug);
+                  return (
+                    <li key={a.slug}>
+                      <Link href={`/age/${a.slug}`} onClick={() => setOpen(false)} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${look.tile} ${look.text}`}>
+                        <span aria-hidden="true" className={`h-3 w-3 ${look.shape} ${look.shapeClass === "shape-square" ? "rounded-[3px]" : look.shapeClass}`} />{a.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
-          <div className="smenu-foot">
-            <div className="sminor">
-              <Link href="/wishlist" onClick={() => setOpen(false)}>Wishlist</Link>
-              {MINOR_LINKS.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</Link>)}
-            </div>
-            <Link href="/shop" className="scta" onClick={() => setOpen(false)}>Shop all toys <span aria-hidden="true">→</span></Link>
-          </div>
+          {nav.skills.length > 0 && (
+            <section aria-labelledby="m-skill" className="border-b border-line py-5">
+              <h2 id="m-skill" className="text-sm font-semibold text-muted">Shop by skill</h2>
+              <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                {nav.skills.map((s) => {
+                  const { Icon, tile, icon } = skillLook(s.slug);
+                  return (
+                    <li key={s.slug}>
+                      <Link href={`/skills/${s.slug}`} onClick={() => setOpen(false)} className="flex min-h-[48px] items-center gap-3 rounded-xl py-1.5 text-base font-medium text-ink">
+                        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tile} ${icon}`}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+                        {s.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 pt-5 text-[15px] text-ink-soft">
+            {[
+              { label: "Track your order", href: "/track" },
+              { label: "Wishlist", href: "/wishlist" },
+              { label: "Shipping & returns", href: "/info#shipping" },
+              { label: "Contact us", href: "/info#contact" },
+            ].map((l) => (
+              <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-[44px] items-center hover:text-primary">{l.label}</Link></li>
+            ))}
+          </ul>
         </div>
       </div>
-    </>
+    </header>
   );
 }

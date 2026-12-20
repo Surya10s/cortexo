@@ -21,12 +21,12 @@ export default function StickyBuyBar({ targetId, productId, name, priceLabel, in
     <div
       aria-hidden={!show}
       inert={!show}
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 py-3 backdrop-blur transition-transform duration-300 md:hidden ${show ? "translate-y-0" : "translate-y-full"}`}
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur transition-transform duration-300 md:hidden ${show ? "translate-y-0" : "translate-y-full"}`}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-muted">{name}</p>
-          <p className="text-sm font-semibold text-ink">{priceLabel}</p>
+          <p className="text-base font-bold text-ink">{priceLabel}</p>
         </div>
         {inStock ? (
           <>

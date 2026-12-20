@@ -31,7 +31,7 @@ export default function AddToCart({
     return (
       <button
         disabled
-        className="w-full cursor-not-allowed bg-neutral-200 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-neutral-500"
+        className="w-full cursor-not-allowed rounded-full bg-surface-alt px-5 py-3.5 font-heading text-base font-semibold text-muted"
       >
         Out of stock
       </button>
@@ -42,8 +42,8 @@ export default function AddToCart({
     <div className="flex w-full flex-col gap-2.5">
       {/* Row 1: Qty + Add to cart */}
       <div className="flex items-stretch gap-2.5">
-        <label className="flex rounded-lg shrink-0 items-center gap-1.5 border border-neutral-900 px-3 text-xs font-medium text-neutral-900">
-          <span className="uppercase tracking-wide">Qty</span>
+        <label className="flex shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[15px] font-semibold text-ink">
+          <span>Qty</span>
           <select
             value={qty}
             onChange={(e) => {
@@ -66,7 +66,7 @@ export default function AddToCart({
             add(productId, qty);
             setAdded(true);
           }}
-          className="min-w-0 rounded-lg flex-1 border border-neutral-900 bg-white px-5 py-3 text-sm font-semibold uppercase tracking-wide text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+          className="min-h-[52px] min-w-0 flex-1 rounded-full border-2 border-primary bg-surface px-5 py-3 text-base font-semibold text-primary transition hover:bg-sky active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Add to cart
         </button>
@@ -81,10 +81,10 @@ export default function AddToCart({
           buyNow(productId, qty);
           router.push("/checkout");
         }}
-        className="group relative flex min-h-[58px] w-full items-center justify-center rounded-lg bg-[#1f1e22] px-5 py-3 text-white transition-colors hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-70"
+        className="group relative flex min-h-[58px] w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-on-primary transition hover:bg-primary-dark active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-70"
       >
         <span className="flex items-center justify-center gap-4">
-          <span className="whitespace-nowrap text-base font-semibold uppercase tracking-wide">
+          <span className="whitespace-nowrap text-[17px] font-semibold">
             {going ? "Opening…" : "Buy now"}
           </span>
 
@@ -92,7 +92,7 @@ export default function AddToCart({
             {PAY_LOGOS.map((l) => (
               <span
                 key={l.alt}
-                className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-[#1f1e22] bg-white"
+                className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-surface"
               >
                 <img
                   src={l.src}
@@ -117,7 +117,7 @@ export default function AddToCart({
           </svg>
         </span>
 
-        <span className="absolute bottom-1 right-3 text-[9px] leading-none text-white/60">
+        <span className="absolute bottom-1.5 right-6 text-[9px] leading-none text-on-primary/80">
           Secure UPI checkout
         </span>
       </button>
@@ -126,7 +126,7 @@ export default function AddToCart({
         <Link
           href="/cart"
           role="status"
-          className="text-center text-sm font-semibold text-neutral-900 underline underline-offset-4"
+          className="text-center text-sm font-semibold text-success underline underline-offset-4"
         >
           Added successfully – View cart
         </Link>

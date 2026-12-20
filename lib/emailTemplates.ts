@@ -54,24 +54,24 @@ function layout(env: Env, o: { heading: string; intro: string; blocks: Block[]; 
   const btn = o.button
     ? `<p style="margin:24px 0"><a href="${escapeHtml(o.button.url)}" style="display:inline-block;background:${colors.primary};color:${colors.onPrimary};text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">${escapeHtml(o.button.label)}</a></p>`
     : "";
-  const html = `<!doctype html><html><body style="margin:0;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4"><tr><td align="center" style="padding:24px 12px">
+  const html = `<!doctype html><html><body style="margin:0;background:#FAF7F0;font-family:Arial,Helvetica,sans-serif;color:#292824">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#ffffff;padding:20px 24px 4px;font-size:20px;font-weight:700;color:#292D32"><img src="${escapeHtml(siteUrl(env))}/brand/logo.png" width="160" alt="${store}" style="display:block;width:160px;max-width:100%;height:auto;border:0;color:#292D32;font-size:20px;font-weight:700"></td></tr>
+<tr><td style="background:#ffffff;padding:20px 24px 4px;font-size:20px;font-weight:700;color:#292824"><img src="${escapeHtml(siteUrl(env))}/brand/logo.png" width="160" alt="${store}" style="display:block;width:160px;max-width:100%;height:auto;border:0;color:#292824;font-size:20px;font-weight:700"></td></tr>
 <tr><td style="padding:28px 24px;font-size:15px;line-height:1.6">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escapeHtml(o.heading)}</h1>
 <p style="margin:0 0 16px">${escapeHtml(o.intro)}</p>
 ${o.blocks.map((b) => b.html).join("\n")}${btn}
-<p style="margin:24px 0 0;font-size:13px;color:#78716c">${support ? `Questions? Reply to this email or write to <a href="mailto:${escapeHtml(support)}" style="color:#78716c">${escapeHtml(support)}</a>.` : "Questions? Just reply to this email."}</p>
+<p style="margin:24px 0 0;font-size:13px;color:#6B6861">${support ? `Questions? Reply to this email or write to <a href="mailto:${escapeHtml(support)}" style="color:#6B6861">${escapeHtml(support)}</a>.` : "Questions? Just reply to this email."}</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = [o.heading, "", o.intro, "", ...o.blocks.map((b) => b.text), ...(o.button ? ["", `${o.button.label}: ${o.button.url}`] : []), "", support ? `Questions? Write to ${support}.` : "Questions? Just reply to this email."].join("\n");
   return { html, text };
 }
 
 function itemsBlock(o: OrderForEmail, withTotals: boolean): Block {
-  const rows = o.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #e7e5e4">${escapeHtml(i.name)} <span style="color:#78716c">x ${i.quantity}</span></td><td align="right" style="padding:6px 0;border-bottom:1px solid #e7e5e4;white-space:nowrap">${escapeHtml(formatINR(i.price * i.quantity))}</td></tr>`).join("");
+  const rows = o.items.map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #EAE6DD">${escapeHtml(i.name)} <span style="color:#6B6861">x ${i.quantity}</span></td><td align="right" style="padding:6px 0;border-bottom:1px solid #EAE6DD;white-space:nowrap">${escapeHtml(formatINR(i.price * i.quantity))}</td></tr>`).join("");
   const line = (label: string, value: string, bold = false) =>
-    `<tr><td style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : "color:#57534e"}">${escapeHtml(label)}</td><td align="right" style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : ""}">${escapeHtml(value)}</td></tr>`;
+    `<tr><td style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : "color:#4A4842"}">${escapeHtml(label)}</td><td align="right" style="padding:3px 0;${bold ? "font-weight:700;padding-top:8px" : ""}">${escapeHtml(value)}</td></tr>`;
   const totals = withTotals
     ? [
         line("Subtotal", formatINR(o.subtotal)),
@@ -94,7 +94,7 @@ function itemsBlock(o: OrderForEmail, withTotals: boolean): Block {
 function addressBlock(o: OrderForEmail): Block {
   const lines = [o.customerName, o.addressLine1, o.addressLine2, `${o.city}, ${o.state} ${o.pincode}`].filter((x): x is string => !!x && !!x.trim());
   return {
-    html: `<p style="margin:0 0 4px;font-weight:700">Delivering to</p><p style="margin:0 0 16px;color:#44403c">${lines.map(escapeHtml).join("<br>")}</p>`,
+    html: `<p style="margin:0 0 4px;font-weight:700">Delivering to</p><p style="margin:0 0 16px;color:#4A4842">${lines.map(escapeHtml).join("<br>")}</p>`,
     text: `Delivering to:\n${lines.join("\n")}`,
   };
 }
@@ -118,7 +118,7 @@ export function buildEmail(kind: NotificationKind, o: OrderForEmail, env: Env = 
       const carrier = oneLine(o.trackingCarrier ?? "") || "our courier partner";
       const number = oneLine(o.trackingNumber ?? "");
       const tracking: Block = {
-        html: `<p style="margin:0 0 4px;font-weight:700">Tracking</p><p style="margin:0 0 16px;color:#44403c">${escapeHtml(carrier)}${number ? `<br>Tracking number: <strong>${escapeHtml(number)}</strong>` : "<br>Tracking details will be shared soon."}</p>`,
+        html: `<p style="margin:0 0 4px;font-weight:700">Tracking</p><p style="margin:0 0 16px;color:#4A4842">${escapeHtml(carrier)}${number ? `<br>Tracking number: <strong>${escapeHtml(number)}</strong>` : "<br>Tracking details will be shared soon."}</p>`,
         text: `Tracking: ${carrier}${number ? `, number ${number}` : " (details will be shared soon)"}`,
       };
       const l = layout(env, {

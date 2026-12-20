@@ -41,7 +41,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="container-x max-w-4xl py-8 sm:py-10">
         <Breadcrumbs items={[{ name: "Learning hub", path: "/learn" }, { name: a.title, path: `/learn/${a.slug}` }]} />
         <p className="eyebrow mt-6">{a.topic ?? "Guide"}</p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{a.title}</h1>
+        <h1 className="mt-2 font-heading text-[2.1rem] font-extrabold leading-[1.06] tracking-[-0.015em] sm:text-5xl">{a.title}</h1>
         <p className="mt-4 text-lg leading-8 text-ink-soft">{a.excerpt}</p>
         <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-muted">
           <time dateTime={a.publishedAt}>{new Date(a.publishedAt).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" })}</time>
