@@ -110,7 +110,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         </button>
 
         <Link href="/" className="mr-auto shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mr-0" aria-label={`${brand.name} home`}>
-          <BrandLogo className="h-[21px] w-auto min-[400px]:h-6 sm:h-[30px]" />
+          <BrandLogo className="h-8 w-auto min-[400px]:h-9 sm:h-11" />
         </Link>
 
         {/* Desktop navigation */}

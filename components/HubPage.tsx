@@ -25,7 +25,7 @@ export default async function HubPage(props: {
   return (
     <>
       <div className="container-x pt-6 sm:pt-8"><Breadcrumbs items={props.crumbs} /></div>
-      <section className="container-x mt-5">
+      {/* <section className="container-x mt-5">
         <div className={`relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 ${tile} ${dark ? "text-on-primary" : "text-ink"}`}>
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 hidden h-48 w-48 sm:block lg:h-64 lg:w-64">
             {age ? <span className={`absolute inset-0 ${age.shape} ${age.shapeClass === "shape-quarter" ? "shape-quarter-l" : age.shapeClass}`} />
@@ -48,7 +48,7 @@ export default async function HubPage(props: {
             )}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <div className="container-x mt-10 sm:mt-14">
         <ProductListing basePath={props.basePath} fixed={props.fixed} sp={props.sp} />

@@ -29,35 +29,33 @@ export const brand = {
  * Readability (WCAG): white on blue 9.7:1, ink on yellow 10:1, ink on coral 5.3:1, ink on green 4.5:1.
  * White text on coral (2.8:1) or green (3.3:1) is NOT readable, so those carry dark text (onSecondary is pinned below).
  */
-
 const palette = {
-  primary: "#3155D9",    // Cobalt - brand, buttons, links
-  secondary: "#B7A2E8",  // Lavender - learning sections, cards
-  ink: "#25243A",        // Deep indigo - main typography
-  canvas: "#FFFFFF",     // Clean white background
-  surface: "#FFFFFF",    // Product cards
-  success: "#287A50",    // Stock and success messages
-  danger: "#C83F45",     // Errors and destructive actions
-  warning: "#FFDA55",    // Lemon - highlights and badges
-  accent: "#FF884D",     // Orange - offers and new arrivals
-
-  // Soft colour variations
-  mint: "#E8F3EC",
-  sky: "#E8EDFF",
-  butter: "#FFF5CE",
-  blush: "#FFE9DF",
-  lilac: "#F0EBFA",
-  sun: "#FFDA55",
+  primary: "#263D91", // Curiosity Blue - buttons, brand, links, active navigation
+  secondary: "#5D9B78", // Growth Green - learning and trust details (use dark text on it)
+  ink: "#292824", // Charcoal - main text
+  canvas: "#FAF7F0", // Warm background
+  surface: "#FFFFFF", // Product cards and content surfaces
+  success: "#3E7356", // Deep green for text such as "In stock" (5.2:1 on cream)
+  danger: "#B8432E",
+  warning: "#FFCE55", // Discovery Yellow
+  accent: "#F07861", // Creative Coral - new arrivals, offers, wishlist hearts (dark text on it)
+  // Soft tints of the brand colours, for tiles and panels (always with ink text)
+  mint: "#E3F0E8", // green tint
+  sky: "#E6EAF6", // blue tint
+  butter: "#FFF4D6", // yellow tint
+  blush: "#FDE6E0", // coral tint
+  lilac: "#EFEBF7",
+  sun: "#FFCE55", // Discovery Yellow, for shapes and highlight fills
 } as const;
 
+/** Optional: pin any derived shade instead of letting it be calculated. */
 const overrides: Partial<Record<DerivedKey, string>> = {
-  onPrimary: "#FFFFFF",
-  onSecondary: "#25243A",
-  muted: "#68677A",
-  inkSoft: "#55546A",
-  line: "#EAE9F0",
-  lineStrong: "#D8D6E3",
-  secondaryDark: "#7962B0",
+  onSecondary: "#292824", // white on Growth Green is not readable
+  muted: "#6B6861", // secondary text; the brief's #77746D is 4.4:1 on cream, this is 5.2:1
+  inkSoft: "#4A4842",
+  line: "#EAE6DD", // borders
+  lineStrong: "#D9D3C7",
+  secondaryDark: "#3E7356",
 };
 
 /* ------------------------------------------------------------------------- */

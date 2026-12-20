@@ -27,7 +27,7 @@ export default async function Footer() {
         <div className="grid gap-10 py-14 lg:grid-cols-[1.1fr_2fr] lg:gap-16 lg:py-20">
           <div className="max-w-sm">
             <Link href="/" className={`inline-block rounded-lg ${ring}`} aria-label={`${brand.name} home`}>
-              <BrandLogo tone="dark" className="h-8 w-auto" />
+              <BrandLogo tone="dark" className="h-12 w-auto" />
             </Link>
             <p className="mt-5 text-[15px] leading-7 text-on-primary/80">
               Educational toys chosen one by one for how children learn: by age, by skill and by the kind of play that keeps screens switched off.

@@ -2,11 +2,12 @@
 
 ## If you copied the update over your existing folder
 
-Delete these three old files. Nothing uses them any more:
+Delete these old files. Nothing uses them any more:
 
 - `components/HeroCarousel.tsx`
 - `app/fonts/fredoka-latin-wght-normal.woff2`
 - `app/fonts/nunito-latin-wght-normal.woff2`
+- `app/fonts/syne-latin-wght-normal.woff2` and `app/fonts/Syne-OFL.txt`
 
 The update replaces the earlier "playful look" patch, so you don't need to apply that first.
 
@@ -30,6 +31,18 @@ Until you add photos, the homepage hero shows your product photos in the three s
 3. Deploy as usual. If you list fewer than three, product photos fill the rest.
 
 Only use photos you have the rights to. For photos showing children, you need their parents' permission.
+
+## Broken product photos on the live site
+
+Product photos such as `/products/ll-rainbow.jpg` live in `public/products/`. If your host doesn't have those files,
+the photos show as broken. Either deploy this folder, which includes them, or move them to Cloudinary:
+
+1. Add `CLOUDINARY_URL` to `.env` (Cloudinary dashboard > Settings > API Keys > "API environment variable"),
+   and make sure `DATABASE_URL` points at your live database.
+2. Preview: `npx tsx scripts/images-to-cloudinary.ts`
+3. Apply: `npx tsx scripts/images-to-cloudinary.ts --apply` (saves a backup of the old links first).
+
+Also add `CLOUDINARY_URL` to your host's environment settings so photo uploads in the admin work.
 
 ## Settings worth checking before going live
 
