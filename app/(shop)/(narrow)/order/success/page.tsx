@@ -5,6 +5,7 @@ import { optimizeImage } from "@/lib/image";
 import AutoRefresh from "@/components/Autorefresh";
 import { constEq } from "@/lib/session";
 import { REVIEWABLE } from "@/lib/reviews";
+import { TrackOnView } from "@/components/Analytics";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your order", robots: { index: false } };
@@ -108,6 +109,10 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-8">
       {pending && <AutoRefresh />}
+      {paid && (
+        <TrackOnView event="purchase" orderId={order.id} value={order.total} onceKey={`order-${order.id}`}
+          items={order.items.map((i) => ({ id: i.productId, name: i.name, price: i.price, quantity: i.quantity }))} />
+      )}
 
       {/* Status hero */}
       <section className="relative overflow-hidden rounded-4xl bg-primary px-6 py-10 text-center text-white sm:py-12">
@@ -117,7 +122,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
             <Icon name={icon} size={28} />
           </span>
           <p className="mt-6 font-heading text-sm font-semibold text-white/85">Order #{order.orderNumber}</p>
-          <h1 className={`${display} mx-auto mt-2 max-w-xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl`}>{heading}</h1>
+          <h1 className={`${display} mx-auto mt-2 max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl`}>{heading}</h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/70">{message}</p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">

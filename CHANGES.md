@@ -1,3 +1,38 @@
+## 2026-12-22 (2): marketing setup
+
+Nothing changes for shoppers until the new settings are filled in (see `.env.example`, "Marketing").
+
+- `lib/analytics.ts`, `components/Analytics.tsx`: Google Analytics 4 and Meta Pixel, loaded only when
+  `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_META_PIXEL_ID` are set. Events: view_item / ViewContent (product page),
+  add_to_cart / AddToCart (cart and Buy now), begin_checkout / InitiateCheckout (checkout), purchase / Purchase
+  (paid order page, sent once per order). The Content-Security-Policy allows their hosts only when the IDs are set.
+- `app/feeds/products.xml`: product feed in Google's RSS format for Google Merchant Center and Meta Commerce
+  Manager (also feeds Instagram product tags and the WhatsApp catalogue). Lists active products with real photos.
+- `app/layout.tsx`: ownership tags for Google Search Console, Bing and Meta from
+  `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION`, `NEXT_PUBLIC_META_DOMAIN_VERIFICATION`.
+- Privacy policy (info page) now mentions Google Analytics and the Meta Pixel.
+- Fix: the order page headline was burgundy on burgundy after the redesign; it is white again.
+
+## 2026-12-22: "curated toy boutique" redesign
+
+Replaces the look from the entry below. Checkout, payments, coupons, sign-in, admin, orders, emails, database and API
+code are unchanged.
+
+- **Palette** (`theme/theme.config.ts`): burgundy #70002A (headings, buttons, brand), pastel pink #F5CEDA, warm cream
+  #F5EDE0, dusty blue #455F8B (accent bands), soft green #D5E5C5, text #211A1C. All text pairs pass WCAG AA.
+  Headings are burgundy by default (`app/globals.css`); a heading on a coloured band sets its own colour.
+- **Fonts**: Fredoka (headings) and DM Sans (body). Logo recoloured: burgundy "Littel", blue "Leap" (cream and pink on dark).
+- **Navigation**: Home, Shop all, About us, Contact, Cart. Search and wishlist left the header; the wishlist is still on
+  product pages and in the footer, and search URLs still work.
+- **Homepage**: hero, featured toys (with Add to cart), shop by age, why us, brand story, "From our families"
+  (verified reviews, plus customer photos once added in `lib/banners.ts`), final call to action.
+- **Shop and age pages**: age shortcuts and a short sort menu replace the filter panel. Old filter links still work.
+- **Product cards**: large rounded photo, age, name, one-line benefit, price and a full-width Add to cart button.
+- **Product page**: age badge, price, short description, skills, Add to cart, then short blocks: what makes it special,
+  skills it helps develop, how to play (blue band), the details (box, safety, specifications), reviews, FAQs (blue band).
+  "Pairs well with" now only shows real "frequently bought together" products.
+- Removed: `components/FilterShell.tsx`, `components/QuickAdd.tsx`, Outfit font files.
+
 ## 2026-12-21 (2): new brand and storefront redesign ("Modern Playful Premium")
 
 Replaces the "playful look" entry below. No checkout, payment, coupon, sign-in, admin, order, email-sending, WhatsApp,

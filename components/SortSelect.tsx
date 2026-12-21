@@ -1,6 +1,10 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SORTS } from "@/lib/constants";
+import { SORTS, type SortKey } from "@/lib/constants";
+
+/** A short list on purpose: with a small range, these are the only orders parents need. */
+const SHOWN: SortKey[] = ["popular", "bestselling", "new", "price_asc", "price_desc"];
+const LABEL: Partial<Record<SortKey, string>> = { popular: "Recommended", bestselling: "Bestsellers" };
 
 export default function SortSelect({ value }: { value: string }) {
   const router = useRouter();
@@ -17,8 +21,8 @@ export default function SortSelect({ value }: { value: string }) {
           const s = p.toString();
           router.push(s ? `${path}?${s}` : path);
         }}
-        className="h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink outline-none focus:border-primary">
-        {Object.entries(SORTS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        className="h-11 rounded-full border-2 border-primary/25 bg-surface px-4 text-sm font-semibold text-primary outline-none focus:border-primary">
+        {[...SHOWN, ...(SHOWN.includes(value as SortKey) ? [] : [value as SortKey])].map((k) => <option key={k} value={k}>{LABEL[k] ?? SORTS[k]}</option>)}
       </select>
     </label>
   );

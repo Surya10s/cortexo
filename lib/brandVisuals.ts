@@ -15,11 +15,11 @@ export type AgeLook = {
 };
 
 export const AGE_LOOK: Record<string, AgeLook> = {
-  "0-2-years": { blurb: "Grasp, shake, stack and discover cause and effect.", tile: "bg-blush", shape: "bg-accent", shapeClass: "shape-circle", text: "text-ink", sub: "text-ink-soft" },
-  "2-4-years": { blurb: "Sort, match and pretend while words and hands get busy.", tile: "bg-butter", shape: "bg-sun", shapeClass: "shape-arch", text: "text-ink", sub: "text-ink-soft" },
-  "4-6-years": { blurb: "Puzzles, counting and building bigger ideas.", tile: "bg-mint", shape: "bg-secondary", shapeClass: "shape-quarter", text: "text-ink", sub: "text-ink-soft" },
-  "6-8-years": { blurb: "Logic, maths games and first real experiments.", tile: "bg-sky", shape: "bg-primary", shapeClass: "shape-square", text: "text-ink", sub: "text-ink-soft" },
-  "8-plus-years": { blurb: "Strategy, construction and STEM challenges.", tile: "bg-primary", shape: "bg-sun", shapeClass: "shape-leaf", text: "text-on-primary", sub: "text-on-primary/80" },
+  "0-2-years": { blurb: "Grasp, shake, stack and discover cause and effect.", tile: "bg-blush", shape: "bg-primary", shapeClass: "shape-circle", text: "text-primary", sub: "text-ink-soft" },
+  "2-4-years": { blurb: "Sort, match and pretend while words and hands get busy.", tile: "bg-mint", shape: "bg-secondary", shapeClass: "shape-arch", text: "text-primary", sub: "text-ink-soft" },
+  "4-6-years": { blurb: "Puzzles, counting and building bigger ideas.", tile: "bg-sky", shape: "bg-blush", shapeClass: "shape-quarter", text: "text-primary", sub: "text-ink-soft" },
+  "6-8-years": { blurb: "Logic, maths games and first real experiments.", tile: "bg-butter", shape: "bg-mint", shapeClass: "shape-square", text: "text-primary", sub: "text-ink-soft" },
+  "8-plus-years": { blurb: "Strategy, construction and STEM challenges.", tile: "bg-secondary", shape: "bg-blush", shapeClass: "shape-leaf", text: "text-on-secondary", sub: "text-on-secondary/85" },
 };
 
 export const ageLook = (slug: string): AgeLook => AGE_LOOK[slug] ?? AGE_LOOK["4-6-years"];
@@ -28,12 +28,12 @@ export type SkillLook = { Icon: LucideIcon; tile: string; icon: string };
 
 export const SKILL_LOOK: Record<string, SkillLook> = {
   "problem-solving": { Icon: Puzzle, tile: "bg-sky", icon: "text-primary" },
-  "logical-thinking": { Icon: Shapes, tile: "bg-butter", icon: "text-ink" },
-  "fine-motor": { Icon: Hand, tile: "bg-blush", icon: "text-danger" },
+  "logical-thinking": { Icon: Shapes, tile: "bg-butter", icon: "text-secondary" },
+  "fine-motor": { Icon: Hand, tile: "bg-blush", icon: "text-primary" },
   creativity: { Icon: Palette, tile: "bg-mint", icon: "text-success" },
   "memory-focus": { Icon: Brain, tile: "bg-sky", icon: "text-primary" },
-  "language-literacy": { Icon: MessageCircle, tile: "bg-butter", icon: "text-ink" },
-  numeracy: { Icon: Calculator, tile: "bg-blush", icon: "text-danger" },
+  "language-literacy": { Icon: MessageCircle, tile: "bg-butter", icon: "text-secondary" },
+  numeracy: { Icon: Calculator, tile: "bg-blush", icon: "text-primary" },
   stem: { Icon: FlaskConical, tile: "bg-mint", icon: "text-success" },
   "social-emotional": { Icon: HeartHandshake, tile: "bg-sky", icon: "text-primary" },
 };

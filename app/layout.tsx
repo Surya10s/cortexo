@@ -13,6 +13,14 @@ export const metadata: Metadata = {
   // Preview image comes from app/opengraph-image.png and icons from app/icon.svg / apple-icon.png (scripts/build-logo.py).
   openGraph: { type: "website", siteName: brand.name, locale: "en_IN" },
   twitter: { card: "summary_large_image" },
+  // Ownership checks for Google Search Console, Bing Webmaster Tools and Meta (set in your hosting environment).
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
+    other: {
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : {}),
+      ...(process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION ? { "facebook-domain-verification": process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION } : {}),
+    },
+  },
 };
 
 export const viewport: Viewport = { themeColor };

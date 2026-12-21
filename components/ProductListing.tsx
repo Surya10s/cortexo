@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ProductCard from "./ProductCard";
-import FilterShell from "./FilterShell";
 import SortSelect from "./SortSelect";
 import Pagination from "./Pagination";
 import { getListing, getCategories } from "@/lib/data";
 import { PAGE_SIZE } from "@/lib/constants";
-import { AGE_GROUPS, SKILLS, ageGroupBySlug, skillBySlug } from "@/lib/taxonomy";
+import { AGE_GROUPS, ageGroupBySlug, skillBySlug } from "@/lib/taxonomy";
 import { parseListingParams, toQuery, type RawParams } from "@/lib/listingParams";
-import { ageLook, skillLook } from "@/lib/brandVisuals";
 import type { ListingFilters } from "@/lib/search";
 
 type Fixed = { category?: string; age?: string; skill?: string };
 
-const label = "mb-2 block font-heading text-base font-bold text-ink";
-const opt = "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg text-[15px] text-ink-soft transition-colors hover:text-ink has-[:checked]:font-semibold has-[:checked]:text-ink";
-const group = "border-t border-line pt-5 first:border-0 first:pt-0";
 
 /**
  * One listing for /shop and every hub page. `fixed` is the filter the route itself represents (e.g. /age/2-4-years),
@@ -50,87 +45,51 @@ export default async function ProductListing({ basePath, fixed = {}, sp, emptyHi
   if (user.minRating) chips.push({ text: `${user.minRating}★ & up`, href: without({ key: "rating" }) });
   const clearHref = basePath + (user.q ? `?q=${encodeURIComponent(user.q)}` : "");
 
+  // Simple shortcuts instead of a filter panel: with a small range, age is the only grouping parents need.
+  const currentAge = fixed.age ?? user.age;
+  const pill = "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+  const pillOn = "bg-primary text-on-primary";
+  const pillOff = "bg-surface text-primary hover:bg-accent";
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
-      <FilterShell activeCount={chips.filter((c) => !c.text.startsWith("“")).length}>
-        <form action={basePath} method="get" className="space-y-5">
-          {user.q && <input type="hidden" name="q" value={user.q} />}
-          {user.sort !== "popular" && <input type="hidden" name="sort" value={user.sort} />}
-          {!fixed.category && categories.length > 0 && (
-            <fieldset className={group}><legend className={label}>Category</legend>
-              <label className={opt}><input type="radio" name="category" value="" defaultChecked={!user.category} className="h-4 w-4 accent-primary" />All categories</label>
-              {categories.map((c) => <label key={c.slug} className={opt}><input type="radio" name="category" value={c.slug} defaultChecked={user.category === c.slug} className="h-4 w-4 accent-primary" />{c.name}</label>)}
-            </fieldset>
-          )}
-          {!fixed.age && (
-            <fieldset className={group}><legend className={label}>Age</legend>
-              <label className={opt}><input type="radio" name="age" value="" defaultChecked={!user.age} className="h-4 w-4 accent-primary" />Any age</label>
-              {AGE_GROUPS.map((a) => {
-                const look = ageLook(a.slug);
-                return (
-                  <label key={a.slug} className={opt}><input type="radio" name="age" value={a.slug} defaultChecked={user.age === a.slug} className="h-4 w-4 accent-primary" />
-                    <span aria-hidden="true" className={`h-3 w-3 shrink-0 ${look.shape} ${look.shapeClass === "shape-square" ? "rounded-[3px]" : look.shapeClass}`} />{a.label}</label>
-                );
-              })}
-            </fieldset>
-          )}
-          {!fixed.skill && (
-            <fieldset className={group}><legend className={label}>Skill</legend>
-              {SKILLS.map((s) => {
-                const { Icon, icon } = skillLook(s.slug);
-                return (
-                  <label key={s.slug} className={opt}><input type="checkbox" name="skill" value={s.slug} defaultChecked={user.skills?.includes(s.slug)} className="h-4 w-4 shrink-0 rounded accent-primary" />
-                    <Icon className={`h-4 w-4 shrink-0 ${icon}`} aria-hidden="true" /><span className="leading-snug">{s.label}</span></label>
-                );
-              })}
-            </fieldset>
-          )}
-          <fieldset className={group}><legend className={label}>Price (₹)</legend>
-            <div className="flex items-center gap-2">
-              <input name="min" type="number" inputMode="numeric" min={0} placeholder="Min" defaultValue={user.min !== undefined ? user.min / 100 : ""} aria-label="Minimum price in rupees" className="input !h-11 !rounded-full" />
-              <span className="text-muted" aria-hidden="true">to</span>
-              <input name="max" type="number" inputMode="numeric" min={0} placeholder="Max" defaultValue={user.max !== undefined ? user.max / 100 : ""} aria-label="Maximum price in rupees" className="input !h-11 !rounded-full" />
-            </div>
-          </fieldset>
-          <fieldset className={group}><legend className={label}>Availability</legend>
-            <label className={opt}><input type="checkbox" name="inStock" value="1" defaultChecked={user.inStock} className="h-4 w-4 rounded accent-primary" />In stock only</label>
-          </fieldset>
-          <div className="flex gap-2">
-            <button type="submit" className="btn btn-primary flex-1">Apply filters</button>
-            {chips.length > 0 && <Link href={clearHref} className="btn btn-outline">Clear all</Link>}
-          </div>
-        </form>
-      </FilterShell>
+    <div>
+      <nav aria-label="Shop by age" className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <ul className="flex gap-2 pb-1">
+          <li><Link href="/shop" className={`${pill} ${!currentAge && basePath === "/shop" ? pillOn : pillOff}`} aria-current={!currentAge && basePath === "/shop" ? "page" : undefined}>All toys</Link></li>
+          {AGE_GROUPS.map((a) => (
+            <li key={a.slug}>
+              <Link href={`/age/${a.slug}`} className={`${pill} ${currentAge === a.slug ? pillOn : pillOff}`} aria-current={currentAge === a.slug ? "page" : undefined}>{a.short} years</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[15px] text-ink-soft" aria-live="polite"><b className="font-semibold text-ink">{total}</b> {total === 1 ? "toy" : "toys"}{user.q ? <> for “{user.q}”</> : null}</p>
-          <SortSelect value={user.sort} />
-        </div>
-        {chips.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
-            {chips.map((c) => <li key={c.text}><Link href={c.href} className="chip" aria-label={`Remove filter ${c.text}`}>{c.text} <span aria-hidden>✕</span></Link></li>)}
-            <li><Link href={clearHref} className="inline-flex min-h-[34px] items-center px-2 text-sm font-semibold text-primary underline underline-offset-4">Clear all</Link></li>
-          </ul>
-        )}
-
-        {products.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-line bg-surface px-6 py-16 text-center">
-            <span aria-hidden="true" className="mx-auto mb-6 block h-14 w-20 bg-sun shape-arch" />
-            <h2 className="font-heading text-2xl font-extrabold tracking-[-0.01em]">No toys match these filters</h2>
-            <p className="mx-auto mt-3 max-w-md text-muted">{emptyHint ?? "Try removing a filter or searching for something broader, like a skill (“problem solving”) or an age (“3 years”)."}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {chips.length > 0 && <Link href={clearHref} className="btn btn-primary">Clear all filters</Link>}
-              <Link href="/shop" className="btn btn-outline">Browse all toys</Link>
-            </div>
-          </div>
-        ) : (
-          <><h2 className="sr-only">Products</h2><div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3">
-            {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2 && filters.page === 1} />)}
-          </div></>
-        )}
-        <Pagination page={Math.min(filters.page, pages)} pages={pages} hrefFor={hrefFor} />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-[15px] text-ink-soft" aria-live="polite"><b className="font-semibold text-ink">{total}</b> {total === 1 ? "toy" : "toys"}{user.q ? <> for “{user.q}”</> : null}</p>
+        <SortSelect value={user.sort} />
       </div>
+      {chips.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
+          {chips.map((c) => <li key={c.text}><Link href={c.href} className="chip" aria-label={`Remove filter ${c.text}`}>{c.text} <span aria-hidden>✕</span></Link></li>)}
+          <li><Link href={clearHref} className="inline-flex min-h-[34px] items-center px-2 text-sm font-semibold text-primary underline underline-offset-4">Clear all</Link></li>
+        </ul>
+      )}
+
+      {products.length === 0 ? (
+        <div className="mt-8 rounded-[2rem] bg-accent px-6 py-16 text-center">
+          <h2 className="font-heading text-2xl font-bold">No toys here yet</h2>
+          <p className="mx-auto mt-3 max-w-md text-ink-soft">{emptyHint ?? "Try another age, or browse the whole collection."}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {chips.length > 0 && <Link href={clearHref} className="btn btn-primary">Clear filters</Link>}
+            <Link href="/shop" className="btn btn-outline">Browse all toys</Link>
+          </div>
+        </div>
+      ) : (
+        <><h2 className="sr-only">Products</h2><div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2 && filters.page === 1} />)}
+        </div></>
+      )}
+      <Pagination page={Math.min(filters.page, pages)} pages={pages} hrefFor={hrefFor} />
     </div>
   );
 }

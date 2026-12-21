@@ -64,6 +64,7 @@ const sections = [
       "We collect relevant contact and delivery information.",
       "Payments are securely processed through Razorpay.",
       "We do not sell your personal information.",
+      "We use Google Analytics and the Meta Pixel to understand which pages and toys people visit and to measure our ads. They use cookies and do not receive your name, phone, address or payment details.",
       `For data-related requests, contact ${email}.`,
     ],
   },
@@ -95,7 +96,7 @@ export default function InfoPage() {
           <p className="mb-5 font-heading text-base font-semibold text-sun">
             We are here to help
           </p>
-          <h1 className="max-w-3xl font-heading text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.015em] sm:text-6xl">
+          <h1 className="max-w-3xl text-on-primary font-heading text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.015em] sm:text-6xl">
             Everything you need
             <br />
             <span>to know.</span>

@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { MAX_QTY_PER_ITEM } from "@/lib/constants";
 
@@ -37,19 +38,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items, ready]);
 
-  const add = useCallback((productId: string, quantity = 1) =>
+  const add = useCallback((productId: string, quantity = 1) => {
+    track("add_to_cart", { items: [{ id: productId, quantity }] });
     setItems((cur) => {
       const found = cur.find((l) => l.productId === productId);
       return found
         ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(l.quantity + quantity) } : l))
         : [...cur, { productId, quantity: clamp(quantity) }];
-    }), []);
-  const buyNow = useCallback((productId: string, quantity: number) =>
+    });
+  }, []);
+  const buyNow = useCallback((productId: string, quantity: number) => {
+    track("add_to_cart", { items: [{ id: productId, quantity }] });
     setItems((cur) =>
       cur.some((l) => l.productId === productId)
         ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))
         : [...cur, { productId, quantity: clamp(quantity) }]
-    ), []);
+    );
+  }, []);
   const setQty = useCallback((productId: string, quantity: number) =>
     setItems((cur) => cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))), []);
   const remove = useCallback((productId: string) => setItems((cur) => cur.filter((l) => l.productId !== productId)), []);

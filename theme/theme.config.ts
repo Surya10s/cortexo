@@ -23,39 +23,41 @@ export const brand = {
 } as const;
 
 /**
- * Core palette (edit these). "Modern Playful Premium":
- * Curiosity Blue leads (buttons, links, brand); Discovery Yellow for badges and highlights; Creative Coral for
- * new arrivals and offers; Growth Green for learning and trust details; cream page, white cards, charcoal text.
- * Readability (WCAG): white on blue 9.7:1, ink on yellow 10:1, ink on coral 5.3:1, ink on green 4.5:1.
- * White text on coral (2.8:1) or green (3.3:1) is NOT readable, so those carry dark text (onSecondary is pinned below).
+ * Core palette (edit these). "Curated toy boutique": deep burgundy leads (headings, buttons, brand), pastel pink and
+ * warm cream backgrounds, dusty blue accent bands, soft green panels.
+ * Readability (WCAG): burgundy on cream 10.5:1, white on burgundy 12.2:1, burgundy on pink 8.6:1,
+ * white on blue 6.4:1, pink on blue 4.5:1 (large headings only), ink on green 12.9:1.
  */
 const palette = {
-  primary: "#263D91", // Curiosity Blue - buttons, brand, links, active navigation
-  secondary: "#5D9B78", // Growth Green - learning and trust details (use dark text on it)
-  ink: "#292824", // Charcoal - main text
-  canvas: "#FAF7F0", // Warm background
-  surface: "#FFFFFF", // Product cards and content surfaces
-  success: "#3E7356", // Deep green for text such as "In stock" (5.2:1 on cream)
-  danger: "#B8432E",
-  warning: "#FFCE55", // Discovery Yellow
-  accent: "#F07861", // Creative Coral - new arrivals, offers, wishlist hearts (dark text on it)
-  // Soft tints of the brand colours, for tiles and panels (always with ink text)
-  mint: "#E3F0E8", // green tint
-  sky: "#E6EAF6", // blue tint
-  butter: "#FFF4D6", // yellow tint
-  blush: "#FDE6E0", // coral tint
-  lilac: "#EFEBF7",
-  sun: "#FFCE55", // Discovery Yellow, for shapes and highlight fills
+  primary: "#70002A", // Burgundy - headings, buttons, links, brand
+  secondary: "#455F8B", // Dusty blue - accent bands and secondary buttons (white text on it)
+  ink: "#211A1C", // Main text
+  canvas: "#F5EDE0", // Warm cream page background
+  surface: "#FFFFFF", // Cards and content surfaces
+  success: "#3D6B35", // "In stock" and confirmations (5.4:1 on cream)
+  danger: "#B3261E",
+  warning: "#E9B949",
+  accent: "#F5CEDA", // Pastel pink - tags, highlights, pink sections (burgundy or ink text on it)
+  // Soft panels (always with ink or burgundy text)
+  mint: "#D5E5C5", // soft green
+  sky: "#DDE4EF", // blue tint
+  butter: "#FAE6EC", // light pink
+  blush: "#F5CEDA", // pink
+  lilac: "#EDE3F0",
+  sun: "#F5CEDA", // pink, for badges and small highlight shapes
 } as const;
 
 /** Optional: pin any derived shade instead of letting it be calculated. */
 const overrides: Partial<Record<DerivedKey, string>> = {
-  onSecondary: "#292824", // white on Growth Green is not readable
-  muted: "#6B6861", // secondary text; the brief's #77746D is 4.4:1 on cream, this is 5.2:1
-  inkSoft: "#4A4842",
-  line: "#EAE6DD", // borders
-  lineStrong: "#D9D3C7",
-  secondaryDark: "#3E7356",
+  onPrimary: "#FFFFFF",
+  onSecondary: "#FFFFFF",
+  muted: "#6B5F5F", // secondary text, 5.3:1 on cream
+  inkSoft: "#4A3F41",
+  line: "#E6DACB", // borders
+  lineStrong: "#D4C4B0",
+  secondaryDark: "#34496D", // small blue text, e.g. labels
+  accentDark: "#70002A", // text on pink
+  surfaceAlt: "#EFE4D3",
 };
 
 /* ------------------------------------------------------------------------- */

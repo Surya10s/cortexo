@@ -11,6 +11,7 @@ import { formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
 import PageLoader from "@/components/PageLoader";
 import type { Offer } from "@/lib/coupons";
 import { ChevronRight } from "lucide-react";
+import { track } from "@/lib/analytics";
 import { brand, colors } from "@/theme/theme.config";
 const STORE_NAME = brand.name; // set NEXT_PUBLIC_STORE_NAME (see theme/theme.config.ts)
 
@@ -247,6 +248,14 @@ export default function CheckoutPage() {
   // Same function the server uses to create the Razorpay order, so what you see is what you pay.
   const { discount, shipping, prepaidDiscount: prepaidOff, total: payable } = priceOrder(subtotal, coupon?.discount ?? 0);
   const outOfStock = lines.some((i) => products[i.productId].stock < 1);
+
+  // Analytics: one "begin checkout" per visit to this page, once the cart's products have loaded.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || lines.length === 0) return;
+    checkoutTracked.current = true;
+    track("begin_checkout", { value: subtotal, items: lines.map((i) => ({ id: i.productId, name: products[i.productId].name, price: products[i.productId].price, quantity: i.quantity })) });
+  }, [lines, products, subtotal]);
 
   // A coupon was checked against a specific cart; drop it if the cart changes.
   const cartKey = JSON.stringify(items);

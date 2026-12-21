@@ -6,16 +6,17 @@ const PIECE = "M13.01 24.06L11.95 24.27L10.89 24.64L10.02 25.06L9.18 25.62L8.30 
 /** The horizontal logo. `tone="dark"` is for blue or dark backgrounds. */
 export function BrandLogo({ tone = "light", className, title }: { tone?: "light" | "dark"; className?: string; title?: string }) {
   const dark = tone === "dark";
+  const ball = dark ? "#F5CEDA" : "#455F8B";
   return (
     <svg viewBox="65.9 -1097.3 5750.2 1184.7" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <g transform="translate(0 -1174.8) scale(19.5800) rotate(-10 32 40)">
-        <path d={PIECE} fill={dark ? "#FAF7F0" : "#263D91"} />
-        <circle cx="26" cy="10.5" r="6.5" fill="#FFCE55" />
-      </g>
+      {/* <g transform="translate(0 -1174.8) scale(19.5800) rotate(-10 32 40)">
+        <path d={PIECE} fill={dark ? "#F5EDE0" : "#70002A"} />
+        <circle cx="26" cy="10.5" r="6.5" fill={ball} />
+      </g> */}
       <g transform="translate(1453.1 0)">
-        <path d={WORD} fill={dark ? "#FAF7F0" : "#292824"} />
-        <path d={WORD2} fill={dark ? "#FFCE55" : "#263D91"} />
-        <circle cx="580.5" cy="-672.9" r="100.4" fill="#FFCE55" />
+        <path d={WORD} fill={dark ? "#F5EDE0" : "#70002A"} />
+        <path d={WORD2} fill={dark ? "#F5CEDA" : "#455F8B"} />
+        <circle cx="580.5" cy="-672.9" r="100.4" fill={ball} />
       </g>
     </svg>
   );
@@ -25,8 +26,8 @@ export function BrandLogo({ tone = "light", className, title }: { tone?: "light"
 export function BrandMark({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path d={PIECE} fill={tone === "dark" ? "#FAF7F0" : "#263D91"} />
-      <circle cx="26" cy="10.5" r="6.5" fill="#FFCE55" />
+      <path d={PIECE} fill={tone === "dark" ? "#F5EDE0" : "#70002A"} />
+      <circle cx="26" cy="10.5" r="6.5" fill={tone === "dark" ? "#F5CEDA" : "#455F8B"} />
     </svg>
   );
 }

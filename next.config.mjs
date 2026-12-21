@@ -3,13 +3,22 @@ const isProd = process.env.NODE_ENV === "production";
 // CSP: Razorpay Checkout needs its script, an iframe and a few API hosts.
 // 'unsafe-inline' for scripts is required by Next's inline bootstrap unless you add nonces;
 // 'unsafe-eval' is only needed by the dev server.
+// Analytics hosts are allowed only when their IDs are set (lib/analytics.ts).
+const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim());
+const pixel = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim());
+const analyticsScripts = [ga && "https://www.googletagmanager.com", pixel && "https://connect.facebook.net"].filter(Boolean).join(" ");
+const analyticsConnect = [
+  ga && "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+  pixel && "https://www.facebook.com https://connect.facebook.net",
+].filter(Boolean).join(" ");
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isProd ? "" : "'unsafe-eval'"} https://checkout.razorpay.com`,
+  `script-src 'self' 'unsafe-inline' ${isProd ? "" : "'unsafe-eval'"} https://checkout.razorpay.com ${analyticsScripts}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com",
+  `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com ${analyticsConnect}`,
   // youtube-nocookie: product videos are embedded only after the shopper clicks play (components/ProductVideo.tsx).
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com",
   "media-src 'self' https:",
