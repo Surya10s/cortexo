@@ -16,6 +16,7 @@ import { rupeesToPaise } from "@/lib/refundLogic";
 import { revalidateCatalog } from "@/lib/cache";
 import { deleteUnusedImages } from "@/lib/cloudinary";
 import { isImageRef } from "@/lib/image";
+import { photoAlt } from "@/lib/photoKinds";
 import { slugify } from "@/lib/utils";
 import { parseVideo, parseFaqs } from "@/lib/productContent";
 import { AGE_GROUPS, isSkillSlug } from "@/lib/taxonomy";
@@ -219,7 +220,7 @@ const productSchema = z.object({
   shortDescription: optText(200),
   description: z.string().trim().min(1, "Enter a description").max(5000),
   specs: optText(2000),
-  price: z.coerce.number({ invalid_type_error: "Enter a price" }).min(1, "Price must be at least 1").max(1_000_000, "Price is too high").refine(twoDecimals, "Use at most 2 decimal places"),
+  price: z.coerce.number({ error: "Enter a price" }).min(1, "Price must be at least 1").max(1_000_000, "Price is too high").refine(twoDecimals, "Use at most 2 decimal places"),
   mrp: z.coerce.number().max(10_000_000, "MRP is too high").refine(twoDecimals, "Use at most 2 decimal places").optional(),
   image: z.string().trim().min(1, "Add a main image").refine(isImageRef, imgMsg),
   // ---- learning content ----
@@ -229,7 +230,7 @@ const productSchema = z.object({
   materials: optText(200), dimensions: optText(200), faqs: optText(4000), imageAlt: optText(160),
   seoTitle: optText(70), seoDescription: optText(170),
   videoUrl: optText(300).refine((v) => v === null || parseVideo(v) !== null, "Use a YouTube link or an https .mp4/.webm file URL"),
-  stock: z.coerce.number({ invalid_type_error: "Enter the stock" }).int("Stock must be a whole number").min(0, "Stock cannot be negative").max(100000, "Stock is too high"),
+  stock: z.coerce.number({ error: "Enter the stock" }).int("Stock must be a whole number").min(0, "Stock cannot be negative").max(100000, "Stock is too high"),
 });
 
 export async function saveProduct(_p: ActionState, formData: FormData): R {
@@ -249,7 +250,10 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
     const skills = [...new Set(formData.getAll("skills").map(String).filter(isSkillSlug))];
 
     const image = p.data.image;
-    const gallery = [...new Set((raw.gallery ?? "").split("\n").map((l) => l.trim()).filter(Boolean))].filter((g) => g !== image);
+    // One photo per line: "url" or "url<TAB>kind" (see lib/photoKinds.ts).
+    const kinds = new Map<string, string>();
+    for (const l of (raw.gallery ?? "").split("\n")) { const [u, k] = l.trim().split("\t"); if (u && u !== image) kinds.set(u, k ?? ""); }
+    const gallery = [...kinds.keys()];
     if (gallery.length > 8) return fail("Please fix the highlighted fields.", { gallery: "At most 8 gallery images" });
     if (gallery.some((g) => !isImageRef(g))) return fail("Please fix the highlighted fields.", { gallery: `Gallery: ${imgMsg}` });
 
@@ -277,7 +281,7 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
       await prisma.$transaction(async (tx) => {
         const saved = id ? await tx.product.update({ where: { id }, data }) : await tx.product.create({ data: { ...data, stock } });
         await tx.productImage.deleteMany({ where: { productId: saved.id } });
-        if (gallery.length) await tx.productImage.createMany({ data: gallery.map((url, i) => ({ productId: saved.id, url, alt: `${rest.name}, photo ${i + 2}`, sortOrder: i })) });
+        if (gallery.length) await tx.productImage.createMany({ data: gallery.map((url, i) => ({ productId: saved.id, url, alt: photoAlt(kinds.get(url), rest.name, i + 2), sortOrder: i })) });
       });
     } catch (e) {
       if (code(e) === "P2002") { const f = uniqueField(e, "slug"); return fail("Please fix the highlighted fields.", { [f]: f === "sku" ? "That SKU is already used by another product" : "That URL slug is already used by another product" }); }
@@ -445,7 +449,7 @@ const couponSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,30}$/, "Code: 3 to 30 letters, numbers, - or _"),
   description: optText(120),
   type: z.enum(["PERCENT", "FLAT"]),
-  value: z.coerce.number({ invalid_type_error: "Enter a discount value" }).positive("Enter a discount value").max(1_000_000, "Value is too high"),
+  value: z.coerce.number({ error: "Enter a discount value" }).positive("Enter a discount value").max(1_000_000, "Value is too high"),
   minSubtotal: z.coerce.number().min(0, "0 or more").max(10_000_000).default(0),
   maxDiscount: z.coerce.number().min(0, "0 or more").max(10_000_000).optional(),
   expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date").optional(),

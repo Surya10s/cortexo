@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { rememberOrder } from "@/lib/orderAccess";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 
 export async function trackOrder(formData: FormData) {
@@ -19,5 +20,6 @@ export async function trackOrder(formData: FormData) {
   });
   // Same message whether the number or the email was wrong, so nobody can probe for valid orders.
   if (!order) redirect("/track?error=1");
-  redirect(`/order/success?orderId=${order.id}&t=${order.accessToken}`);
+  await rememberOrder(order.id, order.accessToken);
+  redirect(`/order/success?orderId=${order.id}`);
 }

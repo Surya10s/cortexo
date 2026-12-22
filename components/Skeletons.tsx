@@ -30,35 +30,3 @@ export function ListingSkeleton({ label = "Loading toys" }: { label?: string }) 
     </div>
   );
 }
-
-export function ProductPageSkeleton() {
-  return (
-    <div className="container-x animate-pulse py-8 sm:py-10" role="status" aria-live="polite" aria-label="Loading product">
-      <div className={`h-3 w-48 ${bar}`} />
-      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className={`aspect-square w-full rounded-3xl ${bar}`} />
-        <div>
-          <div className={`h-4 w-24 ${bar}`} />
-          <div className={`mt-4 h-10 w-5/6 ${bar}`} />
-          <div className={`mt-3 h-5 w-40 ${bar}`} />
-          <div className={`mt-8 h-8 w-32 ${bar}`} />
-          <div className="mt-8 space-y-2.5">{Array.from({ length: 4 }, (_, i) => <div key={i} className={`h-4 ${i === 3 ? "w-2/3" : "w-full"} ${bar}`} />)}</div>
-          <div className={`mt-8 h-14 w-full rounded-full ${bar}`} />
-        </div>
-      </div>
-      <span className="sr-only">Loading product…</span>
-    </div>
-  );
-}
-
-export function ArticleSkeleton() {
-  return (
-    <div className="container-x mx-auto max-w-3xl animate-pulse py-10" role="status" aria-live="polite" aria-label="Loading">
-      <div className={`h-4 w-28 ${bar}`} />
-      <div className={`mt-5 h-10 w-full ${bar}`} />
-      <div className={`mt-3 h-10 w-2/3 ${bar}`} />
-      <div className={`mt-8 aspect-[16/9] w-full rounded-3xl ${bar}`} />
-      <div className="mt-8 space-y-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className={`h-4 ${i % 3 === 2 ? "w-4/5" : "w-full"} ${bar}`} />)}</div>
-    </div>
-  );
-}

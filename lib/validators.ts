@@ -1,19 +1,23 @@
 import { z } from "zod";
 import { MAX_QTY_PER_ITEM } from "./constants";
 
+/** Control characters (e.g. NUL) never belong in an address, and Postgres rejects NUL outright. */
+const line = () => z.string().trim().regex(/^[^\u0000-\u001F\u007F]*$/, "Please remove unusual characters");
+const recordId = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
+
 export const customerSchema = z.object({
-  customerName: z.string().trim().min(2, "Enter your name").max(100),
+  customerName: line().min(2, "Enter your name").max(100),
   email: z.string().trim().toLowerCase().max(254).email("Enter a valid email"),
   phone: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
-  addressLine1: z.string().trim().min(5, "Enter your address").max(200),
-  addressLine2: z.string().trim().max(200).optional().or(z.literal("")),
-  city: z.string().trim().min(2).max(80),
-  state: z.string().trim().min(2).max(80),
+  addressLine1: line().min(5, "Enter your address").max(200),
+  addressLine2: line().max(200).optional().or(z.literal("")),
+  city: line().min(2).max(80),
+  state: line().min(2).max(80),
   pincode: z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit pincode"),
 });
 
 export const cartItemSchema = z.object({
-  productId: z.string().min(1),
+  productId: recordId,
   quantity: z.number().int().min(1).max(MAX_QTY_PER_ITEM),
 });
 

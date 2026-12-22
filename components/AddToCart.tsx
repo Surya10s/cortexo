@@ -15,9 +15,13 @@ const PAY_LOGOS = [
 export default function AddToCart({
   productId,
   stock,
+  name,
+  price,
 }: {
   productId: string;
   stock: number;
+  name: string;
+  price: number;
 }) {
   const router = useRouter();
   const { add, buyNow } = useCart();
@@ -63,10 +67,10 @@ export default function AddToCart({
         <button
           type="button"
           onClick={() => {
-            add(productId, qty);
+            add(productId, qty, { name, price });
             setAdded(true);
           }}
-          className="min-h-[52px] min-w-0 flex-1 rounded-full border-2 border-primary bg-surface px-5 py-3 text-base font-semibold text-primary transition hover:bg-sky active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="min-h-[52px] min-w-0 flex-1 rounded-full border-[1.5px] border-primary bg-surface px-5 py-3 text-base font-semibold text-primary transition hover:bg-accent active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Add to cart
         </button>
@@ -78,7 +82,7 @@ export default function AddToCart({
         disabled={going}
         onClick={() => {
           setGoing(true);
-          buyNow(productId, qty);
+          buyNow(productId, qty, { name, price });
           router.push("/checkout");
         }}
         className="group relative flex min-h-[58px] w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-on-primary transition hover:bg-primary-dark active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-70"

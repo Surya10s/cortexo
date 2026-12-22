@@ -1,41 +1,33 @@
 import Link from "next/link";
-import { optimizeImage } from "@/lib/image";
-import type { HeroPhoto } from "@/lib/banners";
+import ToyArt from "./ToyArt";
+import OwnerNote from "./OwnerNote";
+import { HERO_ALT, HERO_PHOTO, HERO_PHOTO_MOBILE } from "@/lib/banners";
+import { imageSrcSet, optimizeImage } from "@/lib/image";
 
-/**
- * Pink hero band: the headline and two buttons, and a collage of rounded photos (one large, two small).
- * `photos` are your own photos first (lib/banners.ts), topped up with product photos so no frame is ever empty.
- */
-export default function Hero({ photos }: { photos: HeroPhoto[] }) {
-  const [a, b, c] = photos;
-  const img = (p: HeroPhoto | undefined, w: number, first = false) =>
-    p ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={optimizeImage(p.src, w)} alt={p.alt} width={w} height={w} decoding="async"
-        loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className="h-full w-full object-cover" />
-    ) : null;
-
+/** One big picture, one line, one button. The picture is public/banners/hero.jpg once it exists (lib/banners.ts). */
+export default function Hero() {
+  const fit = "absolute inset-0 h-full w-full object-cover";
   return (
-    <section aria-labelledby="hero-h" className="overflow-hidden bg-accent">
-      <div className="container-x grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-24 lg:pt-20">
-        <div className="text-center lg:text-left">
-          <h1 id="hero-h" className="display-xl mx-auto max-w-[12ch] lg:mx-0">Little Hands. Big Discoveries.</h1>
-          <p className="mx-auto mt-6 max-w-[40ch] text-lg leading-8 text-ink-soft sm:text-xl lg:mx-0">
-            Thoughtfully chosen toys that make growing, learning and playing more meaningful.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <Link href="/shop" className="btn btn-primary min-h-[54px] px-9 text-base">Explore toys</Link>
-            <Link href="/info#about" className="btn btn-outline min-h-[54px] px-9 text-base">Our story</Link>
-          </div>
+    <section aria-labelledby="hero-h" className="container-x pt-3 sm:pt-5">
+      <div className="grid overflow-hidden rounded-[1.75rem] bg-surface-alt sm:rounded-[2.25rem] lg:min-h-[540px] lg:grid-cols-[1fr_1.2fr]">
+        <div className="relative aspect-[5/4] sm:aspect-[16/10] lg:order-2 lg:aspect-auto">
+      
+            <picture>
+              {HERO_PHOTO_MOBILE && <source media="(max-width: 639px)" srcSet={imageSrcSet(HERO_PHOTO_MOBILE, [640, 828, 1080])} sizes="100vw" />}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={optimizeImage('./banners/hero.jpg', 1200)} 
+                alt={HERO_ALT} width={1200} height={900} fetchPriority="high" decoding="async" className={fit} />
+            </picture>
+          {/* ) : <ToyArt className={fit} /> */}
         </div>
-
-        {/* Collage: one large rounded photo, two small ones, and a few soft shapes */}
-        <div className="relative mx-auto aspect-[1/0.92] w-full max-w-[560px] lg:max-w-none" aria-hidden={!a}>
-          <span className="absolute left-0 top-[6%] h-[20%] w-[20%] rounded-full bg-secondary" aria-hidden="true" />
-          <span className="absolute bottom-[3%] right-[30%] h-[16%] w-[16%] rounded-[1.25rem] bg-mint" aria-hidden="true" />
-          <div className="absolute left-[6%] top-0 h-[78%] w-[66%] overflow-hidden rounded-[2.25rem] bg-surface shadow-[0_24px_50px_-30px_rgba(112,0,42,.45)]">{img(a, 900, true)}</div>
-          <div className="absolute right-0 top-[10%] aspect-square w-[36%] overflow-hidden rounded-full border-[6px] border-accent bg-surface">{img(b, 500)}</div>
-          <div className="absolute bottom-0 right-[4%] aspect-square w-[40%] overflow-hidden rounded-[2rem] border-[6px] border-accent bg-surface">{img(c, 500)}</div>
+        <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-12 lg:px-10 xl:px-14">
+          <h1 id="hero-h" className="display-xl lg:!text-[3.1rem] xl:!text-[3.4rem]">Little hands. <span className="block">Big discoveries.</span></h1>
+          <p className="mt-4 max-w-[32ch] text-lg leading-7 text-ink-soft sm:text-xl sm:leading-8">Thoughtfully chosen toys for growing minds.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/shop" className="btn btn-primary min-h-[54px] px-9 text-base">Shop all toys</Link>
+            <a href="#shop-by-age" className="link-arrow min-h-[44px]">Find by age</a>
+          </div>
+          {/* {!HERO_PHOTO && <OwnerNote className="mt-6">homepage photo. Save it as public/banners/hero.jpg (2400 × 1800 px).</OwnerNote>} */}
         </div>
       </div>
     </section>

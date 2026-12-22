@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/theme/theme.config";
 import { SORTS } from "./constants";
+import { business, returnDays } from "./business";
 
 export const siteUrl = () =>
   (process.env.NEXT_PUBLIC_SITE_URL ||
@@ -16,7 +17,11 @@ export function clip(text: string, max = 158): string {
   return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.\-–]+$/, "") + "…";
 }
 
-export const ogImage = (img?: string | null) => (img ? [{ url: absoluteUrl(img) }] : undefined);
+/** Falls back to the brand image, so a shared link never shows up without a picture on Facebook, Instagram or WhatsApp. */
+export const ogImage = (img?: string | null) => [{ url: absoluteUrl(img || "/opengraph-image.png") }];
+
+/** A page that sets its own openGraph replaces the root layout's, so the shared fields are repeated through this. */
+export const OG_BASE = { type: "website" as const, siteName: brand.name, locale: "en_IN" };
 
 // ---------------------------------------------------------------- listing pages: indexing policy
 export type ListingQuery = Record<string, string | string[] | undefined>;
@@ -43,6 +48,7 @@ export const organizationLd = () => ({
   "@context": "https://schema.org", "@type": "Organization", name: brand.name, url: siteUrl(),
   logo: absoluteUrl("/brand/mark.png"),
   ...(process.env.NEXT_PUBLIC_SUPPORT_EMAIL ? { email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL } : {}),
+  ...(business.legalName ? { legalName: business.legalName } : {}), ...(business.phone ? { telephone: business.phone } : {}), ...(business.address ? { address: business.address } : {}),
 });
 
 export const websiteLd = () => ({
@@ -81,7 +87,7 @@ type PLd = {
 
 /** Product + Offer. AggregateRating / Review are emitted ONLY when real published reviews exist. */
 export function productLd(p: PLd) {
-  const returnDays = Number(process.env.NEXT_PUBLIC_RETURN_DAYS);
+  const days = returnDays();
   const valid = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const ship = (value: string) => ({
     "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value, currency: "INR" },
@@ -102,8 +108,8 @@ export function productLd(p: PLd) {
       availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: brand.name },
       shippingDetails: p.price > p.freeShippingAbove ? ship("0.00") : ship((p.shippingFlat / 100).toFixed(2)),
-      ...(Number.isInteger(returnDays) && returnDays > 0
-        ? { hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "IN", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: returnDays } }
+      ...(days
+        ? { hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "IN", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: days } }
         : {}),
     },
     ...(p.reviewCount > 0

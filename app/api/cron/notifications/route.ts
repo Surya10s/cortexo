@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { processOutbox } from "@/lib/notifications";
+import { runMaintenance } from "@/lib/maintenance";
 import { constEq } from "@/lib/session";
 import { apiFromException } from "@/lib/api";
 
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 // Call every 5 minutes: GET /api/cron/notifications with header "Authorization: Bearer <CRON_SECRET>".
-// Sends emails that are due (retries) and queues any that were missed.
+// Sends emails that are due (retries), queues any that were missed, and recovers payments whose webhook never arrived.
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const given = req.headers.get("authorization") ?? "";
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    return NextResponse.json(await processOutbox());
+    return NextResponse.json(await runMaintenance());
   } catch (e) {
     return apiFromException("cron.notifications", e);
   }

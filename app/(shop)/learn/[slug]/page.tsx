@@ -7,7 +7,7 @@ import ProductRail from "@/components/ProductRail";
 import ShareButton from "@/components/ShareButton";
 import { Markdown, extractHeadings } from "@/lib/markdown";
 import { getArticle } from "@/lib/data";
-import { articleLd, clip, ogImage } from "@/lib/seo";
+import { OG_BASE, articleLd, clip, ogImage } from "@/lib/seo";
 import { optimizeImage } from "@/lib/image";
 import { ageGroupBySlug, skillBySlug } from "@/lib/taxonomy";
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = clip(a.seoDescription || a.excerpt);
   return {
     title: a.seoTitle || a.title, description, alternates: { canonical: `/learn/${a.slug}` },
-    openGraph: { type: "article", title: a.seoTitle || a.title, description, publishedTime: a.publishedAt, modifiedTime: a.updatedAt, images: ogImage(a.coverImage) },
+    openGraph: { ...OG_BASE, type: "article", title: a.seoTitle || a.title, description, publishedTime: a.publishedAt, modifiedTime: a.updatedAt, images: ogImage(a.coverImage) },
   };
 }
 

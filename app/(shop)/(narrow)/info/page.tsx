@@ -1,234 +1,106 @@
-
 import type { Metadata } from "next";
-import {
-  FREE_SHIPPING_ABOVE_PAISE,
-  SHIPPING_FLAT_PAISE,
-  formatINR,
-} from "@/lib/constants";
+import Link from "next/link";
+import { FREE_SHIPPING_ABOVE_PAISE, SHIPPING_FLAT_PAISE, SUPPORT_EMAIL, formatINR } from "@/lib/constants";
+import { business, returnDays } from "@/lib/business";
+import { FOUNDER_PHOTO } from "@/lib/banners";
+import { imageSrcSet, optimizeImage } from "@/lib/image";
+import { brand } from "@/theme/theme.config";
+import OwnerNote from "@/components/OwnerNote";
 
 export const metadata: Metadata = {
-  title: "Information & Support",
-  description: "Learn about us, shipping, returns, privacy and terms.",
+  title: "About us, delivery, returns and contact",
+  description: `Who we are, how we choose toys, delivery and returns, and how to reach ${brand.name}.`,
+  alternates: { canonical: "/info" },
 };
 
-const email =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@example.com";
+const NAV = [["about", "About us"], ["safety", "Safety"], ["shipping", "Delivery"], ["returns", "Returns"], ["contact", "Contact"], ["privacy", "Privacy"], ["terms", "Terms"]] as const;
 
-const sections = [
-  {
-    id: "about",
-    number: "01",
-    icon: "✦",
-    title: "About us",
-    subtitle: "A little about who we are",
-    description:
-      "We're passionate about bringing quality products and a great shopping experience directly to you. Our goal is simple: thoughtfully selected products, fair prices and reliable service.",
-  },
-  {
-    id: "shipping",
-    number: "02",
-    icon: "📦",
-    title: "Shipping & delivery",
-    subtitle: "Getting your order to you",
-    description:
-      `Enjoy free shipping on orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}. Orders below this amount have a flat shipping fee of ${formatINR(SHIPPING_FLAT_PAISE)}.`,
-    details: [
-      "Orders are usually dispatched within 1–3 business days.",
-      "Tracking details will be shared once your order ships.",
-      "Delivery timelines depend on your location and courier partner.",
-    ],
-  },
-  {
-    id: "returns",
-    number: "03",
-    icon: "↺",
-    title: "Returns & refunds",
-    subtitle: "Shopping with confidence",
-    description:
-      "Your satisfaction matters to us. If something isn't right with your order, please contact our support team.",
-    details: [
-      "Contact us with your order number and the issue.",
-      "Items must meet the applicable return conditions.",
-      "Approved refunds are processed to the original payment method.",
-    ],
-  },
-  {
-    id: "privacy",
-    number: "04",
-    icon: "♧",
-    title: "Privacy policy",
-    subtitle: "Your information stays yours",
-    description:
-      "We respect your privacy and only collect information needed to process orders, provide customer support and improve your shopping experience.",
-    details: [
-      "We collect relevant contact and delivery information.",
-      "Payments are securely processed through Razorpay.",
-      "We do not sell your personal information.",
-      "We use Google Analytics and the Meta Pixel to understand which pages and toys people visit and to measure our ads. They use cookies and do not receive your name, phone, address or payment details.",
-      `For data-related requests, contact ${email}.`,
-    ],
-  },
-  {
-    id: "terms",
-    number: "05",
-    icon: "§",
-    title: "Terms & conditions",
-    subtitle: "A few things to know",
-    description:
-      "By using our website and placing an order, you agree to our applicable terms and conditions.",
-    details: [
-      "All prices are displayed in Indian Rupees (INR).",
-      "Orders are subject to product availability.",
-      "We reserve the right to correct pricing errors.",
-      "Applicable Indian laws govern purchases made through this website.",
-    ],
-  },
-];
+function Section({ id, title, tile = "", children }: { id: string; title: string; tile?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-28 ${tile ? `rounded-[1.75rem] p-6 sm:p-10 ${tile}` : "border-t border-line pt-10"}`}>
+      <div className="grid gap-4 lg:grid-cols-[1fr_2fr] lg:gap-12">
+        <h2 id={`${id}-h`} className="section-title">{title}</h2>
+        <div className="max-w-[64ch] space-y-4 text-base leading-8 text-ink-soft [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">{children}</div>
+      </div>
+    </section>
+  );
+}
 
 export default function InfoPage() {
+  const days = returnDays();
+  const { founder, grievanceOfficer: go } = business;
+  const mail = <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary underline underline-offset-4">{SUPPORT_EMAIL}</a>;
   return (
-    <div className="-mx-4 -my-8 bg-canvas text-ink">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-primary px-5 py-20 text-on-primary sm:py-28">
-        <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sun" />
-        <div aria-hidden="true" className="absolute -bottom-10 right-40 h-32 w-48 bg-secondary shape-arch" />
-        <div className="relative mx-auto max-w-6xl">
-          <p className="mb-5 font-heading text-base font-semibold text-sun">
-            We are here to help
-          </p>
-          <h1 className="max-w-3xl text-on-primary font-heading text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.015em] sm:text-6xl">
-            Everything you need
-            <br />
-            <span>to know.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-on-primary/85 sm:text-lg">
-            From getting to know us to understanding your order,
-            shipping and policies. Find all the important information
-            in one place.
-          </p>
-          <a
-            href="#information"
-            className="mt-9 inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:bg-line"
-          >
-            Explore information <span>↓</span>
-          </a>
-        </div>
-      </section>
-
-      {/* Main content */}
-      <section
-        id="information"
-        className="mx-auto max-w-6xl scroll-mt-8 px-5 py-16 sm:py-24"
-      >
-        <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="eyebrow mb-3">
-              Customer information
-            </p>
-            <h2 className="font-heading text-3xl font-extrabold tracking-[-0.01em] sm:text-4xl">
-              Good to know.
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-6 text-muted">
-            Clear answers and helpful details to make your shopping
-            experience simple and stress-free.
-          </p>
-        </div>
-
-        {/* Navigation */}
-        <nav
-          aria-label="Information sections"
-          className="mb-10 flex gap-2 overflow-x-auto pb-3"
-        >
-          {sections.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className="shrink-0 rounded-full border border-line bg-surface px-5 py-3 text-sm transition hover:border-primary hover:bg-primary hover:text-white"
-            >
-              {item.title}
-            </a>
-          ))}
+    <div className="space-y-10 sm:space-y-14">
+      <header>
+        <h1 className="display-xl max-w-[16ch] !text-[2.25rem] sm:!text-5xl">Good toys, clear answers.</h1>
+        <nav aria-label="On this page" className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className="chip min-h-[44px] shrink-0 !px-4 !text-sm">{label}</a>)}
         </nav>
+      </header>
 
-        {/* Information cards */}
-        <div className="grid gap-5 md:grid-cols-2">
-          {sections.map((item) => (
-            <article
-              key={item.id}
-              id={item.id}
-              className="group scroll-mt-8 rounded-2xl border border-line/80 bg-surface p-7 transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-xl hover:shadow-stone-900/[0.04] sm:p-9"
-            >
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-alt text-2xl text-ink">
-                  {item.icon}
-                </span>
-                <span className="text-sm font-medium tracking-widest text-subtle">
-                  {item.number}
-                </span>
-              </div>
+      <Section id="about" title={`About ${brand.name}`} tile="bg-accent">
+        {FOUNDER_PHOTO && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={optimizeImage(FOUNDER_PHOTO, 640)} srcSet={imageSrcSet(FOUNDER_PHOTO, [384, 640, 828])} sizes="(min-width: 1024px) 40vw, 100vw" width={640} height={640} alt={founder.name ? `${founder.name}, founder of ${brand.name}` : `The founder of ${brand.name}`} className="aspect-square w-full max-w-sm rounded-3xl object-cover" />
+        )}
+        <p>{founder.story ?? "Children don't need more toys, they need better ones. So we keep our range small, and choose each toy for the play it invites: building, sorting, solving, pretending."}</p>
+        {founder.story && founder.name && <p className="font-heading text-lg font-semibold text-ink">{founder.name}, founder</p>}
+        <p>Every toy page shows the age it suits, the skills it practises and how to play it together.</p>
+        {(!founder.name || !founder.story || !FOUNDER_PHOTO) && <OwnerNote>founder name and story (lib/business.ts) and photo (public/banners/founder.jpg).</OwnerNote>}
+      </Section>
 
-              <p className="mb-2 font-heading text-sm font-semibold text-primary">
-                {item.subtitle}
-              </p>
+      <Section id="safety" title="Safety and materials">
+        <ul>
+          <li>Each toy page gives the recommended age, what the toy is made of when we have it confirmed, and safety advice for that toy.</li>
+          <li>Where a toy page shows an ISI mark, it also shows the BIS licence number, so you can check it yourself.</li>
+          <li>Follow the age mark on the box, stay close while young children play, and put a toy away if any part breaks.</li>
+        </ul>
+        <p>Not sure whether a toy suits your child? Write to {mail} before you buy.</p>
+      </Section>
 
-              <h3 className="mb-4 text-2xl font-semibold tracking-tight">
-                {item.title}
-              </h3>
+      <Section id="shipping" title="Delivery">
+        <ul>
+          <li>Free on orders above {formatINR(FREE_SHIPPING_ABOVE_PAISE)}. Below that, delivery is {formatINR(SHIPPING_FLAT_PAISE)}.</li>
+          <li>Orders are dispatched in {business.dispatchTime}. After that, the time depends on your address and the courier.</li>
+          <li>We email a tracking number when your order leaves. You can also <Link href="/track" className="font-semibold text-primary underline underline-offset-4">track it here</Link>.</li>
+        </ul>
+      </Section>
 
-              <p className="text-sm leading-7 text-ink-soft">
-                {item.description}
-              </p>
+      <Section id="returns" title="Returns and refunds">
+        <p>{days ? `You can ask for a return within ${days} days of delivery.` : "If something isn't right with your order, contact us and we will look into it."} Write to {mail} with your order number and, if the toy is damaged, a photo.</p>
+        {business.returnConditions.length > 0 && <ul>{business.returnConditions.map((c) => <li key={c}>{c}</li>)}</ul>}
+        <p>Approved refunds go back to the way you paid, usually within 5 to 7 working days.</p>
+        {(!days || business.returnConditions.length === 0) && <OwnerNote>your return period and conditions (returnDays and returnConditions in lib/business.ts).</OwnerNote>}
+      </Section>
 
-              {item.details && (
-                <ul className="mt-6 space-y-3 border-t border-line pt-6">
-                  {item.details.map((detail) => (
-                    <li
-                      key={detail}
-                      className="flex gap-3 text-sm leading-6 text-ink-soft"
-                    >
-                      <span className="mt-0.5 text-subtle">✓</span>
-                      {detail}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))}
-        </div>
+      <Section id="contact" title="Contact" tile="bg-butter">
+        <p className="text-ink">Email {mail}</p>
+        {business.phone && <p className="text-ink">Phone <a href={`tel:${business.phone.replace(/[^+\d]/g, "")}`} className="font-semibold text-primary underline underline-offset-4">{business.phone}</a></p>}
+        {business.supportHours && <p>{business.supportHours}</p>}
+        {(business.legalName || business.address) && <address className="not-italic">{business.legalName}{business.legalName && business.address && <br />}{business.address}</address>}
+        {go && <p><b className="font-semibold text-ink">Grievance officer:</b> {go.name}, {go.email}{go.phone ? `, ${go.phone}` : ""}</p>}
+        {(!business.legalName || !business.address || !business.phone || !go) && <OwnerNote>business name, address, phone and grievance officer (lib/business.ts). Razorpay and Indian e-commerce rules expect them.</OwnerNote>}
+      </Section>
 
-        {/* Support banner */}
-        <div id="contact" className="mt-8 scroll-mt-8 overflow-hidden rounded-2xl bg-surface-alt p-8 sm:p-12">
-          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
-            <div>
-              <p className="eyebrow mb-3">
-                Still have questions?
-              </p>
-              <h2 className="font-heading text-3xl font-extrabold tracking-[-0.01em]">
-                We're happy to help.
-              </h2>
-              <p className="mt-3 max-w-md text-sm leading-6 text-ink-soft">
-                Have a question about your order or need assistance?
-                Our support team is just an email away.
-              </p>
-            </div>
+      <Section id="privacy" title="Privacy">
+        <ul>
+          <li>We collect your name, address, phone and email to deliver your order and help you with it.</li>
+          <li>Payments are handled by Razorpay. We never see or store your card or UPI details.</li>
+          <li>We do not sell your personal information.</li>
+          <li>We use Google Tag Manager, Google Analytics and the Meta Pixel to see which pages and toys people visit and to measure our ads. They use cookies.{process.env.META_CAPI_ACCESS_TOKEN ? " When you buy, we also send Meta a scrambled (hashed) form of your email and phone number, your browser type and your internet address, to match the purchase to an ad." : " We do not send them your name, phone, address or payment details."}</li>
+          <li>To see, correct or delete your data, write to {mail}.</li>
+        </ul>
+      </Section>
 
-            <a
-              href={`mailto:${email}`}
-              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-white transition hover:bg-primary-dark"
-            >
-              Contact support <span>↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t border-line py-7 text-center text-xs text-subtle">
-        Need help? Reach us at{" "}
-        <a href={`mailto:${email}`} className="text-ink-soft underline">
-          {email}
-        </a>
-      </div>
+      <Section id="terms" title="Terms">
+        <ul>
+          <li>Prices are in Indian Rupees and include taxes.</li>
+          <li>Orders depend on stock. If a toy sells out before we can send it, we refund you.</li>
+          <li>If a price is clearly wrong, we may cancel the order and refund you in full.</li>
+          <li>Indian law applies to purchases made here.</li>
+        </ul>
+      </Section>
     </div>
   );
 }

@@ -88,3 +88,18 @@ add the live webhook, place one real ₹1–₹10 order and refund it from the a
 - **Policies**: Razorpay checks your site during account activation. Make sure the privacy, terms, shipping, refund/returns
   and contact sections on `/info` are your real policies, with your business name, address, email and phone.
 - **Admin password**: long and random, never shared. Consider limiting `/admin` to your IP in your host's firewall settings.
+
+## 7. Tracking (Google and Meta)
+
+GA4 page views work as soon as you deploy. Shop events reach GA4 only after this one tag exists in Tag Manager:
+
+1. tagmanager.google.com → container GTM-5DSC4FDB → Triggers → New → Custom Event.
+   Event name `view_item|add_to_cart|begin_checkout|purchase`, tick "Use regex matching". Save as "Shop events".
+2. Tags → New → Google Analytics: GA4 Event. Measurement ID `G-00J2NC89BZ`, event name `{{Event}}`.
+   More settings → Ecommerce → tick "Send Ecommerce data", source "Data Layer". Trigger: "Shop events".
+3. Preview, buy a test item, check that `purchase` appears once, then Submit.
+4. Do not add a Meta Pixel tag in Tag Manager: the site already sends it, and it would count twice.
+5. Meta Events Manager → Test events: open the shop and check PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.
+6. Search Console and Meta domain verification: set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` and `NEXT_PUBLIC_META_DOMAIN_VERIFICATION`, redeploy, press Verify.
+   Then submit `https://littelleap.in/sitemap.xml`.
+7. Product feed for Merchant Center and Meta Commerce Manager: `https://littelleap.in/feeds/products.xml`.

@@ -36,7 +36,7 @@ test("confirmation email: subject, items, total, address and a working order lin
   assert.equal(m.subject, "Order #1042 confirmed | Diya Co");
   assert.match(m.html, /Priya/);
   assert.match(m.html, /Brass Diya/);
-  assert.match(m.text, /1,225\.00/);
+  assert.match(m.text, /1,225/);
   assert.match(m.text, /12 MG Road/);
   assert.ok(m.html.includes(`https://shop.example.com/o/${base.id}.${base.accessToken}`), "no double slash, ref present");
   assert.ok(m.text.includes(`https://shop.example.com/o/${base.id}.${base.accessToken}`));

@@ -23,41 +23,40 @@ export const brand = {
 } as const;
 
 /**
- * Core palette (edit these). "Curated toy boutique": deep burgundy leads (headings, buttons, brand), pastel pink and
- * warm cream backgrounds, dusty blue accent bands, soft green panels.
- * Readability (WCAG): burgundy on cream 10.5:1, white on burgundy 12.2:1, burgundy on pink 8.6:1,
- * white on blue 6.4:1, pink on blue 4.5:1 (large headings only), ink on green 12.9:1.
+ * Core palette (edit these). "Wooden toy boutique": warm ivory pages, natural wood and oat neutrals, charcoal text, burgundy kept
+ * for the logo, links and buttons, and soft lavender, honey, sage and peach for play. Marigold is the one bright highlight.
+ * Contrast is checked in tests/theme-contrast.test.ts.
  */
 const palette = {
-  primary: "#70002A", // Burgundy - headings, buttons, links, brand
-  secondary: "#455F8B", // Dusty blue - accent bands and secondary buttons (white text on it)
-  ink: "#211A1C", // Main text
-  canvas: "#F5EDE0", // Warm cream page background
+  primary: "#70002A", // Burgundy - logo, buttons, links
+  secondary: "#7A5233", // Walnut - small labels and quiet buttons
+  ink: "#2B2627", // Charcoal - headings and text
+  canvas: "#FCF8F1", // Ivory page background
   surface: "#FFFFFF", // Cards and content surfaces
-  success: "#3D6B35", // "In stock" and confirmations (5.4:1 on cream)
+  success: "#3D6B35", // "In stock" and confirmations
   danger: "#B3261E",
   warning: "#E9B949",
-  accent: "#F5CEDA", // Pastel pink - tags, highlights, pink sections (burgundy or ink text on it)
+  accent: "#E5DAF2", // Soft lavender - highlights and one section per page
   // Soft panels (always with ink or burgundy text)
-  mint: "#D5E5C5", // soft green
-  sky: "#DDE4EF", // blue tint
-  butter: "#FAE6EC", // light pink
-  blush: "#F5CEDA", // pink
-  lilac: "#EDE3F0",
-  sun: "#F5CEDA", // pink, for badges and small highlight shapes
+  mint: "#DFE8D0", // sage
+  sky: "#DDE7EC", // misty blue
+  butter: "#FBE8BD", // honey
+  blush: "#F9DDCC", // peach
+  lilac: "#E5DAF2", // lavender
+  sun: "#F2AE3D", // marigold - small highlights only
 } as const;
 
 /** Optional: pin any derived shade instead of letting it be calculated. */
 const overrides: Partial<Record<DerivedKey, string>> = {
   onPrimary: "#FFFFFF",
   onSecondary: "#FFFFFF",
-  muted: "#6B5F5F", // secondary text, 5.3:1 on cream
-  inkSoft: "#4A3F41",
-  line: "#E6DACB", // borders
-  lineStrong: "#D4C4B0",
-  secondaryDark: "#34496D", // small blue text, e.g. labels
-  accentDark: "#70002A", // text on pink
-  surfaceAlt: "#EFE4D3",
+  muted: "#6A605B", // secondary text
+  inkSoft: "#4B4341",
+  line: "#EADFCE", // borders
+  lineStrong: "#D6C6AF",
+  secondaryDark: "#5F3E25",
+  accentDark: "#70002A", // text on lavender
+  surfaceAlt: "#F4ECDF", // oat - photo backgrounds and quiet panels
 };
 
 /* ------------------------------------------------------------------------- */

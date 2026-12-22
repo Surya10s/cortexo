@@ -27,6 +27,12 @@ export function fetchRazorpayPayment(paymentId: string) {
   return withTimeout(getRazorpay().payments.fetch(paymentId), 10_000, "Razorpay payment verification");
 }
 
+/** Every payment attempt Razorpay has for one of our orders. Used to find payments whose webhook was missed. */
+export async function fetchRazorpayOrderPayments(razorpayOrderId: string) {
+  const r = await withTimeout(getRazorpay().orders.fetchPayments(razorpayOrderId), 10_000, "Razorpay order lookup");
+  return r.items ?? [];
+}
+
 /**
  * Refund part or all of a captured payment. `receipt` is our Refund row id: it lets us find this refund again
  * if the response is lost (timeout), instead of sending a second one. Razorpay itself rejects refunds above

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Leaf, MonitorOff, Puzzle, Sprout } from "lucide-react";
+import { Hand, MonitorOff, Puzzle, Sprout } from "lucide-react";
 import { getHomeData, type CardProduct } from "@/lib/data";
 import { AGE_GROUPS, matchesAgeGroup } from "@/lib/taxonomy";
-import { COMMUNITY_PHOTOS, HERO_PHOTOS, type HeroPhoto } from "@/lib/banners";
-import { optimizeImage } from "@/lib/image";
+import { COMMUNITY_PHOTOS, FOUNDER_PHOTO } from "@/lib/banners";
+import { business } from "@/lib/business";
+import { imageSrcSet, optimizeImage } from "@/lib/image";
 import { ageLook } from "@/lib/brandVisuals";
 import { brand } from "@/theme/theme.config";
 import Hero from "@/components/Hero";
+import OwnerNote from "@/components/OwnerNote";
 import ProductCard, { type CardBadge } from "@/components/ProductCard";
+import PromiseStrip from "@/components/PromiseStrip";
 import Stars from "@/components/Stars";
 
 export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
@@ -19,16 +22,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const band = "py-16 sm:py-24";
+const REASONS = [
+  { Icon: Puzzle, tile: "bg-butter", title: "A small, chosen range", text: "We would rather offer a few good toys than pages of average ones." },
+  { Icon: Sprout, tile: "bg-mint", title: "Learning you can see", text: "Every toy shows the skills it practises, and how to play it together." },
+  { Icon: Hand, tile: "bg-blush", title: "Right for their age", text: "Clear age guidance on every toy, so it fits where your child is now." },
+  { Icon: MonitorOff, tile: "bg-sky", title: "Away from screens", text: "Hands, ideas and imagination do the work." },
+];
 
 export default async function Home() {
   const d = await getHomeData();
-
-  // Everything we know about, without repeats: used for the hero collage, the brand story photo and age cards.
   const pool = [...d.featured, ...d.bestSellers, ...d.latest].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i);
   // Products that still show the "photo coming soon" placeholder are never used as decorative pictures.
   const pictured = pool.filter((p) => p.image && !p.image.includes("coming-soon"));
-  const heroPhotos: HeroPhoto[] = [...HERO_PHOTOS, ...pictured.map((p) => ({ src: p.image, alt: p.imageAlt || p.name }))].slice(0, 3);
 
   // Featured: bestsellers once there are real sales, otherwise the products you mark as featured, otherwise the newest.
   const hasBestsellers = d.bestSellers.length >= 4;
@@ -46,155 +51,124 @@ export default async function Home() {
     return { g, count: d.counts?.ages?.[g.slug] ?? 0, pic };
   }).filter((a) => a.count > 0);
 
-  const storyPhoto = pictured.find((p) => !featured.slice(0, 4).some((f) => f.id === p.id) && !heroPhotos.some((h) => h.src === p.image)) ?? pictured[0];
   const gallery = COMMUNITY_PHOTOS.length >= 3 ? COMMUNITY_PHOTOS : [];
   const reviews = d.testimonials.slice(0, 3);
-
-  const reasons = [
-    { Icon: Puzzle, title: "Carefully curated", text: "A small range on purpose. Every toy is chosen by hand and earns its place." },
-    { Icon: Sprout, title: "Learning through play", text: "Each toy shows what it helps practise, from counting to fine motor skills." },
-    { Icon: MonitorOff, title: "Screen-free fun", text: "No batteries, no apps, no screens. Just hands, ideas and imagination." },
-    { Icon: Leaf, title: "Child development focused", text: "Every toy is matched to an age range, so it fits where your child is now." },
-  ];
+  const { founder } = business;
 
   return (
     <>
-      {/* 1. Hero */}
-      <Hero photos={heroPhotos} />
+      <Hero />
+      <div className="container-x"><PromiseStrip className="border-b border-line py-4 sm:py-5" /></div>
 
-      {/* 2. Featured products */}
+      {/* 1. Featured toys */}
       {featured.length > 0 && (
-        <section aria-labelledby="feat-h" className={`container-x ${band}`}>
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 id="feat-h" className="section-title">{hasBestsellers ? "Our bestsellers" : "Our favourite toys"}</h2>
-            <p className="mt-4 text-base leading-7 text-ink-soft sm:text-lg">A few of the toys parents keep coming back for.</p>
+        <section aria-labelledby="feat-h" className="container-x pt-12 sm:pt-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 id="feat-h" className="section-title">{hasBestsellers ? "Our bestsellers" : "Toys to start with"}</h2>
+            <Link href="/shop" className="link-arrow min-h-[44px]">See all toys</Link>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:mt-14 sm:gap-x-6 lg:grid-cols-4">
-            {featured.map((p, i) => <ProductCard key={p.id} product={p} badge={badge} priority={i < 2} />)}
-          </div>
-          <div className="mt-12 text-center">
-            <Link href="/shop" className="btn btn-primary min-h-[54px] px-9 text-base">Explore all toys</Link>
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 sm:mt-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
+            {featured.map((p) => <ProductCard key={p.id} product={p} badge={badge} />)}
           </div>
         </section>
       )}
 
-      {/* 3. Shop by age */}
+      {/* 2. Shop by age */}
       {ages.length > 0 && (
-        <section id="shop-by-age" aria-labelledby="age-h" className={`scroll-mt-24 bg-secondary ${band}`}>
-          <div className="container-x">
-            <h2 id="age-h" className="section-title text-center !text-accent">Shop by age</h2>
-            <ul className="no-scrollbar -mx-4 mt-10 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-              {ages.map(({ g, count, pic }) => {
-                const look = ageLook(g.slug);
-                const light = look.tile === "bg-secondary";
-                return (
-                  <li key={g.slug} className="w-[44%] shrink-0 snap-start sm:w-auto">
-                    <Link href={`/age/${g.slug}`}
-                      className={`group flex h-full flex-col items-center rounded-[1.75rem] p-4 pb-5 text-center transition-transform duration-300 motion-safe:hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-secondary ${light ? "bg-canvas" : look.tile}`}>
-                      <span className="block aspect-square w-full overflow-hidden rounded-full bg-surface">
-                        {pic && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={optimizeImage(pic.image, 300)} alt="" width={300} height={300} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                        )}
-                      </span>
-                      <span className="mt-4 font-heading text-[1.35rem] font-bold leading-none text-primary sm:text-2xl">{g.short} years</span>
-                      <span className="mt-1.5 text-[13px] font-semibold text-ink-soft">{count} {count === 1 ? "toy" : "toys"}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        <section id="shop-by-age" aria-labelledby="age-h" className="container-x scroll-mt-24 pt-16 sm:pt-24">
+          <h2 id="age-h" className="section-title">How old is your child?</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            {ages.map(({ g, count, pic }, i) => {
+              const look = ageLook(g.slug);
+              return (
+                <li key={g.slug} className={ages.length % 2 === 1 && i === ages.length - 1 ? "col-span-2 sm:col-span-1" : ""}>
+                  <Link href={`/age/${g.slug}`} className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl p-4 transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-safe:hover:-translate-y-1 sm:p-5 ${look.tile}`}>
+                    <span>
+                      <span className="block font-heading text-2xl font-bold leading-none text-ink sm:text-[1.75rem]">{g.short}</span>
+                      <span className="mt-1.5 block text-sm font-medium text-ink-soft">years · {count} {count === 1 ? "toy" : "toys"}</span>
+                    </span>
+                    {pic && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={optimizeImage(pic.image, 384)} srcSet={imageSrcSet(pic.image, [256, 384])} sizes="(min-width: 1024px) 18vw, 42vw" alt="" width={300} height={300} loading="lazy" decoding="async"
+                        className="mx-auto mt-3 aspect-square w-full max-w-[180px] object-cover mix-blend-multiply transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
-      {/* 4. Why us */}
-      <section aria-labelledby="why-h" className={`container-x ${band}`}>
-        <h2 id="why-h" className="section-title text-center">Why {brand.name}?</h2>
-        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-14 sm:gap-x-6 lg:grid-cols-4">
-          {reasons.map(({ Icon, title, text }) => (
-            <li key={title} className="text-center">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent text-primary sm:h-20 sm:w-20">
-                <Icon className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 font-heading text-lg font-bold leading-tight text-primary sm:mt-5 sm:text-[1.35rem]">{title}</h3>
-              <p className="mx-auto mt-2 max-w-[30ch] text-sm leading-6 text-ink-soft sm:text-[15px] sm:leading-7">{text}</p>
+      {/* 3. Why us */}
+      <section aria-labelledby="why-h" className="container-x pt-16 sm:pt-24">
+        <h2 id="why-h" className="section-title">Why {brand.name}?</h2>
+        <ul className="mt-6 grid gap-x-8 gap-y-7 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {REASONS.map(({ Icon, tile, title, text }) => (
+            <li key={title} className="flex gap-4 lg:block">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-ink ${tile}`}><Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" /></span>
+              <div className="lg:mt-4">
+                <h3 className="font-heading text-lg font-semibold leading-tight">{title}</h3>
+                <p className="mt-1.5 max-w-[34ch] text-[15px] leading-6 text-ink-soft">{text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* 5. Brand story */}
-      <section aria-labelledby="story-h" className={`bg-mint ${band}`}>
-        <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          {storyPhoto && (
-            <div className="relative mx-auto w-full max-w-[520px]">
-              <span className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-accent sm:h-32 sm:w-32" aria-hidden="true" />
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[2.25rem] bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={optimizeImage(storyPhoto.image, 900)} alt={storyPhoto.imageAlt || storyPhoto.name} width={900} height={720} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-              </div>
-            </div>
+      {/* 4. Our story */}
+      <section aria-labelledby="story-h" className="container-x pt-16 sm:pt-24">
+        <div className={`rounded-[1.75rem] bg-accent sm:rounded-[2.25rem] ${FOUNDER_PHOTO ? "grid overflow-hidden lg:grid-cols-2" : ""}`}>
+          {FOUNDER_PHOTO && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={optimizeImage(FOUNDER_PHOTO, 828)} srcSet={imageSrcSet(FOUNDER_PHOTO, [640, 828, 1200])} sizes="(min-width: 1024px) 50vw, 100vw" alt={founder.name ? `${founder.name}, founder of ${brand.name}` : `The founder of ${brand.name}`}
+              width={1000} height={1000} loading="lazy" decoding="async" className="aspect-[5/4] h-full w-full object-cover lg:aspect-auto" />
           )}
-          <div className="text-center lg:text-left">
-            <h2 id="story-h" className="section-title mx-auto max-w-[14ch] lg:mx-0">Less Screen Time. More Wonder Time.</h2>
-            <p className="mx-auto mt-6 max-w-[52ch] text-base leading-8 text-ink-soft sm:text-lg lg:mx-0">
-              {brand.name} started with a simple idea: children don&rsquo;t need more toys, they need better ones. So we keep
-              our shelf small and choose every toy by hand, looking for the kind of play that lets children explore, think,
-              create and learn at their own pace, with their hands and their imagination.
+          <div className={`px-6 py-10 sm:px-12 sm:py-16 ${FOUNDER_PHOTO ? "self-center" : "mx-auto max-w-3xl text-center"}`}>
+            <h2 id="story-h" className="section-title">Less screen time. More wonder time.</h2>
+            <p className="mt-5 text-base leading-8 text-ink-soft sm:text-lg">
+              {founder.story ?? <>{brand.name} started with a simple idea: children don&rsquo;t need more toys, they need better ones. So we keep our shelf small and choose each toy for the play it invites.</>}
             </p>
-            <ul className="mt-7 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="What children do with our toys">
-              {["Explore", "Think", "Create", "Learn"].map((w) => (
-                <li key={w} className="rounded-full bg-surface px-5 py-2 font-heading text-lg font-semibold text-primary">{w}</li>
+            {founder.story && founder.name && <p className="mt-4 font-heading text-lg font-semibold">{founder.name}, founder</p>}
+            <div className={`mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 ${FOUNDER_PHOTO ? "" : "justify-center"}`}>
+              <Link href="/info#about" className="btn btn-outline">Our story</Link>
+              <Link href="/learn" className="link-arrow min-h-[44px]">Guides for parents</Link>
+            </div>
+            {/* {(!FOUNDER_PHOTO || !founder.story) && <OwnerNote className="mt-6 text-left">founder photo (public/banners/founder.jpg, 1600 × 1600 px) and your story in lib/business.ts.</OwnerNote>} */}
+          </div>
+        </div>
+      </section>
+
+      {/* Only appears with real reviews or real customer photos */}
+      {(gallery.length > 0 || reviews.length > 0) && (
+        <section aria-labelledby="fam-h" className="container-x pt-16 sm:pt-24">
+          <h2 id="fam-h" className="section-title">From our families</h2>
+          {gallery.length > 0 && (
+            <ul className="mt-8 columns-2 gap-4 sm:gap-6 lg:columns-3">
+              {gallery.map((p, i) => (
+                <li key={p.src + i} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl sm:mb-6">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={optimizeImage(p.src, 700)} alt={p.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
+                </li>
               ))}
             </ul>
-            <Link href="/info#about" className="btn btn-outline mt-9 min-h-[52px] px-8">Read our story</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Customer experiences: real photos (only when added) and verified reviews */}
-      {(gallery.length > 0 || reviews.length > 0) && (
-        <section aria-labelledby="fam-h" className={`bg-accent ${band}`}>
-          <div className="container-x">
-            <h2 id="fam-h" className="section-title text-center">From our families</h2>
-            {gallery.length > 0 && (
-              <ul className="mt-10 columns-2 gap-4 sm:mt-14 sm:gap-6 lg:columns-3">
-                {gallery.map((p, i) => (
-                  <li key={p.src + i} className="mb-4 break-inside-avoid overflow-hidden rounded-[1.5rem] bg-surface sm:mb-6">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={optimizeImage(p.src, 700)} alt={p.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {reviews.length > 0 && (
-              <ul className="mt-10 grid gap-4 sm:mt-12 md:grid-cols-2 lg:grid-cols-3">
-                {reviews.map((r) => (
-                  <li key={r.id} className="flex flex-col rounded-[1.75rem] bg-primary p-7 text-on-primary">
-                    <Stars value={r.rating} className="text-lg text-accent" />
-                    {r.title && <p className="mt-4 font-heading text-xl font-semibold">{r.title}</p>}
-                    <blockquote className="mb-6 mt-2 line-clamp-5 text-[15px] leading-7 text-on-primary/90">{r.body}</blockquote>
-                    <p className="mt-auto border-t border-on-primary/20 pt-4 text-sm">
-                      <b className="font-semibold">{r.authorName}</b>
-                      <span className="text-on-primary/75"> on </span>
-                      <Link href={`/products/${r.product.slug}`} className="underline decoration-on-primary/40 underline-offset-4 hover:decoration-on-primary">{r.product.name}</Link>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          )}
+          {reviews.length > 0 && (
+            <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {reviews.map((r) => (
+                <li key={r.id} className="flex flex-col rounded-3xl border border-line bg-surface p-6">
+                  <Stars value={r.rating} className="text-lg" />
+                  {r.title && <p className="mt-3 font-heading text-lg font-semibold">{r.title}</p>}
+                  <blockquote className="mb-5 mt-2 line-clamp-5 text-[15px] leading-7 text-ink-soft">{r.body}</blockquote>
+                  <p className="mt-auto border-t border-line pt-4 text-sm text-muted">
+                    <b className="font-semibold text-ink">{r.authorName}</b> on <Link href={`/products/${r.product.slug}`} className="underline underline-offset-4 hover:text-primary">{r.product.name}</Link>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
-
-      {/* 7. Final call to action */}
-      <section aria-labelledby="cta-h" className={`-mb-20 bg-secondary text-center ${band}`}>
-        <div className="container-x">
-          <h2 id="cta-h" className="section-title mx-auto max-w-[18ch] !text-accent">Ready for Their Next Little Discovery?</h2>
-          <Link href="/shop" className="btn mt-9 min-h-[56px] bg-accent px-10 text-base text-primary hover:brightness-95">Shop all toys</Link>
-        </div>
-      </section>
     </>
   );
 }

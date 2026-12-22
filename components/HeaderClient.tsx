@@ -66,7 +66,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
   return (
     <header ref={headerRef}
       className={`sticky top-0 z-[70] border-b bg-canvas transition-[border-color,box-shadow] duration-300 ${scrolled || open ? "border-line shadow-[0_6px_20px_-18px_rgba(112,0,42,.5)]" : "border-transparent"}`}>
-      <div className="container-x grid h-[72px] grid-cols-[1fr_auto_1fr] items-center lg:h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-10">
+      <div className="container-x grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-20 lg:grid-cols-[auto_1fr_auto] lg:gap-10">
         {/* Phone: menu button (left) */}
         <div className="lg:hidden">
           <button ref={menuBtn} type="button" className={`${iconBtn} -ml-2`} onClick={() => setOpen((o) => !o)}
@@ -114,7 +114,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
             {[...LINKS, { label: "Cart", href: "/cart" }].map((l) => (
               <li key={l.href} className="border-b border-line">
                 <Link href={l.href} onClick={() => setOpen(false)} aria-current={here(l.href) ? "page" : undefined}
-                  className="block py-4 font-heading text-[2rem] font-bold leading-none text-primary">{l.label}</Link>
+                  className="block py-4 font-heading text-[1.75rem] font-semibold leading-none text-ink">{l.label}</Link>
               </li>
             ))}
           </ul>

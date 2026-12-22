@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { launchTodo } from "@/lib/launchTodo";
+import { maintenanceInBackground } from "@/lib/maintenance";
 import { formatINR } from "@/lib/constants";
 import { Card, OrderStatusBadge, PageHeader } from "@/components/admin/ui";
 
@@ -12,12 +14,13 @@ const dayKey = (d: Date) => new Date(d.getTime() + IST).toISOString().slice(0, 1
 
 export default async function Dashboard() {
   await requireAdmin();
+  maintenanceInBackground(); // email retries and missed payments, at most every 3 minutes
   const now = Date.now();
   const keys = Array.from({ length: 14 }, (_, i) => dayKey(new Date(now - (13 - i) * 86400e3)));
   const since = new Date(`${keys[0]}T00:00:00+05:30`);
   const month = new Date(now - 30 * 86400e3);
 
-  const [recentPaid, rev30, revAll, toShip, shortOrders, lowStock, outCount, recent, reviewAgg, productCount] = await Promise.all([
+  const [recentPaid, rev30, revAll, toShip, shortOrders, lowStock, outCount, recent, reviewAgg, productCount, todo] = await Promise.all([
     prisma.order.findMany({ where: { status: { in: [...PAID] }, createdAt: { gte: since } }, select: { createdAt: true, total: true } }),
     prisma.order.aggregate({ where: { status: { in: [...PAID] }, createdAt: { gte: month } }, _sum: { total: true }, _count: true }),
     prisma.order.aggregate({ where: { status: { in: [...PAID] } }, _sum: { total: true }, _count: true }),
@@ -28,6 +31,7 @@ export default async function Dashboard() {
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     prisma.review.aggregate({ _count: true, _avg: { rating: true } }),
     prisma.product.count(),
+    launchTodo(),
   ]);
 
   const perDay = new Map(keys.map((k) => [k, { total: 0, count: 0 }]));
@@ -49,6 +53,23 @@ export default async function Dashboard() {
           {shortOrders > 0 && <Link href="/admin/orders" className="rounded-lg bg-danger px-4 py-2 font-medium text-white">{shortOrders} order{shortOrders > 1 ? "s" : ""} need a refund or restock</Link>}
           {outCount > 0 && <Link href="/admin/products?status=out" className="rounded-lg bg-warning px-4 py-2 font-medium text-ink">{outCount} product{outCount > 1 ? "s" : ""} out of stock</Link>}
         </div>
+      )}
+
+      {todo.length > 0 && (
+        <Card title="Only you can finish these" description="Worked out from your live products and settings. Shoppers do not see this list." className="mb-6">
+          <ul className="divide-y divide-line text-sm">
+            {todo.map((t) => (
+              <li key={t.text} className="py-3 first:pt-0 last:pb-0">
+                {t.items ? (
+                  <details>
+                    <summary className="cursor-pointer font-medium">{t.urgent && <span className="mr-2 rounded bg-danger px-1.5 py-0.5 text-xs text-white">First</span>}{t.text} <span className="text-muted">({t.items.length})</span></summary>
+                    <ul className="mt-2 grid gap-1 sm:grid-cols-2">{t.items.map((p) => <li key={p.id}><Link href={`/admin/products/${p.id}`} className="text-primary underline underline-offset-2">{p.name}</Link></li>)}</ul>
+                  </details>
+                ) : <p className="font-medium">{t.urgent && <span className="mr-2 rounded bg-danger px-1.5 py-0.5 text-xs text-white">First</span>}{t.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -11,7 +11,8 @@ import { formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
 import PageLoader from "@/components/PageLoader";
 import type { Offer } from "@/lib/coupons";
 import { ChevronRight } from "lucide-react";
-import { track } from "@/lib/analytics";
+import { expectPurchase, track } from "@/lib/analytics";
+import { business } from "@/lib/business";
 import { brand, colors } from "@/theme/theme.config";
 const STORE_NAME = brand.name; // set NEXT_PUBLIC_STORE_NAME (see theme/theme.config.ts)
 
@@ -89,12 +90,12 @@ function PaymentMethodsBox() {
       {/* Heading and payment logos */}
       <div className="flex items-start justify-between gap-3">
         <p className="text-[15px] font-semibold leading-6 text-ink">
-          Razorpay Secure (UPI, Card, Int'l Card, Apple Pay)
+          UPI, cards and net banking
         </p>
 
         <div
           className="flex shrink-0 items-center gap-1.5 pt-0.5"
-          aria-label="Accepted payment methods: UPI, Visa, Mastercard and more"
+          aria-hidden="true"
         >
           {/* UPI */}
           <span className="flex h-7 items-center rounded border border-line bg-white px-1.5">
@@ -117,18 +118,12 @@ function PaymentMethodsBox() {
               <span className="-ml-1.5 h-4 w-4 rounded-full bg-[#F79E1B] opacity-90" />
             </span>
           </span>
-
-          {/* More payment methods */}
-          <span className="flex h-7 min-w-9 items-center justify-center rounded border border-line bg-white px-1.5 text-[11px] font-semibold text-muted">
-            +18
-          </span>
         </div>
       </div>
 
       {/* Description */}
       <p className="mt-4 text-[14px] leading-6 text-ink">
-        You'll be redirected to Razorpay Secure (UPI, Card,
-        Int'l Card, Apple Pay) to complete your purchase.
+        The secure Razorpay window opens next. Choose how to pay there.
       </p>
     </div>
   );
@@ -365,6 +360,7 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Could not start payment.");
       }
 
+      expectPurchase(data.orderId); // the order page reports the purchase once, after the server confirms payment
       const rzp = new (window as any).Razorpay({
         key: data.key,
         amount: data.amount,
@@ -444,7 +440,7 @@ export default function CheckoutPage() {
             <Link href="/cart" aria-label="Back to cart" className="text-2xl leading-none">&lsaquo;</Link>
             <span className="text-lg font-semibold">{STORE_NAME}</span>
           </div>
-          <span className="text-sm text-muted">100% Secured Payment</span>
+          <span className="text-sm text-muted">Secure payment</span>
         </header>
         <p className="bg-primary px-4 py-1.5 text-center text-sm text-white">
           Additional {PREPAID_PCT}% off on prepaid orders.
@@ -564,7 +560,7 @@ export default function CheckoutPage() {
               <div className="rounded-xl border border-line bg-canvas p-3 text-sm">
                 <p className="font-medium">{shipping === 0 ? "Free shipping" : `Shipping ${formatINR(shipping)}`}</p>
                 <p className="mt-1 flex items-center gap-2 text-success">
-                  Dispatched in 24-48 hours
+                  Dispatched in {business.dispatchTime}
                   {shipping === 0 && <span className="rounded bg-success px-1.5 text-xs font-medium text-white">Free</span>}
                 </p>
               </div>

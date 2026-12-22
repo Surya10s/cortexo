@@ -5,6 +5,7 @@ import { verifyPaymentSignature, fetchRazorpayPayment } from "@/lib/razorpay";
 import { markOrderPaid } from "@/lib/orders";
 import { checkPayment } from "@/lib/paymentCheck";
 import { PAID_STATUSES } from "@/lib/constants";
+import { sendPurchaseToMeta } from "@/lib/metaCapi";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { apiError, apiFromException, tooLarge } from "@/lib/api";
 
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     if (!latest || !(PAID_STATUSES as readonly string[]).includes(latest.status)) {
       return apiError("Payment received but order needs attention. Please contact support.", 409);
     }
+    sendPurchaseToMeta(existing.id, req.headers);
     return NextResponse.json({ ok: true, orderId: existing.id });
   } catch (e) {
     // The webhook is the backup path and will retry; a 5xx makes the client show the pending page.

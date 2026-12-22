@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cleanupAbandonedOrders } from "@/lib/orders";
+import { cleanupAbandonedOrders, reconcileUnpaidOrders } from "@/lib/orders";
 import { reconcilePendingRefunds } from "@/lib/refunds";
 import { constEq } from "@/lib/session";
 
@@ -14,7 +14,9 @@ export async function GET(req: Request) {
   if (!secret || secret.length < 16 || !constEq(given, `Bearer ${secret}`)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  // Look for missed payments before anything is written off as abandoned.
+  const payments = await reconcileUnpaidOrders({ olderThanMin: 10, newerThanMin: 3 * 24 * 60, take: 60 }).catch(() => ({ paymentsChecked: 0, paymentsRecovered: 0 }));
   const orders = await cleanupAbandonedOrders();
   const refunds = await reconcilePendingRefunds().catch(() => ({ refundsChecked: 0 }));
-  return NextResponse.json({ ...orders, ...refunds });
+  return NextResponse.json({ ...payments, ...orders, ...refunds });
 }

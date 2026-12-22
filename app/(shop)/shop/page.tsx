@@ -9,7 +9,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const sp = await searchParams;
   return {
     title: sp.q ? `Search results for “${String(sp.q).slice(0, 40)}”` : "Shop all educational toys",
-    description: "Our full collection of hand-picked educational toys for ages 0 to 12, with the age each toy suits and what it helps practise.",
+    description: "Our full collection of carefully chosen educational toys for ages 0 to 12, with the age each toy suits and what it helps practise.",
     ...listingSeo("/shop", sp),
   };
 }
@@ -19,9 +19,9 @@ export default async function Shop({ searchParams }: Props) {
   return (
     <div className="container-x py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "Shop", path: "/shop" }]} />
-      <h1 className="mt-6 text-center font-heading text-[2.5rem] font-bold leading-none sm:text-6xl">{sp.q ? "Search results" : "All toys"}</h1>
-      <p className="mx-auto mt-4 max-w-[46ch] text-center text-base leading-7 text-ink-soft sm:text-lg">Every toy in our small collection, chosen by hand. Pick an age to narrow it down.</p>
-      <div className="mt-10"><ProductListing basePath="/shop" sp={sp} /></div>
+      <h1 className="mt-5 display-xl !text-[2.25rem] sm:!text-5xl">{sp.q ? "Search results" : "All toys"}</h1>
+      <p className="mt-3 max-w-[46ch] text-base leading-7 text-ink-soft sm:text-lg">Our whole collection. Pick an age to narrow it down.</p>
+      <div className="mt-7"><ProductListing basePath="/shop" sp={sp} /></div>
     </div>
   );
 }

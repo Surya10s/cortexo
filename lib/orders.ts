@@ -3,6 +3,9 @@ import { prisma } from "./prisma";
 import { logWarn } from "./logger";
 import { notifyInBackground } from "./notifications";
 import { revalidateCatalog } from "./cache";
+import { couponAlreadyUsed } from "./coupons";
+import { fetchRazorpayOrderPayments } from "./razorpay";
+import { logError } from "./logger";
 import { ALLOWED_TRANSITIONS, applyPayment, applyStatusChange, applyStockRecheck, type StatusExtra } from "./orderLogic";
 
 export { ALLOWED_TRANSITIONS };
@@ -15,9 +18,9 @@ const TX = { maxWait: 5000, timeout: 15000 };
  * payment queues the confirmation email, and it is sent AFTER the response, so the customer is never kept waiting.
  */
 export async function markOrderPaid(razorpayOrderId: string, paymentId: string, paidAmount?: number) {
-  const { order, outcome } = await prisma.$transaction((tx) => applyPayment(tx, razorpayOrderId, paymentId, paidAmount), TX);
+  const { order, outcome } = await prisma.$transaction((tx) => applyPayment(tx, razorpayOrderId, paymentId, paidAmount, couponAlreadyUsed), TX);
   // Money moved but the order was NOT confirmed: make sure this is visible in the logs / alerting, not silently swallowed.
-  if (outcome === "not_found" || outcome === "amount_mismatch" || outcome === "cancelled_refund_due") {
+  if (outcome === "not_found" || outcome === "amount_mismatch" || outcome === "cancelled_refund_due" || outcome === "coupon_reused") {
     logWarn("payment.needs_attention", { outcome, razorpayOrderId, paymentId });
   }
   if (order) {
@@ -56,6 +59,29 @@ export async function recheckStock(id: string) {
 export async function markRefunded(id: string) {
   const r = await prisma.order.updateMany({ where: { id, refundDue: true }, data: { refundDue: false } });
   return r.count > 0;
+}
+
+/**
+ * Safety net for a payment whose webhook never arrived AND whose customer closed the browser before the confirmation ran.
+ * Asks Razorpay directly about orders that still look unpaid and confirms the ones that were in fact captured.
+ */
+export async function reconcileUnpaidOrders({ olderThanMin, newerThanMin, take = 15 }: { olderThanMin: number; newerThanMin: number; take?: number }) {
+  const ago = (min: number) => new Date(Date.now() - min * 60_000);
+  const orders = await prisma.order.findMany({
+    where: { status: { in: ["PENDING", "FAILED"] }, razorpayPaymentId: null, createdAt: { lt: ago(olderThanMin), gt: ago(newerThanMin) } },
+    select: { id: true, razorpayOrderId: true }, orderBy: { createdAt: "desc" }, take,
+  });
+  let recovered = 0;
+  for (const o of orders) {
+    try {
+      const paid = (await fetchRazorpayOrderPayments(o.razorpayOrderId)).find((p) => p.status === "captured" && p.currency === "INR");
+      if (!paid) continue;
+      logWarn("payment.recovered", { orderId: o.id, paymentId: paid.id });
+      await markOrderPaid(o.razorpayOrderId, paid.id, Number(paid.amount));
+      recovered++;
+    } catch (e) { logError("payment.reconcile", e, { orderId: o.id }); }
+  }
+  return { paymentsChecked: orders.length, paymentsRecovered: recovered };
 }
 
 /** Run from a scheduler. Abandoned checkouts -> FAILED; never-paid FAILED rows older than 30 days are deleted. */

@@ -1,4 +1,4 @@
-import type { Coupon } from "@prisma/client";
+import { Prisma, type Coupon } from "@prisma/client";
 import { prisma } from "./prisma";
 import { MIN_PAYABLE_PAISE, PAID_STATUSES, formatINR } from "./constants";
 import { classifyOffer, sortOffers, type Offer } from "./offers";
@@ -14,7 +14,7 @@ export type CouponResult =
 export const normEmail = (e: string) => e.trim().toLowerCase();
 
 /** Gmail ignores dots and "+tag", so a@gmail.com / a.b+x@gmail.com cannot be used to dodge a first-order check. */
-function canonicalEmail(e: string) {
+export function canonicalEmail(e: string) {
   const [local, domain] = normEmail(e).split("@");
   if (!domain) return normEmail(e);
   if (domain === "gmail.com" || domain === "googlemail.com") {
@@ -23,26 +23,36 @@ function canonicalEmail(e: string) {
   return `${local.split("+")[0]}@${domain}`;
 }
 
-/** Paid orders (any coupon) / paid orders using one coupon, matched by email OR phone. */
-async function paidOrderCount(c: CouponCustomer, couponId?: string) {
-  const or: object[] = [];
-  if (c.email) {
-    const canon = canonicalEmail(c.email);
-    const [local, domain] = canon.split("@");
-    // Prefix match on the local part covers "+tag" variants; dotted gmail variants are checked below.
-    or.push({ email: { equals: normEmail(c.email), mode: "insensitive" } });
-    if (domain) or.push({ email: { startsWith: `${local}+`, mode: "insensitive" }, AND: { email: { endsWith: `@${domain}`, mode: "insensitive" } } });
-  }
-  if (c.phone) or.push({ phone: c.phone.trim() });
-  if (or.length === 0) return 0;
-  const rows = await prisma.order.findMany({
-    where: { status: { in: [...PAID_STATUSES] }, ...(couponId ? { couponId } : {}), OR: or },
-    select: { email: true, phone: true },
-    take: 50,
-  });
-  // Final exact check in JS so dotted-gmail and +tag variants are caught precisely.
+/**
+ * Paid orders (any coupon) / paid orders using one coupon, matched by email OR phone.
+ * The database applies the same rules as canonicalEmail(), so every alias of an address is found, whichever one was used first.
+ */
+async function paidOrderCount(c: CouponCustomer, couponId?: string, db: Pick<Prisma.TransactionClient, "$queryRaw"> = prisma) {
   const mine = c.email ? canonicalEmail(c.email) : null;
-  return rows.filter((r) => (mine && canonicalEmail(r.email) === mine) || (c.phone && r.phone === c.phone.trim())).length;
+  const phone = c.phone?.trim() || null;
+  if (!mine && !phone) return 0;
+  const local = Prisma.sql`split_part(split_part(lower(trim("email")), '@', 1), '+', 1)`;
+  const domain = Prisma.sql`split_part(lower(trim("email")), '@', 2)`;
+  const canon = Prisma.sql`CASE WHEN ${domain} IN ('gmail.com', 'googlemail.com') THEN replace(${local}, '.', '') || '@gmail.com' ELSE ${local} || '@' || ${domain} END`;
+  const who = [...(mine ? [Prisma.sql`${canon} = ${mine}`] : []), ...(phone ? [Prisma.sql`"phone" = ${phone}`] : [])];
+  const rows = await db.$queryRaw<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM "Order"
+    WHERE "status"::text IN (${Prisma.join([...PAID_STATUSES])})
+    ${couponId ? Prisma.sql`AND "couponId" = ${couponId}` : Prisma.empty}
+    AND (${Prisma.join(who, " OR ")})`;
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * For applyPayment: has this buyer already used up a first-order or per-customer coupon on other paid orders?
+ * The lock makes two payments that arrive together take turns, so only the first one counts as unused.
+ */
+export async function couponAlreadyUsed(tx: Prisma.TransactionClient, order: { couponId: string; email: string; phone: string }): Promise<boolean> {
+  const c = await tx.coupon.findUnique({ where: { id: order.couponId }, select: { firstOrderOnly: true, perCustomerLimit: true } });
+  const limit = c?.firstOrderOnly ? 1 : c?.perCustomerLimit ?? null;
+  if (limit === null) return false;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${order.couponId}))`;
+  return (await paidOrderCount(order, order.couponId, tx)) >= limit;
 }
 
 type CouponRow = Coupon;

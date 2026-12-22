@@ -48,8 +48,8 @@ export default async function ProductListing({ basePath, fixed = {}, sp, emptyHi
   // Simple shortcuts instead of a filter panel: with a small range, age is the only grouping parents need.
   const currentAge = fixed.age ?? user.age;
   const pill = "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
-  const pillOn = "bg-primary text-on-primary";
-  const pillOff = "bg-surface text-primary hover:bg-accent";
+  const pillOn = "border border-primary bg-primary text-on-primary";
+  const pillOff = "border border-line bg-surface text-ink hover:border-primary";
 
   return (
     <div>
@@ -85,8 +85,8 @@ export default async function ProductListing({ basePath, fixed = {}, sp, emptyHi
           </div>
         </div>
       ) : (
-        <><h2 className="sr-only">Products</h2><div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2 && filters.page === 1} />)}
+        <><h2 className="sr-only">Products</h2><div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}
         </div></>
       )}
       <Pagination page={Math.min(filters.page, pages)} pages={pages} hrefFor={hrefFor} />

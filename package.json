@@ -19,13 +19,21 @@
     "db:seed:demo": "tsx scripts/dev-demo-data.ts",
     "db:starter": "tsx scripts/starter-products.ts",
     "db:curated": "tsx scripts/curated-collection.ts",
-    "db:images-to-cloudinary": "tsx scripts/images-to-cloudinary.ts"
+    "db:images-to-cloudinary": "tsx scripts/images-to-cloudinary.ts",
+    "db:backup": "node scripts/backup-db.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.0"
+  },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
+    "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.0.0",
     "lucide-react": "^1.86.0",
     "next": "^15.0.0",
@@ -33,7 +41,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.53.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

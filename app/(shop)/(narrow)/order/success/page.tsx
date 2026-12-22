@@ -5,6 +5,7 @@ import { optimizeImage } from "@/lib/image";
 import AutoRefresh from "@/components/Autorefresh";
 import { constEq } from "@/lib/session";
 import { REVIEWABLE } from "@/lib/reviews";
+import { orderToken } from "@/lib/orderAccess";
 import { TrackOnView } from "@/components/Analytics";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +53,8 @@ function formatDate(date: Date | null | undefined) {
 }
 
 export default async function SuccessPage({ searchParams }: { searchParams: Promise<{ orderId?: string; t?: string }> }) {
-  const { orderId, t } = await searchParams;
+  const { orderId, t: urlToken } = await searchParams;
+  const t = await orderToken(orderId, urlToken);
 
   const found = orderId ? await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } }) : null;
   // The page shows personal details, so the customer's secret access token is required.
@@ -110,7 +112,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-4xl space-y-5 pb-8">
       {pending && <AutoRefresh />}
       {paid && (
-        <TrackOnView event="purchase" orderId={order.id} value={order.total} onceKey={`order-${order.id}`}
+        <TrackOnView event="purchase" orderId={order.id} value={order.total}
           items={order.items.map((i) => ({ id: i.productId, name: i.name, price: i.price, quantity: i.quantity }))} />
       )}
 
@@ -220,7 +222,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
                   <p className="truncate font-medium text-ink">{item.name}</p>
                   <p className="mt-0.5 text-muted">Qty {item.quantity} · {formatINR(item.price)} each</p>
                   {canReview && p?.slug && (
-                    <Link className="mt-2 inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1 text-xs font-medium hover:border-primary hover:bg-canvas" href={`/products/${p.slug}/review?orderId=${order.id}&t=${order.accessToken}`}>★ Rate &amp; review this product</Link>
+                    <Link className="mt-2 inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1 text-xs font-medium hover:border-primary hover:bg-canvas" href={`/products/${p.slug}/review?orderId=${order.id}`}>★ Rate &amp; review this product</Link>
                   )}
                 </div>
                 <p className="shrink-0 text-sm font-semibold">{formatINR(item.price * item.quantity)}</p>

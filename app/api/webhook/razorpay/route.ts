@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { markOrderPaid, markOrderFailed } from "@/lib/orders";
 import { logError } from "@/lib/logger";
+import { maintenanceInBackground } from "@/lib/maintenance";
 import { handleRefundWebhook } from "@/lib/refunds";
 
 export const runtime = "nodejs";
@@ -40,5 +41,6 @@ export async function POST(req: Request) {
     logError("webhook.failed", e, { event: event?.event });
     return NextResponse.json({ error: "Processing failed" }, { status: 500 }); // Razorpay will retry
   }
+  maintenanceInBackground();
   return NextResponse.json({ ok: true });
 }

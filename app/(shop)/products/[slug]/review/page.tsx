@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { constEq } from "@/lib/session";
+import { orderToken } from "@/lib/orderAccess";
 import { submitReview } from "../../actions";
 import { REVIEWABLE } from "@/lib/reviews";
 
@@ -10,7 +11,8 @@ export const metadata = { title: "Write a review", robots: { index: false } };
 const field = "input";
 
 export default async function ReviewPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ orderId?: string; t?: string; error?: string }> }) {
-  const [{ slug }, { orderId, t, error }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { orderId, t: urlToken, error }] = await Promise.all([params, searchParams]);
+  const t = await orderToken(orderId, urlToken);
   const product = await prisma.product.findUnique({ where: { slug } });
   const order = orderId ? await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } }) : null;
 

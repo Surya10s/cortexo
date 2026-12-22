@@ -13,12 +13,16 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   CANCELLED: [],
 };
 
-export type PaymentOutcome = "paid" | "not_found" | "amount_mismatch" | "cancelled_refund_due" | "duplicate";
+export type PaymentOutcome = "paid" | "not_found" | "amount_mismatch" | "cancelled_refund_due" | "coupon_reused" | "duplicate";
+
+/** Always touch product rows in the same order, so two orders sharing products wait for each other instead of deadlocking. */
+const inLockOrder = <T extends { productId: string }>(items: T[]): T[] =>
+  [...items].sort((a, b) => (a.productId < b.productId ? -1 : a.productId > b.productId ? 1 : 0));
 
 /** Deduct stock for every line all-or-nothing. Returns the name-less list of products that fell short. */
 async function deductAll(tx: Tx, items: { productId: string; quantity: number }[]): Promise<boolean> {
   const done: { productId: string; quantity: number }[] = [];
-  for (const i of items) {
+  for (const i of inLockOrder(items)) {
     const r = await tx.product.updateMany({ where: { id: i.productId, stock: { gte: i.quantity } }, data: { stock: { decrement: i.quantity } } });
     if (r.count === 0) {
       for (const d of done) await tx.product.update({ where: { id: d.productId }, data: { stock: { increment: d.quantity } } });
@@ -33,7 +37,11 @@ async function deductAll(tx: Tx, items: { productId: string; quantity: number }[
  * Idempotent PENDING/FAILED -> PAID. Only the call that flips the status deducts stock and counts the coupon.
  * Amount mismatch and already-cancelled orders are recorded with refundDue instead of being confirmed.
  */
-export async function applyPayment(tx: Tx, razorpayOrderId: string, paymentId: string, paidAmount?: number) {
+export async function applyPayment(
+  tx: Tx, razorpayOrderId: string, paymentId: string, paidAmount?: number,
+  /** Says whether this buyer already used a one-per-customer coupon on another PAID order (lib/coupons.tsx). */
+  couponAlreadyUsed?: (tx: Tx, order: { id: string; couponId: string; email: string; phone: string }) => Promise<boolean>,
+) {
   const current = await tx.order.findUnique({ where: { razorpayOrderId } });
   if (!current) return { outcome: "not_found" as PaymentOutcome, order: null };
 
@@ -50,15 +58,27 @@ export async function applyPayment(tx: Tx, razorpayOrderId: string, paymentId: s
     return { outcome: "cancelled_refund_due" as PaymentOutcome, order: null };
   }
 
+  // Someone can open several discounted checkouts and only then pay them. The first payment gets the discount; any later one
+  // is not fulfilled and is flagged for a refund. Checked here because only a payment proves the coupon was used.
+  if (couponAlreadyUsed && current.couponId && (current.status === "PENDING" || current.status === "FAILED")
+    && (await couponAlreadyUsed(tx, { id: current.id, couponId: current.couponId, email: current.email, phone: current.phone }))) {
+    const r = await tx.order.updateMany({ where: { razorpayOrderId, status: { in: ["PENDING", "FAILED"] } }, data: { status: "CANCELLED", razorpayPaymentId: paymentId, refundDue: true } });
+    return { outcome: (r.count > 0 ? "coupon_reused" : "duplicate") as PaymentOutcome, order: null };
+  }
+
   const res = await tx.order.updateMany({ where: { razorpayOrderId, status: { in: ["PENDING", "FAILED"] } }, data: { status: "PAID", razorpayPaymentId: paymentId } });
-  if (res.count === 0) return { outcome: "duplicate" as PaymentOutcome, order: null };
+  if (res.count === 0) {
+    // Lost a race. Usually another confirmation of the same payment, but if the order was cancelled in between, the money is owed back.
+    const late = await tx.order.updateMany({ where: { razorpayOrderId, status: "CANCELLED", refundDue: false, razorpayPaymentId: null }, data: { razorpayPaymentId: paymentId, refundDue: true } });
+    return { outcome: (late.count > 0 ? "cancelled_refund_due" : "duplicate") as PaymentOutcome, order: null };
+  }
 
   let o = await tx.order.findUniqueOrThrow({ where: { razorpayOrderId }, include: { items: true } });
   if (!(await deductAll(tx, o.items))) {
     o = await tx.order.update({ where: { id: o.id }, data: { stockShort: true }, include: { items: true } });
   }
   // Popularity signal for "Most popular / Best selling" sorting. Counted once, here, where the order is confirmed paid.
-  for (const i of o.items) await tx.product.updateMany({ where: { id: i.productId }, data: { soldCount: { increment: i.quantity } } });
+  for (const i of inLockOrder(o.items)) await tx.product.updateMany({ where: { id: i.productId }, data: { soldCount: { increment: i.quantity } } });
   if (o.couponId) await tx.coupon.update({ where: { id: o.couponId }, data: { usedCount: { increment: 1 } } });
   return { outcome: "paid" as PaymentOutcome, order: o };
 }
@@ -78,9 +98,9 @@ export async function applyStatusChange(tx: Tx, id: string, to: OrderStatus, ext
   if (res.count === 0) return { ok: false, error: "Order changed, please reload" };
   if (to === "CANCELLED" && o.status === "PAID") {
     if (!o.stockShort) {
-      for (const i of o.items) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });
+      for (const i of inLockOrder(o.items)) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });
     }
-    for (const i of o.items) await tx.product.updateMany({ where: { id: i.productId, soldCount: { gte: i.quantity } }, data: { soldCount: { decrement: i.quantity } } });
+    for (const i of inLockOrder(o.items)) await tx.product.updateMany({ where: { id: i.productId, soldCount: { gte: i.quantity } }, data: { soldCount: { decrement: i.quantity } } });
     if (o.couponId) await tx.coupon.updateMany({ where: { id: o.couponId, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
     await tx.order.update({ where: { id }, data: { refundDue: true } });
   }

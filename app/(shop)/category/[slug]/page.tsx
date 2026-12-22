@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import HubPage from "@/components/HubPage";
 import { getCategory } from "@/lib/data";
 import { CATEGORY_COPY } from "@/lib/categoryCopy";
-import { clip, listingSeo, ogImage, type ListingQuery } from "@/lib/seo";
+import { OG_BASE, clip, listingSeo, ogImage, type ListingQuery } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<ListingQuery> };
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const desc = introFor(c);
   return {
     title: c.name, description: clip(desc), ...listingSeo(`/category/${c.slug}`, await searchParams),
-    openGraph: { title: c.name, description: clip(desc), images: ogImage(c.image) },
+    openGraph: { ...OG_BASE, title: c.name, description: clip(desc), images: ogImage(c.image) },
   };
 }
 

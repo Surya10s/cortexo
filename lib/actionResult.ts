@@ -14,7 +14,7 @@ export const fail = (message: string, fieldErrors?: Record<string, string>): Non
 });
 
 /** First message per field from a zod error's issues. */
-export function zodFieldErrors(issues: { path: (string | number)[]; message: string }[]): Record<string, string> {
+export function zodFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const i of issues) {
     const key = String(i.path[0] ?? "form");

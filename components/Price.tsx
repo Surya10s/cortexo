@@ -5,7 +5,7 @@ export default function Price({ price, mrp, large = false, showOff = true }: { p
   const off = discountPercent(price, mrp);
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2">
-      <span className={large ? "font-heading text-[1.75rem] font-extrabold tracking-[-0.01em]" : "font-semibold"}>{formatINR(price)}</span>
+      <span className={large ? "text-[1.875rem] font-bold tracking-[-0.02em] text-ink" : "font-bold"}>{formatINR(price)}</span>
       {off > 0 && mrp && (
         <>
           <span className="text-sm text-muted line-through">{formatINR(mrp)}</span>

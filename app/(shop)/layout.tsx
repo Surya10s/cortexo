@@ -7,12 +7,16 @@ import NavProgress from "@/components/NavProgress";
 import { Suspense } from "react";
 import JsonLd from "@/components/JsonLd";
 import Analytics from "@/components/Analytics";
+import { GTM_ID } from "@/lib/analytics";
 import { organizationLd, websiteLd } from "@/lib/seo";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <CartProvider>
       <WishlistProvider>
+        {GTM_ID && (
+          <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" title="Google Tag Manager" style={{ display: "none", visibility: "hidden" }} /></noscript>
+        )}
         <NavProgress />
         <Suspense fallback={null}><Analytics /></Suspense>
         <JsonLd data={[organizationLd(), websiteLd()]} />

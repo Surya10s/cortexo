@@ -3,14 +3,16 @@ import { track } from "@/lib/analytics";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { MAX_QTY_PER_ITEM } from "@/lib/constants";
 
+/** Optional product facts for analytics (price in paise). Never used for prices the customer pays. */
+export type CartInfo = { name?: string; price?: number };
 export type CartLine = { productId: string; quantity: number };
 type Ctx = {
   items: CartLine[];
   ready: boolean;
   count: number;
-  add: (productId: string, quantity?: number) => void;
+  add: (productId: string, quantity?: number, info?: CartInfo) => void;
   /** Sets (not adds to) the quantity of one product, keeping the rest of the cart. Used by "Buy now". */
-  buyNow: (productId: string, quantity: number) => void;
+  buyNow: (productId: string, quantity: number, info?: CartInfo) => void;
   setQty: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -38,8 +40,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items, ready]);
 
-  const add = useCallback((productId: string, quantity = 1) => {
-    track("add_to_cart", { items: [{ id: productId, quantity }] });
+  const add = useCallback((productId: string, quantity = 1, info?: CartInfo) => {
+    track("add_to_cart", { items: [{ id: productId, quantity, name: info?.name, price: info?.price }] });
     setItems((cur) => {
       const found = cur.find((l) => l.productId === productId);
       return found
@@ -47,8 +49,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         : [...cur, { productId, quantity: clamp(quantity) }];
     });
   }, []);
-  const buyNow = useCallback((productId: string, quantity: number) => {
-    track("add_to_cart", { items: [{ id: productId, quantity }] });
+  const buyNow = useCallback((productId: string, quantity: number, info?: CartInfo) => {
+    track("add_to_cart", { items: [{ id: productId, quantity, name: info?.name, price: info?.price }] });
     setItems((cur) =>
       cur.some((l) => l.productId === productId)
         ? cur.map((l) => (l.productId === productId ? { ...l, quantity: clamp(quantity) } : l))

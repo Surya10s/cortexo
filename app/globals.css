@@ -17,8 +17,8 @@
   html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
   body { @apply bg-canvas font-body text-ink antialiased; text-rendering: optimizeLegibility; }
   h1, h2, h3 { text-wrap: balance; }
-  /* Headings are burgundy by default; a heading on a coloured band sets its own colour. */
-  h1, h2 { @apply text-primary; }
+  /* Headings are charcoal; burgundy is kept for the logo, links and buttons. */
+  h1, h2, h3 { @apply text-ink; }
   ::selection { @apply bg-primary text-on-primary; }
   :focus-visible { outline: 2px solid rgb(var(--color-primary)); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
@@ -28,7 +28,7 @@
 }
 
 @layer components {
-  /* Buttons: burgundy leads; dusty blue secondary; pink for soft promos; outline for quiet actions. */
+  /* Buttons: burgundy leads; walnut and lavender are quiet alternatives; outline for secondary actions. */
   .btn {
     @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200
            focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[.98]
@@ -37,7 +37,7 @@
   .btn-primary { @apply bg-primary text-on-primary hover:bg-primary-dark; }
   .btn-secondary { @apply bg-secondary text-on-secondary hover:bg-secondary-dark hover:text-white; }
   .btn-accent { @apply bg-accent text-primary hover:brightness-95; }
-  .btn-outline { @apply border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-on-primary; }
+  .btn-outline { @apply border-[1.5px] border-primary bg-transparent text-primary hover:bg-primary hover:text-on-primary; }
   .btn-danger { @apply border border-danger/30 bg-surface text-danger hover:bg-danger-soft; }
   .btn-pill { @apply rounded-full; }
 
@@ -50,9 +50,9 @@
   .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:border-primary hover:text-primary; }
 
   /* Type scale (Fredoka headings, DM Sans text). */
-  .display-xl { @apply font-heading text-[2.75rem] font-bold leading-[1.02] text-primary sm:text-6xl lg:text-[4.75rem]; }
-  .section-title { @apply font-heading text-[2rem] font-bold leading-[1.08] text-primary sm:text-[2.75rem]; }
-  .card-title { @apply font-heading text-lg font-semibold leading-tight text-primary; }
+  .display-xl { @apply font-heading text-[2.5rem] font-bold leading-[1.04] text-ink sm:text-[3.25rem] lg:text-[4rem]; }
+  .section-title { @apply font-heading text-[1.75rem] font-bold leading-[1.12] text-ink sm:text-[2.25rem]; }
+  .card-title { @apply font-heading text-lg font-semibold leading-tight text-ink; }
   .lede { @apply max-w-[60ch] text-base leading-7 text-muted sm:text-lg sm:leading-8; }
 
   .skeleton { @apply animate-pulse rounded-xl bg-line; }
@@ -61,6 +61,10 @@
   .eyebrow { @apply text-sm font-semibold text-secondary; }
   .link-quiet { @apply text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary; }
   .link-arrow { @apply inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary underline decoration-primary/30 underline-offset-[6px] transition hover:decoration-primary; }
+
+  /* Product photos sit on oat; multiply turns the white studio background of a photo into the same oat, so every card matches. */
+  .photo-tile { @apply overflow-hidden rounded-2xl bg-surface-alt; }
+  .photo-tile img { mix-blend-mode: multiply; }
 
   /* Shape-sorter shapes: the brand's one decorative device (logo, hero frames, age cards). */
   .shape-arch { border-radius: 999px 999px 0 0; }
@@ -88,8 +92,8 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-.prose-lh h2 { @apply mt-10 font-heading text-2xl font-bold text-primary sm:text-[1.75rem]; }
-.prose-lh h3 { @apply mt-7 font-heading text-xl font-semibold text-primary; }
+.prose-lh h2 { @apply mt-10 font-heading text-2xl font-bold text-ink sm:text-[1.75rem]; }
+.prose-lh h3 { @apply mt-7 font-heading text-xl font-semibold text-ink; }
 .prose-lh { max-width: 68ch; }
 .prose-lh p { @apply mt-4 leading-8 text-ink-soft; }
 .prose-lh ul { @apply mt-4 list-disc space-y-2 pl-6 text-ink-soft; }

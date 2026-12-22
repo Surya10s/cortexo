@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
 import JsonLd from "@/components/JsonLd";
 import { getCollection, getCollections } from "@/lib/data";
-import { clip, itemListLd, ogImage } from "@/lib/seo";
+import { OG_BASE, clip, itemListLd, ogImage } from "@/lib/seo";
 import { optimizeImage } from "@/lib/image";
 
 export const revalidate = 3600; // changes still show at once: every edit, payment and review refreshes the cache
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = clip(c.seoDescription || c.description || c.tagline || `Hand-picked educational toys: ${c.name}.`);
   return {
     title: c.seoTitle || c.name, description, alternates: { canonical: `/collections/${c.slug}` },
-    openGraph: { title: c.seoTitle || c.name, description, images: ogImage(c.image) },
+    openGraph: { ...OG_BASE, title: c.seoTitle || c.name, description, images: ogImage(c.image) },
     ...(data.products.length === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }

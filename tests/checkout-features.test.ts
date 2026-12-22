@@ -6,8 +6,8 @@ import { parsePostalResponse, isPincode } from "../lib/pincode";
 const c = { code: "WELCOME10", description: "10% off your first order", type: "PERCENT" as const, value: 10, maxDiscount: 20000, firstOrderOnly: true, perCustomerLimit: null };
 
 test("offer title reads naturally for percent and flat coupons", () => {
-  assert.equal(offerTitle(c), "10% off up to \u20B9200.00");
-  assert.match(offerTitle({ type: "FLAT", value: 10000, maxDiscount: null }), /^\u20B9100\.00 off$/);
+  assert.equal(offerTitle(c), "10% off up to \u20B9200");
+  assert.match(offerTitle({ type: "FLAT", value: 10000, maxDiscount: null }), /^\u20B9100 off$/);
   assert.equal(offerTitle({ type: "PERCENT", value: 15, maxDiscount: null }), "15% off");
 });
 

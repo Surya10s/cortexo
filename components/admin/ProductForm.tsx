@@ -11,7 +11,7 @@ import { SKILLS } from "@/lib/taxonomy";
 type P = {
   id: string; name: string; slug: string; description: string; shortDescription: string | null; specs: string | null;
   brand: string | null; sku: string | null; price: number; mrp: number | null; image: string; stock: number;
-  isActive: boolean; isFeatured: boolean; categoryId: string | null; images: { url: string }[];
+  isActive: boolean; isFeatured: boolean; categoryId: string | null; images: { url: string; alt: string | null }[];
   ageMinMonths: number | null; ageMaxMonths: number | null; skills: string[]; benefits: string | null; howToPlay: string | null;
   playIdeas: string | null; inTheBox: string | null; safetyInfo: string | null; materials: string | null; dimensions: string | null;
   videoUrl: string | null; faqs: string | null; imageAlt: string | null; seoTitle: string | null; seoDescription: string | null;
@@ -19,7 +19,7 @@ type P = {
 const yrs = (m: number | null | undefined) => (m == null ? "" : String(Math.round((m / 12) * 100) / 100));
 
 export default function ProductForm({ product, categories }: { product?: P; categories: { id: string; name: string }[] }) {
-  const galleryExtra = product ? product.images.map((i) => i.url).filter((u) => u !== product.image) : [];
+  const galleryExtra = product ? product.images.filter((i) => i.url !== product.image) : [];
   return (
     <ActionForm action={saveProduct} className="grid gap-6 lg:grid-cols-3">
       {product && <input type="hidden" name="id" value={product.id} />}

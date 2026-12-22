@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteUrl } from "@/lib/seo";
+import { calcShipping } from "@/lib/constants";
 import { brand } from "@/theme/theme.config";
 
 /**
@@ -65,6 +66,7 @@ export async function GET() {
         `<g:availability>${p.stock > 0 ? "in_stock" : "out_of_stock"}</g:availability>`,
         `<g:price>${money(onSale ? p.mrp! : p.price)}</g:price>`,
         ...(onSale ? [`<g:sale_price>${money(p.price)}</g:sale_price>`] : []),
+        `<g:shipping><g:country>IN</g:country><g:price>${money(calcShipping(p.price))}</g:price></g:shipping>`,
         `<g:condition>new</g:condition>`,
         `<g:brand>${esc(p.brand?.trim() || brand.name)}</g:brand>`,
         // No barcodes (GTIN) or manufacturer part numbers for these products.

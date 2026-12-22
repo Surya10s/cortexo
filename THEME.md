@@ -14,10 +14,11 @@ emails and browser address-bar color all follow. Darker/lighter shades (`primary
 `primary-tint`, borders, muted text...) are calculated from your colors automatically. To pin one
 yourself, add it under `overrides`.
 
-Current palette: emerald green (#065F46) on a warm cream canvas, sage secondary, yellow highlights.
+Current palette: burgundy (#70002A) on ivory and oat, charcoal text, with lavender, honey, sage and peach accents.
+`npm test` checks that every text colour stays readable on every background.
 
 ## Change the fonts
-Open `lib/fonts.tsx`, swap `Fredoka` / `Nunito` for any Google font. Keep the `variable` names.
+Open `lib/fonts.tsx`, swap the `Fredoka` / `DM Sans` files for another font. Keep the `variable` names.
 `font-heading` is used for titles and the brand, `font-body` for everything else (it is also the default).
 
 ## Using the theme in code

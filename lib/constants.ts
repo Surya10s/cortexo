@@ -3,7 +3,7 @@ export const SHIPPING_FLAT_PAISE = 50 * 100;
 export const FREE_SHIPPING_ABOVE_PAISE = 999 * 100; // free when (subtotal - coupon discount) > this
 export const MAX_QTY_PER_ITEM = 10;
 export const MIN_PAYABLE_PAISE = 100; // Razorpay minimum is Rs.1
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 24; // a small collection fits on one page
 
 export const PREPAID_PCT = 2;
 /** Order statuses that mean "the customer really paid" (CANCELLED paid orders were refunded, so they do not count). */
@@ -46,4 +46,6 @@ export type SortKey = keyof typeof SORTS;
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@example.com";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
-export const formatINR = (paise: number) => inr.format(paise / 100);
+const inrWhole = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+/** ₹1,249 for whole rupees, ₹1,077.02 when there are paise. */
+export const formatINR = (paise: number) => (paise % 100 === 0 ? inrWhole : inr).format(paise / 100);

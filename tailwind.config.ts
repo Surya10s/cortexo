@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 import { tailwindColors } from "./theme/theme.config";
 
 export default {
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: tailwindColors,

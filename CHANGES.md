@@ -1,3 +1,51 @@
+## 2026-12-23 (2): brand refresh, trust sections and payment safety net
+
+**Look** (`theme/theme.config.ts`, `app/globals.css`): ivory and oat pages, charcoal text, burgundy kept for the logo, links and buttons, with
+lavender, honey, sage and peach accents. Fonts and logo are unchanged; blank space inside the logo file was trimmed so it lines up.
+- **Homepage**: one large picture, one line, one button; then featured toys, shop by age, why us, our story. Reviews appear only when real ones exist.
+- **Your photos**: save `hero.jpg`, `hero-mobile.jpg` and `founder.jpg` in `public/banners` and deploy. Until then an illustration is shown (`components/ToyArt.tsx`).
+- **Product cards**: photos sit on one oat colour, so different supplier backgrounds match. Prices drop ".00".
+- **Product page**: swipeable gallery with the video as last slide, price and buttons before the details, then safety, delivery and returns beside the button.
+  The phone bar's "Add to cart" now adds the toy instead of scrolling up.
+- **Gallery photo types** (Admin > product > Gallery): In use, Close-up, Size guide, In the box.
+- **Age, skill and category pages** start with their heading again; the longer guide stays below the toys. The shop shows 24 toys a page.
+
+**Trust**: `lib/business.ts` holds business name, address, phone, grievance officer, returns and founder story. Empty fields are left out of the live shop,
+marked with a dashed note on previews, and listed on the admin dashboard. The ISI badge needs a real licence number in the product's Specifications
+("BIS licence: CM/L-1234567").
+
+**Payments**
+- A first-order or per-customer coupon works for one paid order. Any later payment with it is cancelled and flagged for refund.
+- Payments whose webhook was missed are found by asking Razorpay (`reconcileUnpaidOrders`): every notifications cron run, the daily cleanup, and after normal activity.
+- Email retries also run after webhooks and admin visits, at most every 3 minutes (`lib/maintenance.ts`).
+
+**Marketing**: optional server-side Purchase event (`lib/metaCapi.ts`, off until `META_CAPI_ACCESS_TOKEN` is set). Feed now includes delivery cost.
+**Other**: `npm run db:backup`; Zod 4 and patched build tools, `npm audit` reports 0 issues; Cross-Origin-Opener-Policy header.
+
+## 2026-12-23: pre-launch audit fixes
+
+No visual redesign. Each fix below was tested against the previous version; `tests/launch-audit.test.ts` guards them.
+
+- **Caching**: the root layout had `force-dynamic`, so every page was rebuilt for every visitor. Removed: home, product, collection,
+  article, info, cart and checkout pages are now served from cache. Admin edits, payments and reviews still show at once.
+  `next build` therefore reads the database (production deploys already needed it for migrations).
+- **Product pages were kept for a day by browsers** (`next.config.mjs`): the image cache rule for `/products/*` also matched pages and review forms.
+- **Missing pages now return 404** instead of 200: `loading.tsx` files above pages that can be missing were removed (`/shop` keeps its own).
+- **Tracking** (`lib/analytics.ts`, `components/Analytics.tsx`, `next.config.mjs`): the security policy blocked the Meta Pixel, and GA4 was loaded
+  twice (directly and inside Tag Manager). Now: one Tag Manager, one Pixel, storefront only, live site only, one PageView per page. IDs are in
+  `next.config.mjs`. `NEXT_PUBLIC_GA_ID` is no longer used, because Tag Manager loads GA4.
+- **Purchase** is sent once, only by the browser that placed the order, only after the server has confirmed the payment. Event ID: `order-<order id>`.
+- **Private order link**: the secret `t=` in order and review addresses is moved to an httpOnly cookie before the page loads (`middleware.ts`),
+  so it can no longer reach Google or Meta. Links in emails work as before.
+- **Payments**: two paid orders sharing products could deadlock and fail to confirm; product rows are now locked in one fixed order.
+  A payment that arrives in the same moment as a cancellation is flagged for refund.
+- **Coupons**: first-order and per-customer limits now recognise Gmail dots and `+tag` addresses, whichever was used first.
+- **Checkout** refuses control characters in the address (was a server error).
+- **Images**: photos in `/public` are resized and converted to WebP by Next (`lib/image.ts`). Cloudinary photos are unchanged.
+- **SEO**: page titles and descriptions always in `<head>`; preview image and site name on every shared page; canonical on `/info`; permanent redirects for old `/info/...` links.
+- **Dependencies**: PostCSS inside Next pinned to a patched version (`overrides`).
+- **Removed** (no references anywhere): `components/TrustStrip.tsx`, `components/ProductCarousel.tsx`, two skeletons, stray logos in `app/`, unused images and Syne fonts in `public/`.
+
 ## 2026-12-22 (2): marketing setup
 
 Nothing changes for shoppers until the new settings are filled in (see `.env.example`, "Marketing").

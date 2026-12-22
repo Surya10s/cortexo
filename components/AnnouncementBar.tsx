@@ -6,7 +6,7 @@ import { FREE_SHIPPING_ABOVE_PAISE, PREPAID_PCT, formatINR } from "@/lib/constan
 const MESSAGES = [
   `Free shipping on orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}`,
   `Extra ${PREPAID_PCT}% off when you pay online`,
-  "Easy returns on every order",
+  "Secure payment by Razorpay",
 ];
 
 /**
@@ -28,7 +28,7 @@ export default function AnnouncementBar() {
     <div
       role="region"
       aria-label="Offers"
-      className="bg-primary text-on-primary"
+      className="bg-accent text-ink"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -45,7 +45,7 @@ export default function AnnouncementBar() {
         <ul className="hidden items-center gap-6 md:flex">
           {MESSAGES.map((m, n) => (
             <li key={m} className="flex items-center gap-6">
-              {n > 0 && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sun" />}
+              {n > 0 && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />}
               {m}
             </li>
           ))}

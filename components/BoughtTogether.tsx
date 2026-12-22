@@ -38,7 +38,7 @@ export default function BoughtTogether({ current, others, heading, sub }: { curr
       </ul>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">{chosen.length} {chosen.length === 1 ? "item" : "items"}: <b className="text-lg text-ink">{formatINR(total)}</b></p>
-        <button type="button" className="btn btn-primary" onClick={() => { chosen.forEach((i) => cart.add(i.id, 1)); setDone(true); setTimeout(() => setDone(false), 2200); }}>
+        <button type="button" className="btn btn-primary" onClick={() => { chosen.forEach((i) => cart.add(i.id, 1, { name: i.name, price: i.price })); setDone(true); setTimeout(() => setDone(false), 2200); }}>
           {done ? <><CheckIcon className="h-4 w-4" />Added to cart</> : `Add ${chosen.length} to cart`}
         </button>
       </div>
