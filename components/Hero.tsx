@@ -1,6 +1,5 @@
 import Link from "next/link";
 import ToyArt from "./ToyArt";
-import OwnerNote from "./OwnerNote";
 import { HERO_ALT, HERO_PHOTO, HERO_PHOTO_MOBILE } from "@/lib/banners";
 import { imageSrcSet, optimizeImage } from "@/lib/image";
 
@@ -11,14 +10,14 @@ export default function Hero() {
     <section aria-labelledby="hero-h" className="container-x pt-3 sm:pt-5">
       <div className="grid overflow-hidden rounded-[1.75rem] bg-surface-alt sm:rounded-[2.25rem] lg:min-h-[540px] lg:grid-cols-[1fr_1.2fr]">
         <div className="relative aspect-[5/4] sm:aspect-[16/10] lg:order-2 lg:aspect-auto">
-      
+          {HERO_PHOTO ? (
             <picture>
               {HERO_PHOTO_MOBILE && <source media="(max-width: 639px)" srcSet={imageSrcSet(HERO_PHOTO_MOBILE, [640, 828, 1080])} sizes="100vw" />}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={optimizeImage('./banners/hero.jpg', 1200)} 
+              <img src={optimizeImage(HERO_PHOTO, 1200)} srcSet={imageSrcSet(HERO_PHOTO, [640, 828, 1200, 1920])} sizes="(min-width: 1024px) 54vw, 100vw"
                 alt={HERO_ALT} width={1200} height={900} fetchPriority="high" decoding="async" className={fit} />
             </picture>
-          {/* ) : <ToyArt className={fit} /> */}
+          ) : <ToyArt className={fit} />}
         </div>
         <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-12 lg:px-10 xl:px-14">
           <h1 id="hero-h" className="display-xl lg:!text-[3.1rem] xl:!text-[3.4rem]">Little hands. <span className="block">Big discoveries.</span></h1>
@@ -27,7 +26,6 @@ export default function Hero() {
             <Link href="/shop" className="btn btn-primary min-h-[54px] px-9 text-base">Shop all toys</Link>
             <a href="#shop-by-age" className="link-arrow min-h-[44px]">Find by age</a>
           </div>
-          {/* {!HERO_PHOTO && <OwnerNote className="mt-6">homepage photo. Save it as public/banners/hero.jpg (2400 × 1800 px).</OwnerNote>} */}
         </div>
       </div>
     </section>
