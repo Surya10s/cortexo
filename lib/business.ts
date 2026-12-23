@@ -19,15 +19,11 @@ export const business = {
   /** Shown on the Contact section once filled in, e.g. { name: "Full name", email: "grievance@littelleap.in", phone: "+91 ..." } */
   grievanceOfficer: null as { name: string; email: string; phone?: string } | null,
 
-  founder: {
-    name: "Surya K" as string | null,
-    /**
-     * Two or three true sentences in your own words: why you started Little Leap and how you choose a toy.
-     * While this is null the shop shows its own short story (brandStory below) and no founder line.
-     */
-    story: null as string | null,
-  },
-
+founder: {
+  name: "Surya K" as string | null,
+  story:
+    "I started Little Leap out of a concern about how much time children were spending on phones and screens, and a belief that childhood should be filled with more meaningful, hands-on experiences. I wanted to make it easier for parents to discover thoughtfully curated wooden and educational toys that encourage children to explore, imagine, build, think and develop through play.",
+},
   returnDays: 7,
 
   /** Shown on /info#returns, one block each. Have it checked against Indian consumer-protection rules before relying on it. */
@@ -44,8 +40,8 @@ export const business = {
 
 /** What the shop stands for, used wherever the founder's own story is still missing. */
 export const brandStory = [
-  "Childhood deserves more than a screen. Children learn best when they touch, build, explore, experiment and imagine.",
-  "So we keep our range small and choose each toy for the play it invites: building, sorting, solving, pretending.",
+  "Childhood deserves more than a screen. Children need time to touch, build, explore, experiment and let their imagination grow.",
+  "At Little Leap, we keep our collection thoughtfully curated, choosing toys that encourage meaningful play, curiosity, creativity and problem-solving.",
 ];
 
 /** WhatsApp chat link with a message already typed, or null when no number is set. */
