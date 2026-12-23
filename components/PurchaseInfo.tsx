@@ -25,7 +25,7 @@ export default function PurchaseInfo({ materials, age, safety, bis, freeShip }: 
         {age && <p><b className="font-semibold text-ink">Age:</b> {age}</p>}
         {materials?.trim() && <p><b className="font-semibold text-ink">Materials:</b> {materials.trim()}</p>}
         {safety?.trim() && <p><a href="#details" className="font-semibold text-primary underline decoration-primary/40 underline-offset-4">Read the safety advice for this toy</a></p>}
-        {!bis && <OwnerNote>the BIS licence. In Admin → Products → Specifications, add a line such as “BIS licence: CM/L-1234567”.</OwnerNote>}
+        {/* {!bis && <OwnerNote>the BIS licence. In Admin → Products → Specifications, add a line such as “BIS licence: CM/L-1234567”.</OwnerNote>} */}
         {!materials?.trim() && <OwnerNote>what this toy is made of, from the supplier&rsquo;s documents.</OwnerNote>}
       </Row>
       <Row title="Delivery">
