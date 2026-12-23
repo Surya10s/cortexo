@@ -1,6 +1,7 @@
 import { CartProvider } from "@/components/CartProvider";
 import { WishlistProvider } from "@/components/WishlistProvider";
 import Navbar from "@/components/Navbar";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import Footer from "@/components/Footer";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import NavProgress from "@/components/NavProgress";
@@ -27,6 +28,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="w-full flex-1">{children}</main>
           <Footer />
         </div>
+        <WhatsAppButton />
       </WishlistProvider>
     </CartProvider>
   );

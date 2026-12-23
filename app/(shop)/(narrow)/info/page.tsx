@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FREE_SHIPPING_ABOVE_PAISE, SHIPPING_FLAT_PAISE, SUPPORT_EMAIL, formatINR } from "@/lib/constants";
-import { business, returnDays } from "@/lib/business";
+import { brandStory, business, returnDays, whatsappUrl } from "@/lib/business";
 import { FOUNDER_PHOTO } from "@/lib/banners";
 import { imageSrcSet, optimizeImage } from "@/lib/image";
 import { brand } from "@/theme/theme.config";
@@ -29,6 +29,7 @@ function Section({ id, title, tile = "", children }: { id: string; title: string
 export default function InfoPage() {
   const days = returnDays();
   const { founder, grievanceOfficer: go } = business;
+  const chat = whatsappUrl("Hi Little Leap, I have a question.");
   const mail = <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary underline underline-offset-4">{SUPPORT_EMAIL}</a>;
   return (
     <div className="space-y-10 sm:space-y-14">
@@ -44,7 +45,7 @@ export default function InfoPage() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={optimizeImage(FOUNDER_PHOTO, 640)} srcSet={imageSrcSet(FOUNDER_PHOTO, [384, 640, 828])} sizes="(min-width: 1024px) 40vw, 100vw" width={640} height={640} alt={founder.name ? `${founder.name}, founder of ${brand.name}` : `The founder of ${brand.name}`} className="aspect-square w-full max-w-sm rounded-3xl object-cover" />
         )}
-        <p>{founder.story ?? "Children don't need more toys, they need better ones. So we keep our range small, and choose each toy for the play it invites: building, sorting, solving, pretending."}</p>
+        {founder.story ? <p className="whitespace-pre-line">{founder.story}</p> : brandStory.map((t) => <p key={t}>{t}</p>)}
         {founder.story && founder.name && <p className="font-heading text-lg font-semibold text-ink">{founder.name}, founder</p>}
         <p>Every toy page shows the age it suits, the skills it practises and how to play it together.</p>
         {(!founder.name || !founder.story || !FOUNDER_PHOTO) && <OwnerNote>founder name and story (lib/business.ts) and photo (public/banners/founder.jpg).</OwnerNote>}
@@ -68,16 +69,27 @@ export default function InfoPage() {
       </Section>
 
       <Section id="returns" title="Returns and refunds">
-        <p>{days ? `You can ask for a return within ${days} days of delivery.` : "If something isn't right with your order, contact us and we will look into it."} Write to {mail} with your order number and, if the toy is damaged, a photo.</p>
-        {business.returnConditions.length > 0 && <ul>{business.returnConditions.map((c) => <li key={c}>{c}</li>)}</ul>}
-        <p>Approved refunds go back to the way you paid, usually within 5 to 7 working days.</p>
+        <p>{days ? `You can ask for a return within ${days} days of delivery.` : "If something isn't right with your order, contact us and we will look into it."} Write to {mail} with your order number and tell us what happened. We will reply with the next step.</p>
+        {business.returnConditions.length > 0 && (
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {business.returnConditions.map((c) => (
+              <div key={c.title} className="rounded-2xl bg-surface p-5">
+                <dt className="font-heading text-lg font-semibold leading-tight text-ink">{c.title}</dt>
+                <dd className="mt-2 text-[15px] leading-6">{c.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <p>A video of you opening the parcel helps us sort things out faster, but you don&rsquo;t need one to report a problem.</p>
+        <p><b className="font-semibold text-ink">Refunds:</b> once approved, the money goes back to the way you paid, usually within 5 to 7 working days.</p>
         {(!days || business.returnConditions.length === 0) && <OwnerNote>your return period and conditions (returnDays and returnConditions in lib/business.ts).</OwnerNote>}
       </Section>
 
       <Section id="contact" title="Contact" tile="bg-butter">
         <p className="text-ink">Email {mail}</p>
         {business.phone && <p className="text-ink">Phone <a href={`tel:${business.phone.replace(/[^+\d]/g, "")}`} className="font-semibold text-primary underline underline-offset-4">{business.phone}</a></p>}
-        {business.supportHours && <p>{business.supportHours}</p>}
+        {chat && <p className="text-ink">WhatsApp <a href={chat} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">Chat with us</a></p>}
+        {business.supportHours && <p>We answer from {business.supportHours}.</p>}
         {(business.legalName || business.address) && <address className="not-italic">{business.legalName}{business.legalName && business.address && <br />}{business.address}</address>}
         {go && <p><b className="font-semibold text-ink">Grievance officer:</b> {go.name}, {go.email}{go.phone ? `, ${go.phone}` : ""}</p>}
         {(!business.legalName || !business.address || !business.phone || !go) && <OwnerNote>business name, address, phone and grievance officer (lib/business.ts). Razorpay and Indian e-commerce rules expect them.</OwnerNote>}
@@ -89,6 +101,7 @@ export default function InfoPage() {
           <li>Payments are handled by Razorpay. We never see or store your card or UPI details.</li>
           <li>We do not sell your personal information.</li>
           <li>We use Google Tag Manager, Google Analytics and the Meta Pixel to see which pages and toys people visit and to measure our ads. They use cookies.{process.env.META_CAPI_ACCESS_TOKEN ? " When you buy, we also send Meta a scrambled (hashed) form of your email and phone number, your browser type and your internet address, to match the purchase to an ad." : " We do not send them your name, phone, address or payment details."}</li>
+          <li>We email you about new toys and offers only if you tick that box at checkout. Write to {mail} to stop.</li>
           <li>To see, correct or delete your data, write to {mail}.</li>
         </ul>
       </Section>

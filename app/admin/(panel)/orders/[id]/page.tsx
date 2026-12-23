@@ -69,6 +69,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             </dl>
           </Card>
 
+          {o.isGift && (
+            <Card title="Gift order">
+              <p className="whitespace-pre-line rounded-lg bg-butter p-4 text-sm text-ink">{o.giftNote || "No message was written. Leave the prices out of the parcel."}</p>
+              {o.giftNote && <p className="mt-2 text-xs text-muted">Copy this message onto a card and put it in the parcel. Leave the prices out.</p>}
+            </Card>
+          )}
+
           <Card title="Customer and delivery">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div><p className="font-medium">Customer</p><p className="mt-1 text-ink-soft">{o.customerName}<br /><a href={`mailto:${o.email}`} className="underline">{o.email}</a><br /><a href={`tel:${o.phone}`} className="underline">{o.phone}</a></p></div>

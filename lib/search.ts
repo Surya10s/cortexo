@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { SKILLS, AGE_GROUPS, ageGroupBySlug, ageGroupWhere, isSkillSlug } from "./taxonomy";
-import type { SortKey } from "./constants";
+import { ON_SALE, type SortKey } from "./constants";
 
 export const SEARCH_STOPWORDS = new Set(["for", "the", "a", "an", "and", "with", "of", "to", "toy", "toys", "kid", "kids", "child", "children", "old", "year", "years", "yr", "yrs", "yo", "best", "good"]);
 
@@ -23,7 +23,7 @@ export type ListingFilters = {
 };
 
 export function buildWhere(f: ListingFilters): Prisma.ProductWhereInput {
-  const and: Prisma.ProductWhereInput[] = [{ isActive: true }];
+  const and: Prisma.ProductWhereInput[] = [ON_SALE];
   if (f.category) and.push({ category: { slug: f.category, isActive: true } });
   const g = ageGroupBySlug(f.age);
   if (g) and.push(ageGroupWhere(g) as Prisma.ProductWhereInput);

@@ -240,6 +240,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         </dl>
       </section>
 
+      {order.isGift && (
+        <section className={card} aria-labelledby="gift-h">
+          <h2 id="gift-h" className="font-semibold text-ink">Gift order</h2>
+          <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-ink-soft">{order.giftNote ? <>Your message: {order.giftNote}</> : "You didn’t add a message."}</p>
+        </section>
+      )}
+
       {/* Delivery address */}
       <section className={card} aria-labelledby="addr-h">
         <div className="flex items-start gap-4">

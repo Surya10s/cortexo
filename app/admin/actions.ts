@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { priceProblem } from "@/lib/constants";
 import { COOKIE, TTL_MS, authConfigured, createToken, passwordMatches } from "@/lib/session";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { changeOrderStatus, markRefunded, recheckStock } from "@/lib/orders";
@@ -262,6 +263,9 @@ export async function saveProduct(_p: ActionState, formData: FormData): R {
     const mrpPaise = mrp ? Math.round(mrp * 100) : null;
     if (mrpPaise !== null && mrpPaise <= pricePaise) return fail("Please fix the highlighted fields.", { mrp: "MRP must be higher than the selling price (or leave it empty)" });
 
+    const problem = formData.get("isActive") === "on" ? priceProblem(pricePaise, mrpPaise) : null;
+    if (problem) return fail("This price looks like a mistake, so the toy was not published.", { price: `${problem} To save it as a draft, untick Active.` });
+
     const slug = typedSlug ? slugIn : await uniqueSlug("product", slugIn, id);
     const before = id ? await prisma.product.findUnique({ where: { id }, include: { images: true } }) : null;
     if (id && !before) return fail("This product no longer exists. It may have been deleted in another tab.");
@@ -325,6 +329,11 @@ export async function setProductFlag(_p: ActionState, formData: FormData): R {
     const field = formData.get("field");
     const value = formData.get("value") === "true";
     if (!id || (field !== "isActive" && field !== "isFeatured")) return NONE;
+    if (field === "isActive" && value) {
+      const p = await prisma.product.findUnique({ where: { id }, select: { price: true, mrp: true } });
+      const problem = p && priceProblem(p.price, p.mrp);
+      if (problem) return fail(`Not published: the price looks like a mistake. ${problem}`);
+    }
     try { await prisma.product.update({ where: { id }, data: { [field]: value } }); }
     catch (e) { if (code(e) === "P2025") return fail("That product no longer exists. Reload the page."); throw e; }
     flushStore();

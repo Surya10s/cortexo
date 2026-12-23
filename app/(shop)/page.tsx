@@ -22,9 +22,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Shop by skill: each picture sits in one shape-sorter shape. */
-const SKILL_SHAPES = ["shape-circle bg-sky", "shape-arch bg-blush", "shape-leaf bg-butter", "shape-square bg-mint"];
-
 type AgeGroup = (typeof AGE_GROUPS)[number];
 
 // Products that still show the "photo coming soon" placeholder are never used as decorative pictures.
@@ -72,15 +69,8 @@ export default async function Home() {
   const spare = [...pictured.filter((p) => !used.has(p.id)), ...pictured.filter((p) => used.has(p.id))];
   const heroToys = spare.slice(0, 2);
 
-  // Shop by skill: the four skills with the most toys, each with a different picture.
-  const shown = new Set(heroToys.map((p) => p.id));
-  const plays = SKILLS.map((s) => ({ s, count: d.counts?.skills?.[s.slug] ?? 0 })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 4)
-    .flatMap(({ s, count }) => {
-      const pic = spare.find((p) => p.skills.includes(s.slug) && !shown.has(p.id)) ?? spare.find((p) => p.skills.includes(s.slug));
-      if (!pic) return [];
-      shown.add(pic.id);
-      return [{ s, count, pic }];
-    });
+  // Skills are a quiet shortcut under the toys: parents start from their child's age, not from "fine motor".
+  const skills = SKILLS.map((s) => ({ ...s, count: d.counts?.skills?.[s.slug] ?? 0 })).filter((s) => s.count > 0).sort((a, b) => b.count - a.count).slice(0, 5);
 
   const gallery = COMMUNITY_PHOTOS.length >= 3 ? COMMUNITY_PHOTOS : [];
   const reviews = d.testimonials.slice(0, 3);
@@ -90,22 +80,16 @@ export default async function Home() {
       <Hero toys={heroToys} />
       <div className="container-x"><PromiseStrip className="border-y border-line py-3 sm:py-4" /></div>
 
-      {/* 1. Shop by age: birthday finder, then the age cards */}
+      {/* 1. Shop by age: the age cards, then the birthday finder */}
       {ageGroups.length > 0 && (
         <section id="shop-by-age" aria-labelledby="age-h" className="container-x scroll-mt-24 pt-12 sm:pt-16">
-          <h2 id="age-h" className="section-title">How old is your child?</h2>
-          <div className="mt-6 sm:mt-8">
-            <BirthdayFinder counts={d.counts?.ages ?? {}}
-              toys={pictured.filter((p) => p.stock > 0).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: p.image, min: p.ageMinMonths, max: p.ageMaxMonths }))} />
-          </div>
-          <h3 className="mt-9 font-heading text-xl font-semibold sm:mt-11">Or pick an age</h3>
-          <ul className={`mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${ageGroups.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-            {ageGroups.map((g, i) => {
+          <h2 id="age-h" className="section-title">Shop by age</h2>
+          <ul className={`no-scrollbar -mx-4 mt-5 flex snap-x gap-3 overflow-x-auto scroll-pl-4 px-4 pb-1 pt-1 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 ${ageGroups.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+            {ageGroups.map((g) => {
               const count = countFor(g);
               const pic = picks.get(g.slug);
-              const aloneOnRow = ageGroups.length % 2 === 1 && i === ageGroups.length - 1;
               return (
-                <li key={g.slug} className={aloneOnRow ? "col-span-2 sm:col-span-1" : ""}>
+                <li key={g.slug} className="w-[38vw] shrink-0 snap-start sm:w-auto">
                   <Link href={`/age/${g.slug}`} className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl p-4 transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-safe:hover:-translate-y-1 sm:p-5 ${ageLook(g.slug).tile}`}>
                     <span>
                       <span className="block font-heading text-2xl font-bold leading-none text-ink sm:text-[1.75rem]">{g.short}</span>{" "}
@@ -123,6 +107,10 @@ export default async function Home() {
               );
             })}
           </ul>
+          <div className="mt-6 sm:mt-8">
+            <BirthdayFinder counts={d.counts?.ages ?? {}}
+              toys={pictured.filter((p) => p.stock > 0).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: p.image, min: p.ageMinMonths, max: p.ageMaxMonths }))} />
+          </div>
         </section>
       )}
 
@@ -130,41 +118,25 @@ export default async function Home() {
       {featured.length > 0 && (
         <section aria-labelledby="feat-h" className="container-x pt-16 sm:pt-24">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 id="feat-h" className="section-title">{hasBestsellers ? "Our bestsellers" : "Toys to start with"}</h2>
+            <h2 id="feat-h" className="section-title">{hasBestsellers ? "Our bestsellers" : "A few favourites for little minds"}</h2>
             <Link href="/shop" className="link-arrow min-h-[44px]">See all toys</Link>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 sm:mt-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
             {featured.map((p) => <ProductCard key={p.id} product={p} badge={badge} />)}
           </div>
+          {skills.length > 0 && (
+            <div className="mt-9 flex flex-wrap items-center gap-2 sm:mt-11">
+              <p className="mr-1 text-[15px] text-ink-soft">Or choose by what it helps practise:</p>
+              {skills.map((s) => <Link key={s.slug} href={`/skills/${s.slug}`} className="chip min-h-[44px] !px-4 !text-sm">{s.label.split(" & ")[0]}</Link>)}
+            </div>
+          )}
         </section>
       )}
 
-      {/* 3. Shop by skill */}
-      {plays.length === 4 && (
-        <section aria-labelledby="skill-h" className="container-x pt-16 sm:pt-24">
-          <h2 id="skill-h" className="section-title">Pick a skill to play with</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-8 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
-            {plays.map(({ s, count, pic }, i) => (
-              <li key={s.slug}>
-                <Link href={`/skills/${s.slug}`} className="group block rounded-3xl text-center">
-                  <span className={`block aspect-square overflow-hidden ${SKILL_SHAPES[i]}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={optimizeImage(pic.image, 384)} srcSet={imageSrcSet(pic.image, [256, 384, 640])} sizes="(min-width: 1024px) 270px, 45vw" alt="" width={384} height={384} loading="lazy" decoding="async"
-                      className="h-full w-full object-cover mix-blend-multiply transition-transform duration-500 motion-safe:group-hover:scale-105" />
-                  </span>
-                  <span className="mt-4 block font-heading text-lg font-semibold leading-tight text-ink underline-offset-4 group-hover:underline sm:text-xl">{s.label.split(" & ")[0]}</span>
-                  <span className="mt-1 block text-sm text-ink-soft">{count} {count === 1 ? "toy" : "toys"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* 4. What we stand for */}
+      {/* 3. What we stand for */}
       <Agenda hasGuides={articles.length > 0} />
 
-      {/* 5. Families: only appears with real reviews or real customer photos */}
+      {/* 4. Families: only appears with real reviews or real customer photos */}
       {(gallery.length > 0 || reviews.length > 0) && (
         <section aria-labelledby="fam-h" className="container-x pt-16 sm:pt-24">
           <h2 id="fam-h" className="section-title">From our families</h2>
@@ -199,10 +171,10 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 6. Quick answers */}
+      {/* 5. Quick answers */}
       <GoodToKnow />
 
-      {/* 7. Closing call to action. Keep this last: -mb-20 pulls the footer up against it. */}
+      {/* 6. Closing call to action. Keep this last: -mb-20 pulls the footer up against it. */}
       <section aria-labelledby="cta-h" className="-mb-20 mt-16 bg-blush py-16 text-center sm:mt-24 sm:py-24">
         <div className="container-x">
           <h2 id="cta-h" className="section-title mx-auto max-w-[18ch]">Ready for their next little discovery?</h2>

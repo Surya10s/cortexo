@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/constants";
 import { AGE_GROUPS } from "@/lib/taxonomy";
+import { AGE_GUIDES } from "@/lib/ageGuides";
 import { brand } from "@/theme/theme.config";
 import { business } from "@/lib/business";
 import { getArticles, getTaxonomyCounts } from "@/lib/data";
@@ -43,7 +44,7 @@ export default async function Footer() {
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
             {col("Shop", [
               { label: "All toys", href: "/shop" },
-              { label: "Bestsellers", href: "/shop?sort=bestselling" },
+              { label: "Find by birthday", href: "/#birthday" },
               { label: "New arrivals", href: "/shop?sort=new" },
             ])}
             {ages.length > 0 && col("Shop by age", ages.map((a) => ({ label: a.label, href: `/age/${a.slug}` })))}
@@ -56,6 +57,7 @@ export default async function Footer() {
             {col("About", [
               { label: "Our story", href: "/info#about" },
               ...(articles.length ? [{ label: "Learning hub", href: "/learn" }] : []),
+              { label: "Buying guides by age", href: `/toys-for/${AGE_GUIDES[0].slug}` },
               { label: "Privacy policy", href: "/info#privacy" },
               { label: "Terms & conditions", href: "/info#terms" },
             ])}

@@ -3,6 +3,7 @@ import Breadcrumbs from "./Breadcrumbs";
 import { CheckIcon } from "./Icons";
 import ProductListing from "./ProductListing";
 import { ageLook, skillLook } from "@/lib/brandVisuals";
+import { AGE_GUIDES } from "@/lib/ageGuides";
 import { AGE_GROUPS, SKILLS, type Tone } from "@/lib/taxonomy";
 import { getArticles, getCategories, getTaxonomyCounts } from "@/lib/data";
 import type { RawParams } from "@/lib/listingParams";
@@ -54,6 +55,7 @@ export default async function HubPage(props: {
       <section className="container-x mt-20 sm:mt-28" aria-label="Keep exploring">
         <h2 className="section-title">Keep exploring</h2>
         <div className="mt-6 flex flex-wrap gap-2.5">
+          {AGE_GUIDES.filter((g) => g.group === props.current.age).map((g) => <Link key={g.slug} href={`/toys-for/${g.slug}`} className="chip">Guide: toys for {g.years}-year-olds</Link>)}
           {ages.map((a) => <Link key={a.slug} href={`/age/${a.slug}`} className="chip">Ages {a.label}</Link>)}
           {skills.map((s) => <Link key={s.slug} href={`/skills/${s.slug}`} className="chip">{s.label.split(" & ")[0]}</Link>)}
           {categories.filter((c) => c.slug !== props.current.category).map((c) => <Link key={c.slug} href={`/category/${c.slug}`} className="chip">{c.name}</Link>)}

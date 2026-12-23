@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteUrl } from "@/lib/seo";
-import { calcShipping } from "@/lib/constants";
-import { brand } from "@/theme/theme.config";
+import { ON_SALE, calcShipping } from "@/lib/constants";
+import { brand, spellName } from "@/theme/theme.config";
 
 /**
  * Product feed for Google Merchant Center (free Shopping listings and Shopping ads) and Meta Commerce Manager
@@ -38,7 +38,7 @@ function plain(text: string) {
 
 export async function GET() {
   const products = await prisma.product.findMany({
-    where: { isActive: true },
+    where: ON_SALE,
     orderBy: { createdAt: "asc" },
     select: {
       id: true, slug: true, name: true, shortDescription: true, description: true, brand: true, price: true, mrp: true,
@@ -68,7 +68,7 @@ export async function GET() {
         ...(onSale ? [`<g:sale_price>${money(p.price)}</g:sale_price>`] : []),
         `<g:shipping><g:country>IN</g:country><g:price>${money(calcShipping(p.price))}</g:price></g:shipping>`,
         `<g:condition>new</g:condition>`,
-        `<g:brand>${esc(p.brand?.trim() || brand.name)}</g:brand>`,
+        `<g:brand>${esc(spellName(p.brand ?? "") || brand.name)}</g:brand>`,
         // No barcodes (GTIN) or manufacturer part numbers for these products.
         `<g:identifier_exists>no</g:identifier_exists>`,
         `<g:google_product_category>Toys &amp; Games &gt; Toys &gt; Educational Toys</g:google_product_category>`,

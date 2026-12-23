@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/components/CartProvider";
 import { customerSchema, type CustomerInput } from "@/lib/validators";
-import { formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
+import { GIFT_NOTE_MAX, formatINR, priceOrder, PREPAID_PCT } from "@/lib/constants";
 import PageLoader from "@/components/PageLoader";
 import type { Offer } from "@/lib/coupons";
 import { ChevronRight } from "lucide-react";
@@ -196,6 +196,9 @@ export default function CheckoutPage() {
   const [confirmFor, setConfirmFor] = useState<{ customer: CustomerInput } | null>(null);
   const [finishing, setFinishing] = useState("");
   const [canPickContact, setCanPickContact] = useState(false);
+  const [isGift, setIsGift] = useState(false);
+  const [giftNote, setGiftNote] = useState("");
+  const [optIn, setOptIn] = useState(false);
   const autoFill = useRef<{ pin?: string; city?: string; state?: string }>({});
 
   const { register, handleSubmit, reset, getValues, setValue, watch, formState: { errors } } = useForm<CustomerInput>({
@@ -352,7 +355,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // The server recomputes everything, including the prepaid discount.
-        body: JSON.stringify({ customer, items: lines, couponCode: coupon?.code, expectedTotal: payable }),
+        body: JSON.stringify({ customer, items: lines, couponCode: coupon?.code, expectedTotal: payable, gift: isGift ? { note: giftNote } : undefined, marketingOptIn: optIn }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -567,6 +570,24 @@ export default function CheckoutPage() {
             </div>
           </section>
 
+          {/* Gift */}
+          <section className="space-y-2">
+            <SectionLabel>Is this a gift?</SectionLabel>
+            <div className="rounded-2xl border border-line bg-surface p-4">
+              <label className="flex min-h-[28px] cursor-pointer items-center gap-3 text-sm font-medium">
+                <input type="checkbox" checked={isGift} onChange={(e) => setIsGift(e.target.checked)} className="h-5 w-5 shrink-0 accent-primary" />
+                Add a gift message, free
+              </label>
+              {isGift && (
+                <div className="mt-3">
+                  <label htmlFor="gift-note" className="mb-1 block text-sm font-medium">Your message</label>
+                  <textarea id="gift-note" rows={3} maxLength={GIFT_NOTE_MAX} value={giftNote} onChange={(e) => setGiftNote(e.target.value)} className={input} placeholder="Happy birthday, Anu! Love, Maama" aria-describedby="gift-help" />
+                  <p id="gift-help" className="mt-1 flex justify-between gap-3 text-xs text-muted"><span>We put it in the parcel on a card.</span><span>{giftNote.length}/{GIFT_NOTE_MAX}</span></p>
+                </div>
+              )}
+            </div>
+          </section>
+
           {/* Offers */}
           <section className="space-y-2">
             <SectionLabel>Offers &amp; rewards</SectionLabel>
@@ -637,6 +658,11 @@ export default function CheckoutPage() {
             <p className="rounded-xl bg-line p-3 text-sm">
               Get {PREPAID_PCT}% extra discount on prepaid / UPI orders.
             </p>
+
+            <label className="flex cursor-pointer items-start gap-3 px-1 text-sm text-ink-soft">
+              <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+              Email me about new toys and offers. You can stop at any time.
+            </label>
 
             {serverError && (
               <p role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{serverError}</p>

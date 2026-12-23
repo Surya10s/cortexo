@@ -82,6 +82,13 @@ export const SKILLS: Skill[] = [
     lookFor: ["Games for two or more players", "Cooperative play where everyone wins together", "Role-play sets for talking about feelings"] },
 ];
 
+/** Finishes "Great for children who enjoy ..." on toy pages. */
+export const ENJOYS: Record<string, string> = {
+  "problem-solving": "working things out", "logical-thinking": "patterns and sorting", "fine-motor": "busy, hands-on play",
+  creativity: "making things up as they go", "memory-focus": "matching and remembering", "language-literacy": "words and stories",
+  numeracy: "counting and numbers", stem: "building and finding out how things work", "social-emotional": "playing with others",
+};
+
 export const ageGroupBySlug = (slug?: string | null) => AGE_GROUPS.find((a) => a.slug === slug);
 export const skillBySlug = (slug?: string | null) => SKILLS.find((s) => s.slug === slug);
 export const isSkillSlug = (v: string) => SKILLS.some((s) => s.slug === v);
@@ -106,14 +113,14 @@ export function matchesAgeGroup(min: number | null, max: number | null, g: AgeGr
   const lo = min ?? 0;
   const hi = max ?? Infinity;
   const gHi = g.maxMonths ?? Infinity;
-  return lo < gHi && hi >= g.minMonths;
+  return lo < gHi && hi > g.minMonths; // a 2–4 toy ends where 4–6 begins, so it is not a 4–6 toy
 }
 
 /** Prisma `where` fragment equivalent of matchesAgeGroup. */
 export function ageGroupWhere(g: AgeGroup) {
   const and: Record<string, unknown>[] = [];
   if (g.maxMonths !== null) and.push({ ageMinMonths: { lt: g.maxMonths } });
-  and.push({ OR: [{ ageMaxMonths: null }, { ageMaxMonths: { gte: g.minMonths } }] });
+  and.push({ OR: [{ ageMaxMonths: null }, { ageMaxMonths: { gt: g.minMonths } }] });
   and.push({ OR: [{ ageMinMonths: { not: null } }, { ageMaxMonths: { not: null } }] });
   return { AND: and };
 }
@@ -122,5 +129,12 @@ export function ageGroupWhere(g: AgeGroup) {
 export function inAgeGroupSql(min: number | null, max: number | null, g: AgeGroup): boolean {
   if (min == null && max == null) return false;
   if (g.maxMonths !== null && !(min != null && min < g.maxMonths)) return false;
-  return max == null || max >= g.minMonths;
+  return max == null || max > g.minMonths;
+}
+
+/** How much of a toy's age range lies inside a group, 0 to 1. Used to put the best matches first. */
+export function ageFit(min: number | null, max: number | null, g: AgeGroup): number {
+  const oldest = 13 * 12;
+  const lo = min ?? 0, hi = Math.max(max ?? oldest, lo + 1);
+  return Math.max(0, Math.min(hi, g.maxMonths ?? oldest) - Math.max(lo, g.minMonths)) / (hi - lo);
 }

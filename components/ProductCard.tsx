@@ -4,7 +4,7 @@ import Stars from "./Stars";
 import CardAddToCart from "./CardAddToCart";
 import { discountPercent } from "@/lib/constants";
 import { imageSrcSet, optimizeImage } from "@/lib/image";
-import { ageLabel } from "@/lib/taxonomy";
+import { ageLabel, skillBySlug } from "@/lib/taxonomy";
 
 type P = {
   id: string; slug: string; name: string; price: number; mrp?: number | null; image: string; imageAlt?: string | null; stock: number;
@@ -18,13 +18,14 @@ export type CardBadge = "Bestseller" | "New";
 const tag = "rounded-full px-2.5 py-1.5 text-xs font-bold leading-none";
 
 /**
- * Image-first card: photo, age, name, price and an Add to cart button. The photo link and the name link go to the same page (the photo
+ * Image-first card: photo, age and main skill, name, what it is good for, price and an Add to cart button. The photo link and the name link go to the same page (the photo
  * link is hidden from keyboard and screen readers). `priority` should be true only for the first cards of a listing page.
  */
 export default function ProductCard({ product, priority = false, quickAdd = true, badge }: { product: P; priority?: boolean; tall?: boolean; quickAdd?: boolean; badge?: CardBadge }) {
   const off = discountPercent(product.price, product.mrp);
   const soldOut = product.stock <= 0;
   const age = ageLabel(product.ageMinMonths, product.ageMaxMonths);
+  const skill = skillBySlug(product.skills?.[0])?.label.split(" & ")[0];
   const low = !soldOut && product.stock <= 5;
   const href = `/products/${product.slug}`;
 
@@ -52,8 +53,9 @@ export default function ProductCard({ product, priority = false, quickAdd = true
       </div>
 
       <Link href={href} className="mt-3 flex flex-1 flex-col rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-        {age && <p className="text-[13px] font-semibold text-secondary">Ages {age}</p>}
+        {(age || skill) && <p className="text-[13px] font-semibold leading-snug text-secondary">{[age && `Ages ${age}`, skill].filter(Boolean).join(" · ")}</p>}
         <h3 className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-ink underline-offset-4 group-hover:underline sm:text-base">{product.name}</h3>
+        {product.shortDescription && <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-ink-soft sm:text-sm">{product.shortDescription}</p>}
         {(product.reviewCount ?? 0) > 0 && <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted"><Stars value={product.avgRating} className="text-sm" />({product.reviewCount})</p>}
         <div className="mt-auto pt-2 text-lg text-ink"><Price price={product.price} mrp={product.mrp} showOff={false} /></div>
         {low && <p className="mt-0.5 text-[13px] font-medium text-danger">Only {product.stock} left</p>}

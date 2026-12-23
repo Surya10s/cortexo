@@ -50,6 +50,7 @@ test("inAgeGroupSql matches ageGroupWhere semantics", () => {
     if (v === null) return false;
     if ("lt" in cond) return v < cond.lt;
     if ("gte" in cond) return v >= cond.gte;
+    if ("gt" in cond) return v > cond.gt;
     throw new Error("unexpected " + JSON.stringify(cond));
   };
   const vals = [null, 0, 6, 12, 18, 24, 36, 48, 60, 72, 96, 120, 144, 200];

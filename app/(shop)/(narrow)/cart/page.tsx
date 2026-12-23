@@ -8,8 +8,8 @@ import CartItem, { CartProduct } from "@/components/CartItem";
 import {
   FREE_SHIPPING_ABOVE_PAISE,
   PREPAID_PCT,
-  calcShipping,
   formatINR,
+  priceOrder,
 } from "@/lib/constants";
 
 const PAY_LOGOS = [
@@ -128,7 +128,9 @@ export default function CartPage() {
     0
   );
 
-  const shipping = calcShipping(subtotal);
+  // The same sums as checkout (every payment here is online, so the online-payment saving always applies).
+  const { shipping, prepaidDiscount, total } = priceOrder(subtotal);
+  const toFree = Math.min(100, Math.round((subtotal / FREE_SHIPPING_ABOVE_PAISE) * 100));
   const outOfStock = lines.some((i) => products[i.productId].stock < 1);
 
   return (
@@ -183,6 +185,7 @@ export default function CartPage() {
               </span>{" "}
               away from free shipping!
             </p>
+            <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-surface"><span className="block h-full rounded-full bg-primary" style={{ width: `${toFree}%` }} /></span>
           </div>
         )}
 
@@ -213,17 +216,23 @@ export default function CartPage() {
             </dd>
           </div>
 
+          {prepaidDiscount > 0 && (
+            <div className="flex justify-between text-success">
+              <dt>Online payment saving ({PREPAID_PCT}%)</dt>
+              <dd className="font-medium">-{formatINR(prepaidDiscount)}</dd>
+            </div>
+          )}
+
           <div className="border-t border-line pt-3">
             <div className="flex justify-between text-base font-semibold text-ink">
               <dt>Total</dt>
-              <dd>{formatINR(subtotal + shipping)}</dd>
+              <dd>{formatINR(total)}</dd>
             </div>
           </div>
         </dl>
 
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          Coupons and the {PREPAID_PCT}% prepaid discount are applied at
-          checkout.
+          Have a coupon, or sending a gift? Add it at checkout.
         </p>
 
         {outOfStock && (

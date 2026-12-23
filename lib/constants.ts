@@ -2,8 +2,20 @@
 export const SHIPPING_FLAT_PAISE = 50 * 100;
 export const FREE_SHIPPING_ABOVE_PAISE = 999 * 100; // free when (subtotal - coupon discount) > this
 export const MAX_QTY_PER_ITEM = 10;
+export const GIFT_NOTE_MAX = 200;
 export const MIN_PAYABLE_PAISE = 100; // Razorpay minimum is Rs.1
 export const PAGE_SIZE = 24; // a small collection fits on one page
+
+/**
+ * A toy priced below this is treated as a typing mistake (₹5 instead of ₹500): the admin refuses to publish it, and one that is
+ * already saved stays out of the shop, the cart, checkout and the product feed until the price is corrected.
+ */
+export const MIN_PRICE_PAISE = 50 * 100;
+export const MAX_DISCOUNT_PCT = 80;
+/** Prisma filter for "customers may see and buy this". */
+export const ON_SALE = { isActive: true, price: { gte: MIN_PRICE_PAISE } } as const;
+/** "Bestseller" is only shown for toys that have really sold at least this many. */
+export const BESTSELLER_MIN_SOLD = 5;
 
 export const PREPAID_PCT = 2;
 /** Order statuses that mean "the customer really paid" (CANCELLED paid orders were refunded, so they do not count). */
@@ -32,6 +44,13 @@ export function priceOrder(subtotal: number, couponDiscount = 0) {
 
 export const discountPercent = (price: number, mrp?: number | null) =>
   mrp && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+/** Why this price must not go live, or null when it is fine. */
+export function priceProblem(price: number, mrp?: number | null): string | null {
+  if (price < MIN_PRICE_PAISE) return `Under ${formatINR(MIN_PRICE_PAISE)}. Check for a missing zero.`;
+  if (discountPercent(price, mrp) > MAX_DISCOUNT_PCT) return `More than ${MAX_DISCOUNT_PCT}% below the MRP. Check both prices.`;
+  return null;
+}
 
 export const SORTS = {
   popular: "Most popular",

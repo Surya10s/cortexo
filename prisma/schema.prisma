@@ -239,6 +239,10 @@ model Order {
   stockShort        Boolean     @default(false)
   // True when a payment arrived for an order that was already cancelled -> admin must refund it.
   refundDue         Boolean     @default(false)
+  // Gift message to put in the parcel, and consent to emails about new toys and offers (never assumed).
+  isGift            Boolean     @default(false)
+  giftNote          String?
+  marketingOptIn    Boolean     @default(false)
   trackingCarrier   String?
   trackingNumber    String?
   shippedAt         DateTime?

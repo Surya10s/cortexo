@@ -17,8 +17,11 @@
  * ============================================================================
  */
 
+/** The web address is littelleap.in, but the shop's name is "Little Leap". Corrects the old spelling wherever it is still stored. */
+export const spellName = (name: string) => name.trim().replace(/\blittel\b/gi, "Little");
+
 export const brand = {
-  name: process.env.NEXT_PUBLIC_STORE_NAME?.trim() || "Littel Leap",
+  name: spellName(process.env.NEXT_PUBLIC_STORE_NAME ?? "") || "Little Leap",
   description: "Thoughtfully chosen educational toys, Montessori and STEM learning toys that help children learn through play.",
 } as const;
 

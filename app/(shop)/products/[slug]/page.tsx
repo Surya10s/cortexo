@@ -14,6 +14,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import WishlistButton from "@/components/WishlistButton";
 import ShareButton from "@/components/ShareButton";
+import RightForChild from "@/components/RightForChild";
 import PurchaseInfo from "@/components/PurchaseInfo";
 import OwnerNote from "@/components/OwnerNote";
 import BoughtTogether from "@/components/BoughtTogether";
@@ -180,6 +181,8 @@ export default async function ProductPage({ params }: Props) {
           {/* {p.images.length < 3 && <OwnerNote className="mt-4">{3 - p.images.length} more photos of this toy (in use, close-up, size guide) in Admin → Products.</OwnerNote>} */}
         </div>
       </div>
+
+      {age && <RightForChild age={age} min={p.ageMinMonths} max={p.ageMaxMonths} skills={skills} safety={p.safetyInfo} together={ideas.some((x) => /parent|together/i.test(x.label))} />}
 
       {/* ───────────── What makes this toy special ───────────── */}
       {paragraphs.length > 0 && (

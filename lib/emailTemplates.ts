@@ -1,5 +1,5 @@
 import { formatINR } from "./constants";
-import { colors } from "../theme/theme.config"; // email brand colors follow the site theme
+import { colors, spellName } from "../theme/theme.config"; // email brand colors follow the site theme
 import { orderRef } from "./orderLinks";
 import type { EmailMessage, NotificationKind } from "./email";
 
@@ -9,6 +9,7 @@ export type OrderForEmail = {
   addressLine1: string; addressLine2: string | null; city: string; state: string; pincode: string;
   trackingCarrier: string | null; trackingNumber: string | null;
   items: { name: string; price: number; quantity: number }[];
+  giftNote?: string | null;
 };
 
 type Env = Record<string, string | undefined>;
@@ -41,7 +42,7 @@ export function isLocalSiteUrl(url: string) {
   }
 }
 
-const storeName = (env: Env) => oneLine(env.NEXT_PUBLIC_STORE_NAME || "Shop");
+const storeName = (env: Env) => oneLine(spellName(env.NEXT_PUBLIC_STORE_NAME || "Shop"));
 
 const reviewTarget = (names: string[]) =>
   names.length === 0 ? "your order" : names.length === 1 ? names[0] : `${names[0]} and ${names.length - 1} more`;
@@ -99,6 +100,15 @@ function addressBlock(o: OrderForEmail): Block {
   };
 }
 
+function giftBlock(o: OrderForEmail): Block[] {
+  const note = o.giftNote?.trim();
+  if (!note) return [];
+  return [{
+    html: `<p style="margin:0 0 4px;font-weight:700">Your gift message</p><p style="margin:0 0 16px;color:#4A4842">${escapeHtml(note).replace(/\n/g, "<br>")}</p>`,
+    text: `Your gift message:\n${note}`,
+  }];
+}
+
 export function buildEmail(kind: NotificationKind, o: OrderForEmail, env: Env = process.env): EmailMessage {
   const base = siteUrl(env);
   const name = firstName(o.customerName);
@@ -109,7 +119,7 @@ export function buildEmail(kind: NotificationKind, o: OrderForEmail, env: Env = 
       const l = layout(env, {
         heading: `Thanks, ${name}! Your order is confirmed`,
         intro: `We have received your payment for order #${o.orderNumber} and we are getting it ready.`,
-        blocks: [itemsBlock(o, true), addressBlock(o)],
+        blocks: [itemsBlock(o, true), addressBlock(o), ...giftBlock(o)],
         button: { label: "View your order", url: `${base}/o/${encodeURIComponent(ref)}` },
       });
       return { subject: `Order #${o.orderNumber} confirmed | ${store}`, ...l };

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { checkoutSchema } from "@/lib/validators";
-import { MAX_QTY_PER_ITEM, priceOrder } from "@/lib/constants";
+import { MAX_QTY_PER_ITEM, MIN_PRICE_PAISE, priceOrder } from "@/lib/constants";
 import { validateCoupon } from "@/lib/coupons";
 import { reserveCouponSlot } from "@/lib/couponReservation";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (tooLarge(req, 100_000)) return apiError("Request is too large.", 413);
   const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError("Please check your details.", 400, { issues: parsed.error.flatten() });
-  const { customer, items, couponCode, expectedTotal } = parsed.data;
+  const { customer, items, couponCode, expectedTotal, gift, marketingOptIn } = parsed.data;
 
   try {
     // merge duplicate lines
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const lines: { productId: string; name: string; price: number; quantity: number }[] = [];
     for (const [productId, quantity] of qty) {
       const p = byId.get(productId);
-      if (!p || !p.isActive) return apiError("An item in your cart is no longer available.", 409);
+      if (!p || !p.isActive || p.price < MIN_PRICE_PAISE) return apiError("An item in your cart is no longer available.", 409);
       if (quantity > MAX_QTY_PER_ITEM) return apiError(`You can buy at most ${MAX_QTY_PER_ITEM} of ${p.name}.`, 400);
       if (p.stock < 1) return apiError(`${p.name} is out of stock.`, 409);
       if (p.stock < quantity) return apiError(`Only ${p.stock} left of ${p.name}.`, 409);
@@ -76,6 +76,7 @@ export async function POST(req: Request) {
           ...customer,
           addressLine2: customer.addressLine2 || null,
           subtotal, discount: couponDiscount, prepaidDiscount, couponId, couponCode: appliedCode, shippingFee, total,
+          isGift: !!gift, giftNote: gift?.note || null, marketingOptIn: marketingOptIn === true,
           razorpayOrderId: rzp.id,
           items: { create: lines },
         },

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_QTY_PER_ITEM } from "./constants";
+import { GIFT_NOTE_MAX, MAX_QTY_PER_ITEM } from "./constants";
 
 /** Control characters (e.g. NUL) never belong in an address, and Postgres rejects NUL outright. */
 const line = () => z.string().trim().regex(/^[^\u0000-\u001F\u007F]*$/, "Please remove unusual characters");
@@ -25,6 +25,8 @@ export const checkoutSchema = z.object({
   customer: customerSchema,
   items: z.array(cartItemSchema).min(1).max(50),
   couponCode: z.string().trim().max(40).optional(),
+  gift: z.object({ note: z.string().trim().max(GIFT_NOTE_MAX).regex(/^[^\u0000-\u0009\u000B-\u001F\u007F]*$/, "Please remove unusual characters") }).optional(),
+  marketingOptIn: z.boolean().optional(),
   // What the browser showed the customer; the server rejects the request if its own maths differs.
   expectedTotal: z.number().int().optional(),
 });

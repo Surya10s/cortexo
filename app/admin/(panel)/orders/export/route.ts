@@ -19,12 +19,12 @@ export async function GET(req: Request) {
     where: STATUSES.includes(st) ? { status: st as OrderStatus } : undefined,
     include: { items: true }, orderBy: { createdAt: "desc" }, take: 5000,
   });
-  const head = ["Order", "Date", "Status", "Name", "Email", "Phone", "Address", "City", "State", "Pincode", "Items", "Subtotal", "Coupon discount", "Coupon", "Shipping", "Prepaid discount", "Total", "Carrier", "Tracking"];
+  const head = ["Order", "Date", "Status", "Name", "Email", "Phone", "Address", "City", "State", "Pincode", "Items", "Subtotal", "Coupon discount", "Coupon", "Shipping", "Prepaid discount", "Total", "Carrier", "Tracking", "Gift", "Gift message", "Wants offers by email"];
   const rows = orders.map((o) => [
     o.orderNumber, o.createdAt.toISOString(), o.status, o.customerName, o.email, o.phone,
     [o.addressLine1, o.addressLine2].filter(Boolean).join(", "), o.city, o.state, o.pincode,
     o.items.map((i) => `${i.name} x${i.quantity}`).join("; "),
-    o.subtotal / 100, o.discount / 100, o.couponCode ?? "", o.shippingFee / 100, o.prepaidDiscount / 100, o.total / 100, o.trackingCarrier ?? "", o.trackingNumber ?? "",
+    o.subtotal / 100, o.discount / 100, o.couponCode ?? "", o.shippingFee / 100, o.prepaidDiscount / 100, o.total / 100, o.trackingCarrier ?? "", o.trackingNumber ?? "", o.isGift ? "Yes" : "", o.giftNote ?? "", o.marketingOptIn ? "Yes" : "No",
   ]);
   const csv = [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
   return new Response("\ufeff" + csv, {

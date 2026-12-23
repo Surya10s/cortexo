@@ -1,3 +1,34 @@
+## 2026-12-24: website audit, all four phases
+
+**Before or right after deploying:** correct the ₹5 Activity Triangle and the ages of the Magnetic Colour & Counting Maze in Admin → Products.
+The deploy adds three columns to `Order` (migration `20261224000000_gift_note_and_opt_in`); existing orders are unchanged.
+
+**Trust**
+- The shop's name is "Little Leap" everywhere: logo files, titles, emails, feed, payment window. `spellName()` in `theme/theme.config.ts` also corrects
+  the old spelling in `NEXT_PUBLIC_STORE_NAME` and in products' brand field. The web address and email addresses stay littelleap.in.
+- Prices under ₹50 are treated as mistakes (`ON_SALE`, `priceProblem` in `lib/constants.ts`): not shown, not sold, not in the feed. The admin refuses to
+  publish them, or a price more than 80% below the MRP.
+- Founder placeholder removed. `lib/business.ts` has `founder.story` to fill in; until then `brandStory` is shown.
+- Returns explained by situation. An unboxing video is now helpful, not required.
+- Dashboard list: flags toys listed for younger children than their own safety text allows, and toys over ₹1,000 without a video.
+- "Bestseller" needs at least 5 sold (`BESTSELLER_MIN_SOLD`).
+
+**Shopping**
+- Homepage: new hero text with two buttons, age cards before the birthday finder, "A few favourites for little minds", skills as small links.
+- Cards show age, main skill and one line about the toy. Shop has search and a shorter sort list.
+- Toy page: "Is this toy right for your child?" (`components/RightForChild.tsx`, `ChildFit.tsx`), built only from the toy's own details.
+- Age groups: a 2–4 toy no longer counts as a 4–6 toy, and age pages put the closest match first (`ageFit`).
+- Cart shows the 2% online saving, the real total and progress to free shipping.
+
+**Conversion**
+- WhatsApp button (`components/WhatsAppButton.tsx`, number in `lib/business.ts`).
+- Free gift message and an unticked "email me offers" box at checkout. Both appear in the order export; the message also in the order page and email.
+
+**Search**
+- `/toys-for/2-year-olds`, 3, 4, 6 and 8: guides with advice, safety, questions and matching toys (`lib/ageGuides.ts`), in the sitemap.
+
+Tests: `tests/audit-fixes.test.ts`.
+
 ## 2026-12-23 (3): birthday finder and a new homepage
 
 - **Birthday finder** (`components/BirthdayFinder.tsx`, `lib/childAge.ts`): a parent enters day, month and year, sees the child's age, up to three toys

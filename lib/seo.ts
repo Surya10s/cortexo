@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { brand } from "@/theme/theme.config";
+import { brand, spellName } from "@/theme/theme.config";
 import { SORTS } from "./constants";
 import { business, returnDays } from "./business";
 
@@ -97,7 +97,7 @@ export function productLd(p: PLd) {
     "@context": "https://schema.org", "@type": "Product", "@id": `${absoluteUrl(`/products/${p.slug}`)}#product`,
     name: p.name, description: p.description, image: p.images.map(absoluteUrl),
     ...(p.sku ? { sku: p.sku } : {}),
-    ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
+    ...(p.brand ? { brand: { "@type": "Brand", name: spellName(p.brand) } } : {}),
     ...(p.materials ? { material: p.materials } : {}),
     ...(p.ageMinMonths != null || p.ageMaxMonths != null
       ? { audience: { "@type": "PeopleAudience", ...(p.ageMinMonths != null ? { suggestedMinAge: Math.round((p.ageMinMonths / 12) * 100) / 100 } : {}), ...(p.ageMaxMonths != null ? { suggestedMaxAge: Math.round((p.ageMaxMonths / 12) * 100) / 100 } : {}) } }

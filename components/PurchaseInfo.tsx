@@ -30,9 +30,10 @@ export default function PurchaseInfo({ materials, age, safety, bis, freeShip }: 
       </Row>
       <Row title="Delivery">
         <p>Dispatched in {business.dispatchTime}. {freeShip ? "This toy ships free." : `Delivery is ${formatINR(SHIPPING_FLAT_PAISE)}, or free on orders above ${formatINR(FREE_SHIPPING_ABOVE_PAISE)}.`} We email a tracking number when it leaves.</p>
+        <p>Buying a present? Add a gift message at checkout.</p>
       </Row>
       <Row title="Returns and refunds">
-        <p>{days ? `You can ask for a return within ${days} days of delivery.` : "If something isn't right with your order, write to us with your order number."} Approved refunds go back to the way you paid. <Link href="/info#returns" className="font-semibold text-primary underline decoration-primary/40 underline-offset-4">Full policy</Link></p>
+        <p>{days ? `Damaged, wrong or not as expected? Tell us within ${days} days of delivery.` : "If something isn't right with your order, write to us with your order number."} Approved refunds go back to the way you paid. <Link href="/info#returns" className="font-semibold text-primary underline decoration-primary/40 underline-offset-4">Full policy</Link></p>
       </Row>
     </div>
   );

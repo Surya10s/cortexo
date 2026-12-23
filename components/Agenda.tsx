@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { FOUNDER_PHOTO } from "@/lib/banners";
-import { business } from "@/lib/business";
+import { brandStory, business } from "@/lib/business";
 import { optimizeImage } from "@/lib/image";
-import { brand } from "@/theme/theme.config";
 
 const c = (token: string) => `rgb(var(--color-${token}))`;
 const art = "h-24 w-full sm:h-28";
@@ -63,7 +62,7 @@ export default function Agenda({ hasGuides }: { hasGuides: boolean }) {
         <div className="relative flex min-h-[26rem] flex-col overflow-hidden rounded-[1.75rem] bg-primary px-6 pb-44 pt-9 sm:rounded-[2.25rem] sm:px-10 sm:pb-52 sm:pt-12">
           <h2 id="agenda-h" className="font-heading text-[2.1rem] font-bold leading-[1.06] !text-on-primary sm:text-[2.9rem]"><span className="block">Less screen time.</span> <span className="block">More wonder time.</span></h2>
           <p className="mt-5 max-w-[44ch] text-base leading-7 text-on-primary/85 sm:text-lg sm:leading-8">
-            {founder.story ?? `Children don’t need more toys, they need better ones. That is all ${brand.name} is here to do.`}
+            {founder.story ?? brandStory.join(" ")}
           </p>
           {founder.story && founder.name && (
             <p className="mt-5 flex items-center gap-3 font-heading text-lg font-semibold text-on-primary">

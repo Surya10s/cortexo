@@ -3,8 +3,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SORTS, type SortKey } from "@/lib/constants";
 
 /** A short list on purpose: with a small range, these are the only orders parents need. */
-const SHOWN: SortKey[] = ["popular", "bestselling", "new", "price_asc", "price_desc"];
-const LABEL: Partial<Record<SortKey, string>> = { popular: "Recommended", bestselling: "Bestsellers" };
+const SHOWN: SortKey[] = ["popular", "price_asc", "price_desc", "new"];
+const LABEL: Partial<Record<SortKey, string>> = { popular: "Featured" };
 
 export default function SortSelect({ value }: { value: string }) {
   const router = useRouter();

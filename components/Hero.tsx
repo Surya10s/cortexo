@@ -26,10 +26,10 @@ export default function Hero({ toys = [] }: { toys?: HeroToy[] }) {
     <section aria-labelledby="hero-h" className="container-x grid items-center gap-9 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:pb-14 lg:pt-8">
       <div>
         <h1 id="hero-h" className="display-xl">Little hands. <span className="block">Big discoveries.</span></h1>
-        <p className="mt-4 max-w-[34ch] text-lg leading-7 text-ink-soft sm:mt-5 sm:text-xl sm:leading-8">Thoughtfully chosen toys for growing minds, from first grasps to age 12.</p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link href="/shop" className="btn btn-primary min-h-[54px] px-9 text-base">Shop all toys</Link>
-          <a href="#shop-by-age" className="link-arrow min-h-[44px]">Find by age</a>
+        <p className="mt-4 max-w-[38ch] text-lg leading-7 text-ink-soft sm:mt-5 sm:text-xl sm:leading-8">Thoughtfully chosen educational toys that make learning fun and bring more hands-on play into childhood.</p>
+        <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <Link href="/shop" className="btn btn-primary min-h-[54px] !px-5 text-base sm:!px-8">Shop all toys</Link>
+          <a href="#shop-by-age" className="btn btn-outline min-h-[54px] !px-5 text-base sm:!px-8">Find toys by age</a>
         </div>
       </div>
 

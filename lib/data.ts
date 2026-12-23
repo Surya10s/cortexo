@@ -2,9 +2,10 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
-import { PAGE_SIZE, PAID_STATUSES } from "./constants";
+import { BESTSELLER_MIN_SOLD, MIN_PRICE_PAISE, ON_SALE, PAGE_SIZE, PAID_STATUSES } from "./constants";
 import { CATALOG_TAG } from "./cache";
-import { AGE_GROUPS, SKILLS, ageGroupWhere, inAgeGroupSql, matchesAgeGroup } from "./taxonomy";
+import { AGE_GUIDES } from "./ageGuides";
+import { AGE_GROUPS, SKILLS, ageFit, ageGroupBySlug, ageGroupWhere, inAgeGroupSql, matchesAgeGroup } from "./taxonomy";
 import { buildOrderBy, buildWhere, matchTaxonomy, type ListingFilters } from "./search";
 
 /**
@@ -35,7 +36,8 @@ export type CardProduct = Prisma.ProductGetPayload<{ select: typeof CARD }>;
 
 const CATEGORY = { id: true, slug: true, name: true, description: true, image: true } satisfies Prisma.CategorySelect;
 const categoryOrder: Prisma.CategoryOrderByWithRelationInput[] = [{ sortOrder: "asc" }, { name: "asc" }];
-const active = { isActive: true } as const;
+const active = { isActive: true } as const; // categories and collections
+const onSale = ON_SALE; // toys
 
 export const getCategories = cached(
   () => prisma.category.findMany({ where: active, orderBy: categoryOrder, select: CATEGORY }),
@@ -52,7 +54,7 @@ export const getCategory = cached(async (slug: string) => {
 export const getTaxonomyCounts = cached(async () => {
   // One small query instead of one COUNT per age band and skill (13 round trips). Same rules as ageGroupWhere().
   const rows = await prisma.product.findMany({
-    where: active,
+    where: onSale,
     select: { ageMinMonths: true, ageMaxMonths: true, skills: true },
   });
   const ages = Object.fromEntries(
@@ -71,7 +73,7 @@ const inCollection = (collectionId: string) => ({ collections: { some: { collect
 
 export const getCollections = cached(async () => {
   const rows = await prisma.collection.findMany({
-    where: { ...active, products: { some: { product: active } } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    where: { ...active, products: { some: { product: onSale } } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: { ...COLLECTION, showOnHome: true, _count: { select: { products: true } } },
   });
   return rows;
@@ -81,7 +83,7 @@ export const getCollection = cached(async (slug: string) => {
   const c = await prisma.collection.findUnique({ where: { slug }, select: { ...COLLECTION, isActive: true } });
   if (!c || !c.isActive) return null;
   const products = await prisma.product.findMany({
-    where: { ...active, ...inCollection(c.id) }, select: CARD, take: 60,
+    where: { ...onSale, ...inCollection(c.id) }, select: CARD, take: 60,
     orderBy: [{ collections: { _count: "desc" } }, { createdAt: "desc" }],
   });
   return { collection: c, products };
@@ -91,35 +93,45 @@ export const getCollection = cached(async (slug: string) => {
 const SHELF = { id: true, slug: true, name: true, image: true, stock: true, ageMinMonths: true, ageMaxMonths: true, skills: true } satisfies Prisma.ProductSelect;
 export type ShelfToy = Prisma.ProductGetPayload<{ select: typeof SHELF }>;
 export const getShelf = cached(
-  () => prisma.product.findMany({ where: active, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 200, select: SHELF }),
+  () => prisma.product.findMany({ where: onSale, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 200, select: SHELF }),
   "shelf",
 );
+
+/** Toys whose recommended age includes a child of exactly this many years, best match first (the /toys-for pages). */
+export const getToysForYears = cached(async (years: number) => {
+  const m = years * 12;
+  const rows = await prisma.product.findMany({
+    where: { ...onSale, ageMinMonths: { lte: m }, OR: [{ ageMaxMonths: null }, { ageMaxMonths: { gt: m } }] },
+    orderBy: [{ isFeatured: "desc" }, { soldCount: "desc" }, { createdAt: "desc" }], take: 60, select: CARD,
+  });
+  return rows.sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || (b.ageMinMonths ?? 0) - (a.ageMinMonths ?? 0));
+}, "toys-for-years");
 
 // ---------------------------------------------------------------- home
 export const getHomeData = cached(async () => {
   const since = new Date(Date.now() - 30 * 864e5);
   const [categories, featured, latest, bestSellers, favourites, trendingRows, collections, testimonials, counts] = await Promise.all([
     prisma.category.findMany({ where: active, orderBy: categoryOrder, select: CATEGORY }),
-    prisma.product.findMany({ where: { ...active, isFeatured: true }, orderBy: { updatedAt: "desc" }, take: 8, select: CARD }),
-    prisma.product.findMany({ where: active, orderBy: { createdAt: "desc" }, take: 8, select: CARD }),
-    prisma.product.findMany({ where: { ...active, soldCount: { gt: 0 } }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }),
-    prisma.product.findMany({ where: { ...active, reviewCount: { gt: 0 }, avgRating: { gte: 4 } }, orderBy: [{ avgRating: "desc" }, { reviewCount: "desc" }], take: 8, select: CARD }),
+    prisma.product.findMany({ where: { ...onSale, isFeatured: true }, orderBy: { updatedAt: "desc" }, take: 8, select: CARD }),
+    prisma.product.findMany({ where: onSale, orderBy: { createdAt: "desc" }, take: 8, select: CARD }),
+    prisma.product.findMany({ where: { ...onSale, soldCount: { gte: BESTSELLER_MIN_SOLD } }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }),
+    prisma.product.findMany({ where: { ...onSale, reviewCount: { gt: 0 }, avgRating: { gte: 4 } }, orderBy: [{ avgRating: "desc" }, { reviewCount: "desc" }], take: 8, select: CARD }),
     prisma.orderItem.groupBy({
-      by: ["productId"], where: { order: { status: { in: [...PAID] }, createdAt: { gte: since } }, product: active },
+      by: ["productId"], where: { order: { status: { in: [...PAID] }, createdAt: { gte: since } }, product: onSale },
       _sum: { quantity: true }, orderBy: { _sum: { quantity: "desc" } }, take: 8,
     }),
     prisma.collection.findMany({
-      where: { ...active, showOnHome: true, products: { some: { product: active } } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 4,
-      select: { ...COLLECTION, products: { where: { product: active }, orderBy: { sortOrder: "asc" }, take: 8, select: { product: { select: CARD } } } },
+      where: { ...active, showOnHome: true, products: { some: { product: onSale } } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 4,
+      select: { ...COLLECTION, products: { where: { product: onSale }, orderBy: { sortOrder: "asc" }, take: 8, select: { product: { select: CARD } } } },
     }),
     prisma.review.findMany({
-      where: { status: "PUBLISHED", rating: { gte: 4 }, product: active }, orderBy: [{ createdAt: "desc" }], take: 40,
+      where: { status: "PUBLISHED", rating: { gte: 4 }, product: onSale }, orderBy: [{ createdAt: "desc" }], take: 40,
       select: { id: true, authorName: true, rating: true, title: true, body: true, product: { select: { name: true, slug: true } } },
     }),
     getTaxonomyCounts(),
   ]);
   const ids = trendingRows.map((r) => r.productId);
-  const trendingProducts = ids.length ? await prisma.product.findMany({ where: { id: { in: ids } }, select: CARD }) : [];
+  const trendingProducts = ids.length ? await prisma.product.findMany({ where: { ...onSale, id: { in: ids } }, select: CARD }) : [];
   const trending = ids.map((id) => trendingProducts.find((p) => p.id === id)).filter((p): p is CardProduct => !!p);
   return {
     categories, featured, latest, bestSellers, favourites, trending,
@@ -153,7 +165,7 @@ export function similarityScore(base: { categoryId: string | null; skills: strin
 /** Everything the product page needs in ONE cache entry. */
 export const getProductPage = cached(async (slug: string) => {
   const product = await prisma.product.findUnique({ where: { slug }, select: PRODUCT_PAGE });
-  if (!product || !product.isActive) return null;
+  if (!product || !product.isActive || product.price < MIN_PRICE_PAISE) return null;
   const published = { productId: product.id, status: "PUBLISHED" as const };
   const sim: Prisma.ProductWhereInput[] = [];
   if (product.categoryId) sim.push({ categoryId: product.categoryId });
@@ -166,8 +178,8 @@ export const getProductPage = cached(async (slug: string) => {
     }),
     prisma.review.groupBy({ by: ["rating"], where: published, _count: { rating: true } }),
     sim.length
-      ? prisma.product.findMany({ where: { ...active, id: { not: product.id }, OR: sim }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 30, select: CARD })
-      : prisma.product.findMany({ where: { ...active, id: { not: product.id } }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }),
+      ? prisma.product.findMany({ where: { ...onSale, id: { not: product.id }, OR: sim }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 30, select: CARD })
+      : prisma.product.findMany({ where: { ...onSale, id: { not: product.id } }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }),
     // Real purchase data: what customers bought in the same order as this product.
     prisma.orderItem.groupBy({
       by: ["productId"], where: { productId: { not: product.id }, order: { status: { in: [...PAID] }, items: { some: { productId: product.id } } } },
@@ -179,7 +191,7 @@ export const getProductPage = cached(async (slug: string) => {
     .sort((a, b) => b.s - a.s).slice(0, 8).map((x) => x.c);
   const togetherIds = together.map((t) => t.productId);
   const togetherProducts = togetherIds.length
-    ? await prisma.product.findMany({ where: { ...active, id: { in: togetherIds }, stock: { gt: 0 } }, select: CARD })
+    ? await prisma.product.findMany({ where: { ...onSale, id: { in: togetherIds }, stock: { gt: 0 } }, select: CARD })
     : [];
   const boughtTogether = togetherIds.map((id) => togetherProducts.find((p) => p.id === id)).filter((p): p is CardProduct => !!p).slice(0, 2);
   return {
@@ -193,6 +205,13 @@ export const getProductPage = cached(async (slug: string) => {
 // ---------------------------------------------------------------- listing
 async function queryListing(f: ListingFilters) {
   const where = buildWhere(f);
+  const group = f.sort === "popular" ? ageGroupBySlug(f.age) : undefined;
+  if (group) {
+    // On an age page the best match comes first: toys made mostly for this age, then toys that only overlap it.
+    const all = await prisma.product.findMany({ where, orderBy: buildOrderBy(f.sort), take: 200, select: CARD });
+    const ranked = all.map((p) => ({ p, fit: (p.stock > 0 ? 1 : 0) + ageFit(p.ageMinMonths, p.ageMaxMonths, group) })).sort((a, b) => b.fit - a.fit).map((x) => x.p);
+    return { products: ranked.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE), total: all.length };
+  }
   const [products, total] = await Promise.all([
     prisma.product.findMany({ where, orderBy: buildOrderBy(f.sort), skip: (f.page - 1) * PAGE_SIZE, take: PAGE_SIZE, select: CARD }),
     prisma.product.count({ where }),
@@ -220,7 +239,7 @@ export async function getSuggestions(q: string) {
 export async function getCardsByIds(ids: string[]) {
   const clean = [...new Set(ids.filter((i) => /^[a-z0-9]{10,40}$/i.test(i)))].slice(0, 24);
   if (!clean.length) return [];
-  const rows = await prisma.product.findMany({ where: { ...active, id: { in: clean } }, select: CARD });
+  const rows = await prisma.product.findMany({ where: { ...onSale, id: { in: clean } }, select: CARD });
   return clean.map((id) => rows.find((r) => r.id === id)).filter((r): r is CardProduct => !!r);
 }
 
@@ -239,7 +258,7 @@ export const getArticle = cached(async (slug: string) => {
   if (a.productSlugs.length) or.push({ slug: { in: a.productSlugs } });
   if (a.ageGroup) { const g = AGE_GROUPS.find((x) => x.slug === a.ageGroup); if (g) or.push(ageGroupWhere(g) as Prisma.ProductWhereInput); }
   if (a.skill) or.push({ skills: { has: a.skill } });
-  const products = or.length ? await prisma.product.findMany({ where: { ...active, OR: or }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }) : [];
+  const products = or.length ? await prisma.product.findMany({ where: { ...onSale, OR: or }, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 8, select: CARD }) : [];
   const more = await prisma.article.findMany({ where: { isPublished: true, slug: { not: slug } }, orderBy: { publishedAt: "desc" }, take: 3, select: ARTICLE_CARD });
   const { publishedAt, createdAt, updatedAt, ...rest } = a;
   return { article: { ...rest, publishedAt: (publishedAt ?? createdAt).toISOString(), updatedAt: updatedAt.toISOString() }, products, more };
@@ -249,13 +268,15 @@ export const getArticle = cached(async (slug: string) => {
 export const getSitemapData = unstable_cache(
   async () => {
     const [products, categories, collections, articles, counts] = await Promise.all([
-      prisma.product.findMany({ where: active, select: { slug: true, updatedAt: true } }),
+      prisma.product.findMany({ where: onSale, select: { slug: true, updatedAt: true } }),
       prisma.category.findMany({ where: active, select: { slug: true } }),
-      prisma.collection.findMany({ where: { ...active, products: { some: { product: active } } }, select: { slug: true, updatedAt: true } }),
+      prisma.collection.findMany({ where: { ...active, products: { some: { product: onSale } } }, select: { slug: true, updatedAt: true } }),
       prisma.article.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
       getTaxonomyCounts(),
     ]);
+    const guideYears = (await Promise.all(AGE_GUIDES.map(async (g) => ((await getToysForYears(g.years)).length ? g.years : 0)))).filter(Boolean);
     return {
+      guideYears,
       products: products.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt.toISOString() })), categories,
       collections: collections.map((c) => ({ slug: c.slug, updatedAt: c.updatedAt.toISOString() })),
       articles: articles.map((a) => ({ slug: a.slug, updatedAt: a.updatedAt.toISOString() })),

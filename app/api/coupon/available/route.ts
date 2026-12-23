@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ON_SALE } from "@/lib/constants";
 import { couponCheckSchema } from "@/lib/validators";
 import { listOffers } from "@/lib/coupons";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const qty = new Map<string, number>();
     for (const i of parsed.data.items) qty.set(i.productId, (qty.get(i.productId) ?? 0) + i.quantity);
-    const products = await prisma.product.findMany({ where: { id: { in: [...qty.keys()] }, isActive: true }, select: { id: true, price: true } });
+    const products = await prisma.product.findMany({ where: { id: { in: [...qty.keys()] }, ...ON_SALE }, select: { id: true, price: true } });
     const subtotal = products.reduce((s, p) => s + p.price * (qty.get(p.id) ?? 0), 0);
     const offers = await listOffers(subtotal, { email: parsed.data.email, phone: parsed.data.phone });
     return NextResponse.json({ offers }, { headers: { "Cache-Control": "no-store" } });

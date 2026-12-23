@@ -65,7 +65,7 @@ export default async function ProductListing({ basePath, fixed = {}, sp, emptyHi
       </nav>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-        <p className="text-[15px] text-ink-soft" aria-live="polite"><b className="font-semibold text-ink">{total}</b> {total === 1 ? "toy" : "toys"}{user.q ? <> for “{user.q}”</> : null}</p>
+        <p className="text-[15px] text-ink-soft" aria-live="polite"><b className="font-semibold text-ink">{total}</b> {user.q ? "" : "thoughtfully picked "}{total === 1 ? "toy" : "toys"}{user.q ? <> for “{user.q}”</> : null}</p>
         <SortSelect value={user.sort} />
       </div>
       {chips.length > 0 && (

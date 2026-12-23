@@ -9,6 +9,7 @@ import { ageFromQuery, buildOrderBy, buildWhere, tokenize } from "../lib/search"
 import { parseListingParams, toQuery } from "../lib/listingParams";
 import { clip, listingSeo, productLd } from "../lib/seo";
 import { Markdown, extractHeadings, parseBlocks } from "../lib/markdown";
+import { returnDays } from "../lib/business";
 import { similarityScore } from "../lib/data";
 
 // ------------------------------------------------------------------ taxonomy
@@ -128,7 +129,7 @@ test("JSON-LD: price, availability, shipping and age audience", () => {
   assert.equal(ld.offers.shippingDetails.shippingRate.value, "50.00");
   assert.equal((productLd({ ...baseLd, price: 150000 }) as any).offers.shippingDetails.shippingRate.value, "0.00");
   assert.deepEqual([ld.audience.suggestedMinAge, ld.audience.suggestedMaxAge], [1.5, 4]);
-  assert.equal(ld.offers.hasMerchantReturnPolicy, undefined, "no invented return policy");
+  assert.equal(ld.offers.hasMerchantReturnPolicy?.merchantReturnDays ?? null, returnDays(), "the return window is the shop's real one");
 });
 
 // ------------------------------------------------------------------ markdown safety

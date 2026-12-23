@@ -11,32 +11,48 @@ export const business = {
   address:
     "No. 8C, Pillaiyar Koil Street, Naduvankarai, Anna Nagar, Chennai, Tamil Nadu - 600040",
   phone: "+91 9361109264",
-  supportHours: "10 am to 5pm",
+  supportHours: "10 am to 5 pm",
+  /** The number behind the "Chat with us" button. Must be on WhatsApp and answered during supportHours. null hides the button. */
+  whatsapp: "+91 9361109264" as string | null,
   gstin: null as string | null,
 
-  grievanceOfficer: null as {
-    name: "surya";
-    email: "kandansuryamass@gmail.com";
-    phone?: "9361109264";
-  } | null,
+  /** Shown on the Contact section once filled in, e.g. { name: "Full name", email: "grievance@littelleap.in", phone: "+91 ..." } */
+  grievanceOfficer: null as { name: string; email: string; phone?: string } | null,
 
   founder: {
-    name: "surya k",
-    story: "just trying ",
+    name: "Surya K" as string | null,
+    /**
+     * Two or three true sentences in your own words: why you started Little Leap and how you choose a toy.
+     * While this is null the shop shows its own short story (brandStory below) and no founder line.
+     */
+    story: null as string | null,
   },
 
   returnDays: 7,
 
+  /** Shown on /info#returns, one block each. Have it checked against Indian consumer-protection rules before relying on it. */
   returnConditions: [
-    "Returns must be requested within 7 days of delivery.",
-    "An unboxing video is mandatory for return or refund requests.",
-    "Products must be unused and returned in their original packaging.",
-    "Damaged, defective or incorrect products must be reported with supporting photos or video."
+    { title: "It arrived damaged", text: "Send us photos of the toy and the box. We will arrange a replacement if we have one, or a refund." },
+    { title: "We sent the wrong toy", text: "Send us a photo of what arrived. We will arrange the right toy or a refund." },
+    { title: "It doesn’t work as it should", text: "Tell us what is wrong, with photos or a short video. We will arrange a replacement if we have one, or a refund." },
+    { title: "You changed your mind", text: "You can return a toy that is unused and in its original packaging." },
   ],
 
   dispatchTime: "1–3 business days",
 };
 
+
+/** What the shop stands for, used wherever the founder's own story is still missing. */
+export const brandStory = [
+  "Childhood deserves more than a screen. Children learn best when they touch, build, explore, experiment and imagine.",
+  "So we keep our range small and choose each toy for the play it invites: building, sorting, solving, pretending.",
+];
+
+/** WhatsApp chat link with a message already typed, or null when no number is set. */
+export function whatsappUrl(message: string): string | null {
+  const n = business.whatsapp?.replace(/\D/g, "");
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(message)}` : null;
+}
 
 export function returnDays(): number | null {
   const env = Number(process.env.NEXT_PUBLIC_RETURN_DAYS);

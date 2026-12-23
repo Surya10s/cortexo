@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { ON_SALE } from "@/lib/constants";
 import { apiError, apiFromException, tooLarge } from "@/lib/api";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return apiError("Invalid request", 400);
   try {
     const products = await prisma.product.findMany({
-      where: { id: { in: parsed.data.ids }, isActive: true },
+      where: { id: { in: parsed.data.ids }, ...ON_SALE },
       select: { id: true, slug: true, name: true, price: true, image: true, stock: true },
     });
     return NextResponse.json({ products }, { headers: { "Cache-Control": "no-store" } });

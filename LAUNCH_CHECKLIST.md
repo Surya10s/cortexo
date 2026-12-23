@@ -76,7 +76,7 @@ With `rzp_test_` keys:
 - [ ] Make a refund in the Razorpay dashboard, then press "Check refund status" on the order: it appears in the list.
 
 Then switch to `rzp_live_` keys (both `RAZORPAY_KEY_ID` and `NEXT_PUBLIC_RAZORPAY_KEY_ID`, plus `RAZORPAY_KEY_SECRET`),
-add the live webhook, place one real ₹1–₹10 order and refund it from the admin.
+add the live webhook, buy your cheapest real toy and refund it from the admin (never publish a ₹1–₹10 test toy: anything under ₹50 stays out of the shop).
 
 ## 6. Business and legal (not code)
 
