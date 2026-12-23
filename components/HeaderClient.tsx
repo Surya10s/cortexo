@@ -20,6 +20,7 @@ export type NavData = {
 const LINKS = [
   { label: "Home", href: "/" },
   { label: "Shop all", href: "/shop" },
+  { label: "Shop by age", href: "/#shop-by-age" },
   { label: "About us", href: "/info#about" },
   { label: "Contact", href: "/info#contact" },
 ];

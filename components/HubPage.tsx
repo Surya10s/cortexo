@@ -11,7 +11,7 @@ import type { RawParams } from "@/lib/listingParams";
 export default async function HubPage(props: {
   crumbs: { name: string; path: string }[]; eyebrow: string; emoji?: string; tone: Tone; title: string; intro: string;
   lookFor?: string[]; basePath: string; fixed: { category?: string; age?: string; skill?: string }; sp: RawParams;
-  image?: string | null; current: { age?: string; skill?: string; category?: string };
+  image?: string | null; current: { age?: string; skill?: string; category?: string }; note?: React.ReactNode;
 }) {
   const [counts, articles, categories] = await Promise.all([getTaxonomyCounts(), getArticles(), getCategories()]);
   const related = articles.filter((a) => (props.current.age && a.ageGroup === props.current.age) || (props.current.skill && a.skill === props.current.skill)).slice(0, 3);
@@ -27,6 +27,7 @@ export default async function HubPage(props: {
 
       <div className="container-x mt-5">
         <h1 className="section-title max-w-[24ch]">{props.title}</h1>
+        {props.note}
       </div>
 
       <div className="container-x mt-6 sm:mt-8">

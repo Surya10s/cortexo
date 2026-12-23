@@ -70,7 +70,7 @@
   .shape-arch { border-radius: 999px 999px 0 0; }
   .shape-quarter { border-radius: 0 100% 0 0; }
   .shape-quarter-l { border-radius: 100% 0 0 0; }
-  .shape-leaf { border-radius: 0 999px 0 999px; }
+  .shape-leaf { border-radius: 0 42% 0 42%; }
   .shape-circle { border-radius: 9999px; }
   .shape-square { border-radius: 1.25rem; }
 }

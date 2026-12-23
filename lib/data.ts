@@ -87,6 +87,14 @@ export const getCollection = cached(async (slug: string) => {
   return { collection: c, products };
 }, "collection");
 
+/** Every active toy, bestsellers first, with only what the homepage pictures and the birthday finder need. */
+const SHELF = { id: true, slug: true, name: true, image: true, stock: true, ageMinMonths: true, ageMaxMonths: true, skills: true } satisfies Prisma.ProductSelect;
+export type ShelfToy = Prisma.ProductGetPayload<{ select: typeof SHELF }>;
+export const getShelf = cached(
+  () => prisma.product.findMany({ where: active, orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }], take: 200, select: SHELF }),
+  "shelf",
+);
+
 // ---------------------------------------------------------------- home
 export const getHomeData = cached(async () => {
   const since = new Date(Date.now() - 30 * 864e5);

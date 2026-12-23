@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ChildAgeNote from "@/components/ChildAgeNote";
 import HubPage from "@/components/HubPage";
 import { AGE_GROUPS, ageGroupBySlug } from "@/lib/taxonomy";
 import { getTaxonomyCounts } from "@/lib/data";
@@ -28,6 +29,7 @@ export default async function AgePage({ params, searchParams }: Props) {
       crumbs={[{ name: "Shop by age", path: "/shop" }, { name: g.label, path: `/age/${g.slug}` }]}
       eyebrow={`Ages ${g.label}`} emoji={g.emoji} tone={g.tone} title={g.headline} intro={g.intro} lookFor={g.lookFor}
       basePath={`/age/${g.slug}`} fixed={{ age: g.slug }} sp={await searchParams} current={{ age: g.slug }}
+      note={<ChildAgeNote slug={g.slug} />}
     />
   );
 }

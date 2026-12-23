@@ -1,3 +1,14 @@
+## 2026-12-23 (3): birthday finder and a new homepage
+
+- **Birthday finder** (`components/BirthdayFinder.tsx`, `lib/childAge.ts`): a parent enters day, month and year, sees the child's age, up to three toys
+  meant for that exact age, and a button to the right age section. A 2-year-old is never shown a "3 years +" toy here. The date is kept
+  in that browser only (`localStorage`); it is not in links and not sent to the server. The fields sit outside a `<form>` and have no names so marketing tags do not pick them up.
+- **Age pages** show a short note to parents who used the finder (`components/ChildAgeNote.tsx`): the child's age, or a link to the section that fits better.
+- **Homepage**: hero with arch, circle, square and leaf pictures; birthday finder and age cards first; then toys, shop by skill, what we stand for
+  (`components/Agenda.tsx`), reviews, quick answers (`components/GoodToKnow.tsx`). Prices, delivery and returns come from the shop's settings.
+- `getShelf()` in `lib/data.ts`: a light list of all active toys, so the finder and pictures use the whole catalogue, not only the featured ones.
+- "Shop by age" added to the menu. `/shop` links to the finder. Tests: `tests/child-age.test.ts`.
+
 ## 2026-12-23 (2): brand refresh, trust sections and payment safety net
 
 **Look** (`theme/theme.config.ts`, `app/globals.css`): ivory and oat pages, charcoal text, burgundy kept for the logo, links and buttons, with

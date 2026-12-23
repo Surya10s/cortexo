@@ -29,7 +29,7 @@ export const brand = {
  */
 const palette = {
   primary: "#70002A", // Burgundy - logo, buttons, links
-  secondary: "#7A5233", // Walnut - small labels and quiet buttons
+  secondary: "#455F8B", // Walnut - small labels and quiet buttons
   ink: "#2B2627", // Charcoal - headings and text
   canvas: "#FCF8F1", // Ivory page background
   surface: "#FFFFFF", // Cards and content surfaces
