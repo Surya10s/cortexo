@@ -5,32 +5,38 @@
  * deployments a dashed "To add" note marks each gap, and Admin > Dashboard lists them all.
  * Only write what you can prove. Never add a certificate, material or safety claim without the document.
  */
+
 export const business = {
-  /** Registered or trading name, e.g. "Littel Leap (Proprietor: A. Kumar)" */
-  legalName: null as string | null,
-  /** Full postal address, one string */
-  address: null as string | null,
-  /** Customer phone number, e.g. "+91 98765 43210" */
-  phone: null as string | null,
-  /** e.g. "Monday to Saturday, 10 am to 6 pm" */
-  supportHours: null as string | null,
+  legalName: "Little Leap",
+  address:
+    "No. 8C, Pillaiyar Koil Street, Naduvankarai, Anna Nagar, Chennai, Tamil Nadu - 600040",
+  phone: "+91 9361109264",
+  supportHours: "10 am to 5pm",
   gstin: null as string | null,
-  /** India's e-commerce rules ask shops to name a grievance officer */
-  grievanceOfficer: null as { name: string; email: string; phone?: string } | null,
+
+  grievanceOfficer: null as {
+    name: "surya";
+    email: "kandansuryamass@gmail.com";
+    phone?: "9361109264";
+  } | null,
 
   founder: {
-    name: null as string | null,
-    /** Two or three sentences in your own words: why you started, how you choose toys. Photo: public/banners/founder.jpg */
-    story: null as string | null,
+    name: "surya k",
+    story: "just trying ",
   },
 
-  /** Days a customer has to ask for a return. Also shown to Google. NEXT_PUBLIC_RETURN_DAYS overrides this. */
-  returnDays: null as number | null,
-  /** e.g. ["Unused and in the original box", "Return shipping is paid by us if the toy arrived damaged"] */
-  returnConditions: [] as string[],
-  /** Shown on product pages, at checkout and on the info page */
+  returnDays: 7,
+
+  returnConditions: [
+    "Returns must be requested within 7 days of delivery.",
+    "An unboxing video is mandatory for return or refund requests.",
+    "Products must be unused and returned in their original packaging.",
+    "Damaged, defective or incorrect products must be reported with supporting photos or video."
+  ],
+
   dispatchTime: "1–3 business days",
 };
+
 
 export function returnDays(): number | null {
   const env = Number(process.env.NEXT_PUBLIC_RETURN_DAYS);
