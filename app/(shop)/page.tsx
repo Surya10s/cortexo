@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getArticles, getHomeData, getShelf, type ShelfToy } from "@/lib/data";
 import { AGE_GROUPS, SKILLS, matchesAgeGroup } from "@/lib/taxonomy";
-import { COMMUNITY_PHOTOS } from "@/lib/banners";
+import { COMMUNITY_PHOTOS, GIFT_COLLECTION } from "@/lib/banners";
 import { imageSrcSet, optimizeImage } from "@/lib/image";
 import { ageLook } from "@/lib/brandVisuals";
 import { brand } from "@/theme/theme.config";
 import Agenda from "@/components/Agenda";
 import BirthdayFinder from "@/components/BirthdayFinder";
+import GiftBundles from "@/components/GiftBundles";
 import GoodToKnow from "@/components/GoodToKnow";
 import Hero from "@/components/Hero";
 import ProductCard, { type CardBadge } from "@/components/ProductCard";
@@ -50,13 +51,17 @@ function pickAgePictures(groups: AgeGroup[], toys: ShelfToy[]) {
 
 export default async function Home() {
   const [d, shelf, articles] = await Promise.all([getHomeData(), getShelf(), getArticles()]);
-  const pool = [...d.featured, ...d.bestSellers, ...d.latest].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i);
-  const pictured = shelf.filter(hasPhoto);
+  // Gift bundles have their own section, so they are not repeated among the favourites below.
+  const bundles = d.collections.find((c) => c.slug === GIFT_COLLECTION)?.products ?? [];
+  const single = (p: { id: string }) => !bundles.some((b) => b.id === p.id);
+  const bestSellers = d.bestSellers.filter(single), featuredToys = d.featured.filter(single);
+  const pool = [...featuredToys, ...bestSellers, ...d.latest.filter(single)].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i);
+  const pictured = shelf.filter((p) => hasPhoto(p) && single(p));
 
   // Featured: bestsellers once there are real sales, otherwise the products you mark as featured,
   // otherwise everything we have, with photographed toys first. Trimmed to full rows of four.
-  const hasBestsellers = d.bestSellers.length >= 4;
-  const source = hasBestsellers ? d.bestSellers : d.featured.length >= 4 ? d.featured : [...pool.filter(hasPhoto), ...pool.filter((p) => !hasPhoto(p))];
+  const hasBestsellers = bestSellers.length >= 4;
+  const source = hasBestsellers ? bestSellers : featuredToys.length >= 4 ? featuredToys : [...pool.filter(hasPhoto), ...pool.filter((p) => !hasPhoto(p))];
   const featured = source.length >= 4 ? source.slice(0, Math.min(8, source.length - (source.length % 4))) : source;
   const badge: CardBadge | undefined = hasBestsellers ? "Bestseller" : undefined;
 
@@ -79,6 +84,9 @@ export default async function Home() {
     <>
       <Hero toys={heroToys} />
       <div className="container-x"><PromiseStrip className="border-y border-line py-3 sm:py-4" /></div>
+
+      {/* Gift bundles: appears once a bundle is live */}
+      <GiftBundles bundles={bundles} />
 
       {/* 1. Shop by age: the age cards, then the birthday finder */}
       {ageGroups.length > 0 && (
@@ -109,7 +117,7 @@ export default async function Home() {
           </ul>
           <div className="mt-6 sm:mt-8">
             <BirthdayFinder counts={d.counts?.ages ?? {}}
-              toys={pictured.filter((p) => p.stock > 0).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: p.image, min: p.ageMinMonths, max: p.ageMaxMonths }))} />
+              toys={shelf.filter((p) => hasPhoto(p) && p.stock > 0).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: p.image, min: p.ageMinMonths, max: p.ageMaxMonths }))} />
           </div>
         </section>
       )}

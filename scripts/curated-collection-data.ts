@@ -66,7 +66,7 @@ export const CURATED: Curated[] = [
     supplierCode: "SNV01218", wholesale: 34000, imageFile: "ll-bead-maze-stacking-tower.jpg", ageSource: "ours",
     checkBeforeLive: ["Age mark on the box (we used 12 months+)", "That the beads are fixed on the wires and cannot come off", "Stacking rings count"],
     slug: "wooden-bead-maze-stacking-tower", sku: "LL-102", name: "Wooden Bead Maze & Rainbow Stacking Tower", cat: "montessori",
-    price: 84900, ageMinMonths: 12, ageMaxMonths: 36, skills: ["fine-motor", "problem-solving", "logical-thinking"],
+    price: 69900, ageMinMonths: 12, ageMaxMonths: 36, skills: ["fine-motor", "problem-solving", "logical-thinking"],
     shortDescription: "A looping bead maze and a rainbow ring stacker on one sturdy base. Two classic first-year activities that build grip, focus and size sense.",
     description:
       "Sliding a bead along a twisting wire looks simple, but it asks a baby to grip, push and follow the path with their eyes all at once. The rainbow rings in the middle add a second puzzle: which ring goes next?\n\n" +
@@ -101,7 +101,7 @@ export const CURATED: Curated[] = [
     supplierCode: "SNV01236", wholesale: 29500, imageFile: "ll-guitar-xylophone-8-note.jpg", ageSource: "ours",
     checkBeforeLive: ["Age mark on the box (we used 12 months+)", "Number of notes: the supplier name says 8", "Mallets included (2 in photo)"],
     slug: "wooden-8-note-guitar-xylophone", sku: "LL-103", name: "8-Note Wooden Guitar Xylophone with Mallets", cat: "pretend-play",
-    price: 74900, ageMinMonths: 12, ageMaxMonths: 60, skills: ["creativity", "fine-motor", "memory-focus"],
+    price: 44900, ageMinMonths: 12, ageMaxMonths: 60, skills: ["creativity", "fine-motor", "memory-focus"],
     shortDescription: "A guitar-shaped xylophone with 8 rainbow notes and two mallets. A happy first instrument for music, rhythm and colour play.",
     description:
       "Babies and toddlers love making a sound happen. Tapping a bar and hearing a note is instant cause-and-effect, and the rainbow keys turn every tap into a colour game too.\n\n" +
@@ -559,7 +559,7 @@ export const CURATED: Curated[] = [
     supplierCode: "SNV01216", wholesale: 56000, imageFile: "ll-nuts-bolts-construction-39.jpg", ageSource: "box",
     checkBeforeLive: ["Box states 39 PCS and 3+", "Tools included (screwdriver/wrench) and a model-ideas sheet"],
     slug: "wooden-nuts-bolts-construction-set-39-pcs", sku: "LL-116", name: "Wooden Nuts & Bolts Construction Set (39 pcs)", cat: "stem-science",
-    price: 124900, ageMinMonths: 36, ageMaxMonths: 96, skills: ["stem", "problem-solving", "fine-motor"],
+    price: 109900, ageMinMonths: 36, ageMaxMonths: 96, skills: ["stem", "problem-solving", "fine-motor"],
     shortDescription: "39 wooden bars, blocks, nuts and bolts to build cars, robots and planes. A first engineering kit that turns building into problem solving.",
     description:
       "With bars that bolt together, children can build things that move and stand up: cars, planes, robots and their own inventions. Each model is a small engineering problem: where does the next piece go, and will it hold?\n\n" +

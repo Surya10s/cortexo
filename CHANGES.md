@@ -1,3 +1,9 @@
+## 2026-12-24 (2): gift bundles on the homepage, prices checked
+
+- **Homepage**: "Gift bundles, chosen by age" (`components/GiftBundles.tsx`) right under the promises. It and the "Gift bundles" menu link show only while the
+  `gift-bundles` collection is active and has a bundle on sale. Bundles are not repeated among the favourites.
+- **Prices**: 14 lowered after comparing with online shops. `npx tsx scripts/toy-bundles.ts` previews them, `--apply --cloudinary` saves them. See `BUNDLES.md`.
+
 ## 2026-12-24: website audit, all four phases
 
 **Before or right after deploying:** correct the ₹5 Activity Triangle and the ages of the Magnetic Colour & Counting Maze in Admin → Products.

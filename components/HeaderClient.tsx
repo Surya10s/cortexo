@@ -7,12 +7,14 @@ import { useCart } from "./CartProvider";
 import { BrandLogo } from "./BrandLogo";
 import { brand } from "@/theme/theme.config";
 import { ageLook } from "@/lib/brandVisuals";
+import { GIFT_COLLECTION } from "@/lib/banners";
 
 export type NavData = {
   ages: { slug: string; label: string; emoji: string }[];
   skills: { slug: string; label: string; emoji: string }[];
   categories: { slug: string; name: string }[];
   hasCollections: boolean;
+  hasGifts: boolean;
   hasArticles: boolean;
 };
 
@@ -27,6 +29,8 @@ const LINKS = [
 
 export function SiteHeader({ nav }: { nav: NavData }) {
   const { count, ready } = useCart();
+  // "Gift bundles" sits after "Shop by age", only while there is a bundle to buy.
+  const links = nav.hasGifts ? [...LINKS.slice(0, 3), { label: "Gift bundles", href: `/collections/${GIFT_COLLECTION}` }, ...LINKS.slice(3)] : LINKS;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -83,7 +87,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         {/* Desktop links */}
         <nav aria-label="Main" className="hidden justify-center lg:flex">
           <ul className="flex items-center gap-1">
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={here(l.href) ? "page" : undefined}
                   className="inline-flex h-11 items-center rounded-full px-4 text-[16px] font-semibold text-ink transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
@@ -112,7 +116,7 @@ export function SiteHeader({ nav }: { nav: NavData }) {
         className={`fixed inset-x-0 bottom-0 z-[69] overflow-y-auto bg-canvas transition duration-300 lg:hidden ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`}>
         <div className="container-x pb-10 pt-6">
           <ul>
-            {[...LINKS, { label: "Cart", href: "/cart" }].map((l) => (
+            {[...links, { label: "Cart", href: "/cart" }].map((l) => (
               <li key={l.href} className="border-b border-line">
                 <Link href={l.href} onClick={() => setOpen(false)} aria-current={here(l.href) ? "page" : undefined}
                   className="block py-4 font-heading text-[1.75rem] font-semibold leading-none text-ink">{l.label}</Link>

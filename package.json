@@ -19,6 +19,7 @@
     "db:seed:demo": "tsx scripts/dev-demo-data.ts",
     "db:starter": "tsx scripts/starter-products.ts",
     "db:curated": "tsx scripts/curated-collection.ts",
+    "db:bundles": "tsx scripts/toy-bundles.ts",
     "db:images-to-cloudinary": "tsx scripts/images-to-cloudinary.ts",
     "db:backup": "node scripts/backup-db.mjs"
   },

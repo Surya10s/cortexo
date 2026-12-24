@@ -23,3 +23,6 @@ export type SitePhoto = { src: string; alt: string };
  * Hidden until you add at least 3. Example: { src: "/banners/family-1.jpg", alt: "A child matching shapes on the wooden sorter" }
  */
 export const COMMUNITY_PHOTOS: SitePhoto[] = [];
+
+/** Address of the gift bundle collection. The homepage section and the menu link appear only while it is active and has a toy on sale. */
+export const GIFT_COLLECTION = "gift-bundles";
