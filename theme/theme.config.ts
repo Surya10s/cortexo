@@ -34,7 +34,7 @@ const palette = {
   primary: "#70002A", // Burgundy - logo, buttons, links
   secondary: "#455F8B", // Walnut - small labels and quiet buttons
   ink: "#2B2627", // Charcoal - headings and text
-  canvas: "#FCF8F1", // Ivory page background
+  canvas: "#ffffff", // Ivory page background
   surface: "#FFFFFF", // Cards and content surfaces
   success: "#3D6B35", // "In stock" and confirmations
   danger: "#B3261E",

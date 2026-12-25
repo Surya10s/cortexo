@@ -73,7 +73,14 @@ export default async function Home() {
   // Hero shapes: two toys that are not on the age cards, when there are enough.
   const spare = [...pictured.filter((p) => !used.has(p.id)), ...pictured.filter((p) => used.has(p.id))];
   const heroToys = spare.slice(0, 2);
-
+// My own pictures for the age cards. Delete a line to go back to the automatic picture.
+const AGE_PHOTOS: Record<string, string> = {
+  "0-2-years": "/products/tb-lion-roll-along-1.jpg",
+  "2-4-years": "/products/tb-block-cart-1.jpg",
+  "4-6-years": "/products/tb-mini-magnetic-tiles-40-1.jpg",
+  "6-8-years": "/products/tb-wooden-assembly-truck-1.jpg",
+  "8-plus-years": "/products/tb-switch-busy-board-1.jpg",
+};
   // Skills are a quiet shortcut under the toys: parents start from their child's age, not from "fine motor".
   const skills = SKILLS.map((s) => ({ ...s, count: d.counts?.skills?.[s.slug] ?? 0 })).filter((s) => s.count > 0).sort((a, b) => b.count - a.count).slice(0, 5);
 
@@ -95,7 +102,7 @@ export default async function Home() {
           <ul className={`no-scrollbar -mx-4 mt-5 flex snap-x gap-3 overflow-x-auto scroll-pl-4 px-4 pb-1 pt-1 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 ${ageGroups.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
             {ageGroups.map((g) => {
               const count = countFor(g);
-              const pic = picks.get(g.slug);
+             const pic = AGE_PHOTOS[g.slug] ? { image: AGE_PHOTOS[g.slug] } : picks.get(g.slug);
               return (
                 <li key={g.slug} className="w-[38vw] shrink-0 snap-start sm:w-auto">
                   <Link href={`/age/${g.slug}`} className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl p-4 transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-safe:hover:-translate-y-1 sm:p-5 ${ageLook(g.slug).tile}`}>
